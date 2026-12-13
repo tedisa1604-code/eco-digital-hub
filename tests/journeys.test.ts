@@ -91,11 +91,16 @@ describe("Client, freelancer and admin journeys", () => {
   let other: Awaited<ReturnType<typeof registerVerified>>;
   let jobId: string, proposalId: string;
 
-  it("client: unverified clients cannot post jobs", async () => {
+  it("client: unverified clients can save drafts but cannot publish", async () => {
     const a = new Agent();
     await a.post("/api/auth/register", { role: "client", fullName: "Unverified", email: `uv-${run}@test.example`, password: PW, acceptTerms: true });
-    const r = await a.post("/api/jobs", { title: "Should fail" });
-    expect(r.status).toBe(403);
+    const cid = (await pool.query("select id from categories where slug='web-development'")).rows[0].id;
+    const job = { title: "Draft job title", description: "A description long enough to pass validation rules.", categoryId: cid, skills: ["X"],
+      projectType: "fixed", budgetMin: 10, budgetMax: 20, currency: "USD", experienceLevel: "entry", duration: "lt_1_month" };
+    expect((await a.post("/api/jobs", { ...job, publish: true })).status).toBe(403);
+    const d = await a.post("/api/jobs", { ...job, publish: false });
+    expect(d.status).toBe(201);
+    expect((await a.post(`/api/jobs/${d.data.job.id}/status`, { status: "open" })).status).toBe(403);
   });
 
   it("client: registers, completes profile and posts a job", async () => {

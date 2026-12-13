@@ -9,7 +9,8 @@ import { Alert, StatusBadge } from "@/components/ui";
 import { AttachmentManager, JobStatusControls, ProposalPipeline } from "@/components/dash/client-job-tools";
 
 export const dynamic = "force-dynamic";
-export default async function ClientJob({ params }: { params: Promise<{ id: string }> }) {
+export default async function ClientJob({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+  const posted = (await searchParams).posted;
   const user = await pageUser("client");
   const d = await getJob((await params).id, { id: user.id, roles: [] });
   if (!d?.isOwner) notFound();
@@ -24,6 +25,8 @@ export default async function ClientJob({ params }: { params: Promise<{ id: stri
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-sm"><Link href="/dashboard/client/jobs" className="text-brand">My jobs</Link> / {job.title}</nav>
+      {posted === "1" && <Alert kind="success">Your job is live. Freelancers can now find it and send proposals — we’ll notify you when they do.</Alert>}
+      {posted === "0" && <Alert kind="info">Saved as a draft. Publish it when you’re ready.</Alert>}
       {job.removedByAdmin && <Alert kind="warning">An administrator removed this job from public listings. Check your notifications for the reason.</Alert>}
       <div className="card p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

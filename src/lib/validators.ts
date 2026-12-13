@@ -19,7 +19,7 @@ export const registerSchema = z.object({
   marketingConsent: z.boolean().optional(),
 });
 
-export const loginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(128) });
+export const loginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(128), remember: z.boolean().optional() });
 export const forgotSchema = z.object({ email: z.string().trim().toLowerCase().email() });
 export const resetSchema = z.object({ token: z.string().min(20).max(200), password: passwordSchema });
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: passwordSchema });

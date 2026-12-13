@@ -31,16 +31,17 @@ export async function clientIp() {
   return (chain.length ? chain[Math.max(0, chain.length - hops)] : h.get("x-real-ip") ?? "unknown").slice(0, 64);
 }
 
-export async function createSession(userId: string) {
+export async function createSession(userId: string, remember = true) {
   const token = randomToken();
   const h = await headers();
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 864e5);
+  // "Keep me logged in" → 14 days; otherwise a browser-session cookie backed by a 1-day server session.
+  const expiresAt = new Date(Date.now() + (remember ? SESSION_DAYS : 1) * 864e5);
   await db.insert(schema.sessions).values({
     userId, tokenHash: sha256(token), expiresAt, ip: await clientIp(), userAgent: h.get("user-agent")?.slice(0, 400),
   });
   await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, userId));
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires: expiresAt,
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", ...(remember ? { expires: expiresAt } : {}),
   });
 }
 

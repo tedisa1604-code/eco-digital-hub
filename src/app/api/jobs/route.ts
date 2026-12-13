@@ -12,9 +12,11 @@ export const GET = handler(async (req) => {
 });
 
 export const POST = handler(async (req) => {
-  const user = await requireUser({ roles: ["client"], verified: true });
+  const user = await requireUser({ roles: ["client"] });
   await limit(`jobpost:${user.id}`, 20, 86400);
   const input = await body(req, jobSchema);
+  // Unverified clients may save drafts; publishing needs a verified email.
+  if (input.publish && !user.emailVerified) throw new HttpError(403, "Please verify your email address before publishing. You can save this job as a draft for now.");
   const [cat] = await db.select().from(schema.categories).where(and(eq(schema.categories.id, input.categoryId), eq(schema.categories.isActive, true)));
   if (!cat) throw new HttpError(422, "Choose a valid category");
   const job = await db.transaction(async (tx) => {

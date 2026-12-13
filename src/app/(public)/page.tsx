@@ -5,6 +5,7 @@ import { searchJobs } from "@/lib/jobs";
 import { searchFreelancers } from "@/lib/freelancers";
 import { formatMoney, LABELS } from "@/lib/validators";
 import { Avatar, timeAgo } from "@/components/ui";
+import { HeroSearch } from "@/components/market/hero-search";
 
 export const dynamic = "force-dynamic";
 
@@ -60,11 +61,7 @@ export default async function Home() {
             <Link href="/freelancers" className="btn-gold px-6 text-base no-underline">Find Talent</Link>
             <Link href="/jobs" className="btn border border-white/30 bg-white/5 px-6 text-base text-white no-underline hover:bg-white/10">Find Work</Link>
           </div>
-          <form action="/jobs" role="search" className="mt-10 flex max-w-xl gap-2 rounded-xl bg-white p-2">
-            <label htmlFor="hero-q" className="sr-only">Search jobs</label>
-            <input id="hero-q" name="q" className="input border-0 focus:ring-0" placeholder="Search jobs, e.g. WordPress, translation, logo" />
-            <button className="btn-primary shrink-0">Search</button>
-          </form>
+          <HeroSearch />
         </div>
       </section>
 

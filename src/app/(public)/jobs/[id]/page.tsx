@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getJob } from "@/lib/jobs";
 import { formatMoney, LABELS } from "@/lib/validators";
 import { Alert, StatusBadge, timeAgo } from "@/components/ui";
-import { ProposalForm, SaveJobButton, WithdrawButton } from "@/components/market/job-actions";
+import { SaveJobButton, WithdrawButton } from "@/components/market/job-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +16,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   if (!data) notFound();
   const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires } = data;
   const isFreelancer = !!user?.roles.includes("freelancer");
-  let mine: typeof schema.proposals.$inferSelect | undefined, saved = false, portfolio: { id: string; title: string }[] = [];
+  let mine: typeof schema.proposals.$inferSelect | undefined, saved = false;
   if (isFreelancer) {
     [mine] = await db.select().from(schema.proposals).where(and(eq(schema.proposals.jobId, job.id), eq(schema.proposals.freelancerId, user!.id)));
     saved = !!(await db.select().from(schema.savedJobs).where(and(eq(schema.savedJobs.jobId, job.id), eq(schema.savedJobs.userId, user!.id))))[0];
-    portfolio = await db.select({ id: schema.portfolios.id, title: schema.portfolios.title }).from(schema.portfolios).where(eq(schema.portfolios.freelancerId, user!.id));
   }
   const canApply = isFreelancer && job.status === "open" && (!mine || mine.status === "withdrawn");
 
@@ -62,19 +61,13 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               {["submitted", "viewed", "shortlisted", "interviewing"].includes(mine.status) && <WithdrawButton proposalId={mine.id} />}
             </div>
           )}
-          {canApply && (
-            <section className="card p-6" aria-labelledby="apply-h">
-              <h2 id="apply-h" className="mb-4 text-lg">Submit a proposal</h2>
-              {!user!.emailVerified ? <Alert kind="warning">Verify your email address before submitting proposals. Check your inbox or resend the link from your dashboard.</Alert>
-                : <ProposalForm jobId={job.id} currency={job.currency} questions={job.screeningQuestions} portfolio={portfolio} />}
-            </section>
-          )}
         </article>
 
         <aside className="space-y-4">
           <div className="card space-y-3 p-5">
             {!user && <><Link href={`/login?next=/jobs/${job.id}`} className="btn-primary w-full no-underline">Log in to apply</Link>
               <Link href="/register?role=freelancer" className="btn-secondary w-full no-underline">Join as a freelancer</Link></>}
+            {canApply && <Link href={`/jobs/${job.id}/apply`} className="btn-primary w-full no-underline">Apply now</Link>}
             {isFreelancer && job.status === "open" && <SaveJobButton jobId={job.id} saved={saved} />}
             {isOwner && <Link href={`/dashboard/client/jobs/${job.id}`} className="btn-primary w-full no-underline">Manage this job</Link>}
             {user && !isFreelancer && !isOwner && <p className="text-sm">Only freelancer accounts can submit proposals.</p>}

@@ -20,7 +20,7 @@ export const POST = handler(async (req) => {
     throw new HttpError(401, "Incorrect email or password");
   }
   if (u.status !== "active") throw new HttpError(403, `This account is ${u.status}. Contact support.`);
-  await createSession(u.id);
+  await createSession(u.id, input.remember ?? true);
   await audit(u.id, "auth.login", "user", u.id);
   return ok({ id: u.id, role: u.primaryRole });
 });
