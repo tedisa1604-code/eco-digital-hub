@@ -130,3 +130,61 @@ export const LABELS = {
 
 export const formatMoney = (amount: string | number | null | undefined, currency: string) =>
   amount == null ? "—" : `${currency === "USD" ? "$" : "ETB "}${Number(amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+
+/* ---------- Stage 2: contracts, messaging, reviews, disputes, support ---------- */
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("").transform(() => undefined));
+
+export const hireSchema = z.object({
+  title: z.string().trim().min(3).max(160).optional(),
+  description: z.string().trim().max(8000).optional(),
+  paymentType: z.enum(["fixed", "hourly", "milestone"]),
+  amount: money,
+  weeklyHourLimit: z.coerce.number().int().min(1).max(80).optional(),
+  startDate: isoDate,
+  deadline: isoDate,
+  deliverables: z.string().trim().max(5000).optional(),
+  terms: z.string().trim().max(10000).optional(),
+  milestones: z.array(z.object({ title: z.string().trim().min(2).max(160), amount: money, dueDate: isoDate })).max(20).default([]),
+}).superRefine((v, ctx) => {
+  if (v.paymentType === "milestone") {
+    if (!v.milestones.length) ctx.addIssue({ code: "custom", path: ["milestones"], message: "Add at least one milestone" });
+    const sum = Math.round(v.milestones.reduce((s, m) => s + m.amount, 0) * 100);
+    if (v.milestones.length && sum !== Math.round(v.amount * 100))
+      ctx.addIssue({ code: "custom", path: ["milestones"], message: "Milestone amounts must add up to the contract amount" });
+  }
+  if (v.paymentType === "hourly" && !v.weeklyHourLimit) ctx.addIssue({ code: "custom", path: ["weeklyHourLimit"], message: "Set a weekly hour limit" });
+  if (v.startDate && v.deadline && v.deadline < v.startDate) ctx.addIssue({ code: "custom", path: ["deadline"], message: "Deadline must be after the start date" });
+});
+
+export const respondSchema = z.object({ accept: z.boolean(), reason: z.string().trim().max(2000).optional() });
+export const submissionReviewSchema = z.object({ approve: z.boolean(), feedback: z.string().trim().max(5000).optional() })
+  .refine((v) => v.approve || (v.feedback && v.feedback.length >= 5), { message: "Explain what needs to change", path: ["feedback"] });
+export const cancelSchema = z.object({ reason: z.string().trim().min(5).max(2000) });
+export const disputeSchema = z.object({ reason: z.string().trim().min(20).max(5000) });
+export const disputeResolveSchema = z.object({
+  status: z.enum(["under_review", "resolved", "closed"]),
+  resolution: z.string().trim().max(5000).optional(),
+  contractOutcome: z.enum(["active", "completed", "cancelled"]).optional(),
+}).refine((v) => v.status === "under_review" || (v.resolution && v.resolution.length >= 5 && v.contractOutcome), {
+  message: "A resolution note and contract outcome are required", path: ["resolution"] });
+
+const star = z.coerce.number().int().min(1).max(5);
+export const reviewSchema = z.object({
+  rating: star, professionalism: star, communication: star, quality: star, onTime: star,
+  comment: z.string().trim().max(3000).optional(),
+});
+export const reportSchema = z.object({ reason: z.string().trim().min(5).max(1000) });
+export const ticketSchema = z.object({ subject: z.string().trim().min(3).max(200), body: z.string().trim().min(10).max(5000) });
+export const ticketReplySchema = z.object({ status: z.enum(["open", "in_progress", "resolved", "closed"]), reply: z.string().trim().max(5000).optional() });
+export const startConversationSchema = z.object({
+  freelancerId: z.string().uuid(), jobId: z.string().uuid().optional(), body: z.string().trim().min(1).max(5000),
+});
+
+export const CONTRACT_LABELS = {
+  status: { pending_acceptance: "Pending acceptance", active: "Active", submitted_for_review: "Submitted for review",
+    revision_requested: "Revision requested", completed: "Completed", cancelled: "Cancelled", disputed: "Disputed" },
+  paymentType: { fixed: "Fixed price", hourly: "Hourly", milestone: "Milestones" },
+  milestone: { pending: "Pending", funded: "Funded", submitted: "Submitted", approved: "Approved", paid: "Paid" },
+  dispute: { open: "Open", under_review: "Under review", resolved: "Resolved", closed: "Closed" },
+  ticket: { open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
+} as const;

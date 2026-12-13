@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { LABELS, formatMoney } from "@/lib/validators";
 import { Alert, Avatar, StatusBadge } from "@/components/ui";
+import { MessageButton } from "./contract-actions";
 
 export function JobStatusControls({ jobId, status }: { jobId: string; status: string }) {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function AttachmentManager({ jobId, items: init }: { jobId: string; items
 type P = { id: string; status: string; bidAmount: string; currency: string; deliveryDays: number; coverLetter: string; answers: string[]; createdAt: string;
   freelancer: { id: string; fullName: string; country: string | null; avatarUrl: string | null; title: string | null; verifiedAt: string | null } };
 
-export function ProposalPipeline({ proposals, questions }: { proposals: P[]; questions: string[] }) {
+export function ProposalPipeline({ proposals, questions, jobId, hiring }: { proposals: P[]; questions: string[]; jobId: string; hiring: boolean }) {
   const [items, setItems] = useState(proposals); const [open, setOpen] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
   const shown = filter === "all" ? items : items.filter((p) => p.status === filter);
@@ -93,7 +94,9 @@ export function ProposalPipeline({ proposals, questions }: { proposals: P[]; que
           <button type="button" className="btn-secondary min-h-[36px] py-1" aria-expanded={open === p.id} onClick={() => expand(p.id)}>{open === p.id ? "Hide details" : "View proposal"}</button>
           {!["shortlisted", "interviewing", "rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-secondary min-h-[36px] py-1" onClick={() => setStatus(p.id, "shortlisted")}>Shortlist</button>}
           {!["interviewing", "rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-secondary min-h-[36px] py-1" onClick={() => setStatus(p.id, "interviewing")}>Invite to interview</button>}
+          {hiring && !["rejected", "accepted", "withdrawn"].includes(p.status) && <a href={`/dashboard/client/proposals/${p.id}/hire`} className="btn-primary min-h-[36px] py-1 no-underline">Hire</a>}
           {!["rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-danger min-h-[36px] py-1" onClick={() => setStatus(p.id, "rejected")}>Decline</button>}
+          <MessageButton freelancerId={p.freelancer.id} jobId={jobId} />
         </div>
         {open === p.id && <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm">
           <div><h3 className="text-sm">Cover letter</h3><p className="mt-1 whitespace-pre-line">{p.coverLetter}</p></div>

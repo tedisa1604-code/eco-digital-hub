@@ -7,6 +7,7 @@ import { getFreelancer } from "@/lib/freelancers";
 import { formatMoney, LABELS } from "@/lib/validators";
 import { Avatar } from "@/components/ui";
 import { InviteForm, ShortlistButton } from "@/components/market/client-actions";
+import { MessageButton } from "@/components/dash/contract-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
         </article>
         <aside className="space-y-4">
           {isClient ? (<>
-            <div className="card p-5"><ShortlistButton freelancerId={f.user.id} shortlisted={shortlisted} /></div>
+            <div className="card space-y-3 p-5"><ShortlistButton freelancerId={f.user.id} shortlisted={shortlisted} /><MessageButton freelancerId={f.user.id} label={`Message ${f.user.fullName.split(" ")[0]}`} /></div>
             <div className="card p-5"><h2 className="mb-3 text-base">Invite to a job</h2><InviteForm freelancerId={f.user.id} jobs={jobs} /></div>
           </>) : !viewer ? (
             <div className="card space-y-3 p-5"><p className="text-sm">Want to work with {f.user.fullName.split(" ")[0]}?</p>

@@ -14,7 +14,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const user = await getCurrentUser();
   const data = await getJob((await params).id, user);
   if (!data) notFound();
-  const { job, category, client, attachments, skills, proposals, clientJobs, isOwner } = data;
+  const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires } = data;
   const isFreelancer = !!user?.roles.includes("freelancer");
   let mine: typeof schema.proposals.$inferSelect | undefined, saved = false, portfolio: { id: string; title: string }[] = [];
   if (isFreelancer) {
@@ -84,7 +84,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <p className="mt-2 font-semibold text-navy">{client.fullName}</p>
             <p>{[client.city, client.country].filter(Boolean).join(", ") || "Location not shared"}</p>
             <p className="mt-1">{client.emailVerifiedAt ? "✓ Email verified" : "Email not verified"}</p>
-            <p className="mt-1">{clientJobs} jobs posted · Member since {new Date(client.createdAt).getFullYear()}</p>
+            <p className="mt-1">{clientRating.avg ? `★ ${clientRating.avg} from ${clientRating.n} reviews` : "No reviews yet"}</p>
+            <p className="mt-1">{clientJobs} jobs posted · {clientHires} hires · Member since {new Date(client.createdAt).getFullYear()}</p>
           </div>
         </aside>
       </div>

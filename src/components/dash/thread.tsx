@@ -1,0 +1,83 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "@/lib/client";
+import { Alert } from "@/components/ui";
+
+type Msg = { id: string; senderId: string; body: string; attachmentName: string | null; attachmentMime: string | null; hasAttachment: boolean; readAt: string | null; createdAt: string };
+
+const fmt = (d: string) => new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** Chat thread: loads history, then polls for new messages and read receipts every 3s while the tab is visible. */
+export function Thread({ conversationId, me, otherName }: { conversationId: string; me: string; otherName: string }) {
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [read, setRead] = useState<Set<string>>(new Set());
+  const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  const last = useRef<string | null>(null); const end = useRef<HTMLDivElement>(null); const fileRef = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+
+  const poll = useCallback(async () => {
+    const q = last.current ? `?after=${encodeURIComponent(last.current)}` : "";
+    const r = await api<{ items: Msg[]; read: string[] }>(`/api/conversations/${conversationId}/messages${q}`).catch(() => null);
+    if (!r) return;
+    if (r.items.length) {
+      setMsgs((prev) => { const seen = new Set(prev.map((m) => m.id)); return [...prev, ...r.items.filter((m) => !seen.has(m.id))]; });
+      last.current = r.items[r.items.length - 1].createdAt;
+    }
+    setRead(new Set(r.read));
+  }, [conversationId]);
+
+  useEffect(() => {
+    poll();
+    const t = setInterval(() => { if (document.visibilityState === "visible") poll(); }, 3000);
+    return () => clearInterval(t);
+  }, [poll]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    const file = fileRef.current?.files?.[0];
+    if (!text.trim() && !file) return;
+    const fd = new FormData(); fd.append("body", text); if (file) fd.append("file", file);
+    setBusy(true); setErr(null);
+    try {
+      const r = await api<{ message: Msg }>(`/api/conversations/${conversationId}/messages`, { form: fd });
+      setMsgs((p) => [...p, r.message]); last.current = r.message.createdAt as unknown as string;
+      setText(""); setFileName(null); if (fileRef.current) fileRef.current.value = "";
+    } catch (er) { setErr(er instanceof Error ? er.message : "Failed to send"); } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="card flex h-[70vh] min-h-[420px] flex-col">
+      <div role="log" aria-live="polite" aria-label={`Conversation with ${otherName}`} className="flex-1 space-y-3 overflow-y-auto p-4">
+        {msgs.length === 0 && <p className="text-center text-sm text-slate-500">No messages yet. Say hello!</p>}
+        {msgs.map((m) => {
+          const mine = m.senderId === me;
+          return (
+            <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm sm:max-w-[70%] ${mine ? "bg-brand text-white" : "bg-canvas text-navy"}`}>
+                <p className="sr-only">{mine ? "You" : otherName}:</p>
+                {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
+                {m.hasAttachment && <a href={`/api/files/message/${m.id}`} className={`mt-1 block underline ${mine ? "text-white" : "text-brand"}`}>📎 {m.attachmentName}</a>}
+                <p className={`mt-1 text-[11px] ${mine ? "text-brand-light" : "text-slate-500"}`}>{fmt(m.createdAt)}{mine && (read.has(m.id) || m.readAt ? " · Read ✓✓" : " · Sent ✓")}</p>
+              </div>
+            </div>);
+        })}
+        <div ref={end} />
+      </div>
+      <form onSubmit={send} className="space-y-2 border-t border-slate-200 p-3">
+        {err && <Alert>{err}</Alert>}
+        <div className="flex items-end gap-2">
+          <label htmlFor="msg-body" className="sr-only">Write a message</label>
+          <textarea id="msg-body" rows={2} value={text} maxLength={5000} onChange={(e) => setText(e.target.value)} className="input resize-none"
+            placeholder="Write a message…" onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); (e.currentTarget.form as HTMLFormElement).requestSubmit(); } }} />
+          <label className="btn-secondary shrink-0 cursor-pointer px-3" title="Attach a file">
+            <span aria-hidden>📎</span><span className="sr-only">Attach a file</span>
+            <input ref={fileRef} type="file" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} />
+          </label>
+          <button className="btn-primary shrink-0" disabled={busy}>{busy ? "…" : "Send"}</button>
+        </div>
+        {fileName && <p className="text-xs">Attaching: {fileName}</p>}
+      </form>
+    </div>
+  );
+}

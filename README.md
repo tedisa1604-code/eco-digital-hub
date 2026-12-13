@@ -3,7 +3,7 @@
 Next.js 15 (App Router) + TypeScript + Tailwind CSS + PostgreSQL + Drizzle ORM.
 One deployable app: pages are server-rendered, and the REST API lives under `/api/*` in the same process.
 
-> **Stage 1 (foundation) is complete.** Contracts, messaging, payments, reviews and disputes are stage 2–3. The database tables for them already exist. See `IMPLEMENTATION_REPORT.md`.
+> **Stages 1 and 2 are complete:** accounts, profiles, jobs, proposals, contracts, messaging, reviews, disputes and support. Payments are stage 3. See `IMPLEMENTATION_REPORT.md`.
 
 ---
 
@@ -52,6 +52,7 @@ Type checking: `npm run lint` (`tsc --noEmit`).
    ```
 4. Start: `npm start` (port 3000 by default, or set `PORT`). Run it under a process manager (systemd, PM2, Docker) behind HTTPS.
 5. Remove `ADMIN_PASSWORD` from the environment after the first seed, then log in and change the password under **Account Security**.
+6. Set `CRON_SECRET` (`openssl rand -hex 24`) and schedule a daily request to `GET /api/cron/deadlines` with the header `Authorization: Bearer <CRON_SECRET>` (Render Cron Job, GitHub Actions schedule, or any cron service). This sends contract deadline reminders.
 
 **Hatchable:** if your Hatchable plan provides managed Postgres, file storage and a Node runtime, map them to `DATABASE_URL` and `UPLOAD_DIR`. If file storage is object storage (S3-style) rather than a disk, swap the four functions in `src/lib/storage.ts`; nothing else touches the filesystem.
 

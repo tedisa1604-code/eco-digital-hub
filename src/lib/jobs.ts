@@ -66,5 +66,8 @@ export async function getJob(id: string, viewer: { id: string; roles: string[] }
     .where(and(eq(schema.proposals.jobId, id), sql`${schema.proposals.status} <> 'withdrawn'`));
   const [{ clientJobs }] = await db.select({ clientJobs: count() }).from(schema.jobs)
     .where(and(eq(schema.jobs.clientId, job.clientId), sql`${schema.jobs.status} <> 'draft'`));
-  return { job, category, client, attachments, skills, proposals, clientJobs, isOwner, isAdmin };
+  const [cr] = await db.select({ avg: sql<string | null>`round(avg(${schema.reviews.rating})::numeric, 1)`, n: count() }).from(schema.reviews)
+    .where(and(eq(schema.reviews.revieweeId, job.clientId), eq(schema.reviews.hidden, false)));
+  const [{ hires }] = await db.select({ hires: count() }).from(schema.contracts).where(eq(schema.contracts.clientId, job.clientId));
+  return { job, category, client, attachments, skills, proposals, clientJobs, isOwner, isAdmin, clientRating: cr, clientHires: hires };
 }

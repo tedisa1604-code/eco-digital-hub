@@ -26,6 +26,9 @@ export const GET = handler<Ctx>(async (_req, { params }) => {
     .from(schema.proposals).innerJoin(schema.jobs, eq(schema.jobs.id, schema.proposals.jobId)).innerJoin(schema.users, eq(schema.users.id, schema.proposals.freelancerId));
   else if (type === "payments") rows = await db.select({ id: schema.payments.id, amount: schema.payments.amount, currency: schema.payments.currency,
     provider: schema.payments.provider, status: schema.payments.status, provider_ref: schema.payments.providerRef, created: schema.payments.createdAt }).from(schema.payments);
+  else if (type === "contracts") rows = await db.select({ id: schema.contracts.id, title: schema.contracts.title, type: schema.contracts.paymentType,
+    amount: schema.contracts.amount, currency: schema.contracts.currency, status: schema.contracts.status, start: schema.contracts.startDate,
+    deadline: schema.contracts.deadline, completed: schema.contracts.completedAt, created: schema.contracts.createdAt }).from(schema.contracts).orderBy(desc(schema.contracts.createdAt));
   else throw new HttpError(404, "Unknown report");
   await audit(admin.id, "admin.export", "report", type, { rows: rows.length });
   const headers = rows.length ? Object.keys(rows[0]) : ["no_data"];

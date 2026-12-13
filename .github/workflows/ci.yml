@@ -16,6 +16,7 @@ jobs:
       UPLOAD_DIR: ./storage/uploads
       ADMIN_EMAIL: admin@ci.test
       ADMIN_PASSWORD: Ci!AdminPass2026
+      CRON_SECRET: ci-cron-secret-0123456789abcdef
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4

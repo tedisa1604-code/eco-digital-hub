@@ -64,3 +64,36 @@ export function FeeEditor({ id, percent, isActive }: { id: number; percent: stri
     {a.err && <p role="alert" className="text-sm text-red-700">{a.err}</p>}
   </form>);
 }
+
+export function DisputeActions({ id, status }: { id: string; status: string }) {
+  const a = useAct();
+  if (["resolved", "closed"].includes(status)) return null;
+  return (<form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    a.run(() => api(`/api/admin/disputes/${id}`, { body: { status: f.status, resolution: f.resolution || undefined, contractOutcome: f.contractOutcome || undefined } })); }}>
+    {a.err && <p role="alert" className="text-sm text-red-700">{a.err}</p>}
+    <div className="grid gap-2 sm:grid-cols-2">
+      <label className="text-sm">Decision<select name="status" className="input mt-1" defaultValue="resolved"><option value="under_review">Mark under review</option><option value="resolved">Resolve</option><option value="closed">Close without action</option></select></label>
+      <label className="text-sm">Contract outcome<select name="contractOutcome" className="input mt-1" defaultValue=""><option value="">— choose —</option><option value="active">Continue the contract</option><option value="completed">Mark completed</option><option value="cancelled">Cancel the contract</option></select></label>
+    </div>
+    <label className="block text-sm">Resolution note (sent to both parties)<textarea name="resolution" rows={3} className="input mt-1" /></label>
+    <button className="btn-primary min-h-[36px] py-1" disabled={a.busy}>Save decision</button>
+  </form>);
+}
+
+export function ReviewModeration({ id, hidden }: { id: string; hidden: boolean }) {
+  const a = useAct();
+  return (<div className="flex flex-wrap gap-2">{a.err && <p role="alert" className="text-xs text-red-700">{a.err}</p>}
+    {!hidden && <button className="btn-danger min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => a.run(() => api(`/api/admin/reviews/${id}`, { body: { hidden: true } }))}>Hide review</button>}
+    <button className="btn-secondary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => a.run(() => api(`/api/admin/reviews/${id}`, { body: { hidden: false } }))}>{hidden ? "Restore review" : "Keep review"}</button></div>);
+}
+
+export function TicketReply({ id, status }: { id: string; status: string }) {
+  const a = useAct();
+  return (<form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    a.run(() => api(`/api/admin/support/${id}`, { body: { status: f.status, reply: f.reply || undefined } })); }}>
+    {a.err && <p role="alert" className="text-sm text-red-700">{a.err}</p>}
+    <label className="block text-sm">Reply to user<textarea name="reply" rows={2} className="input mt-1" /></label>
+    <div className="flex gap-2"><select aria-label="Ticket status" name="status" defaultValue={status === "open" ? "in_progress" : status} className="input w-48"><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
+      <button className="btn-primary min-h-[36px] py-1" disabled={a.busy}>Save</button></div>
+  </form>);
+}

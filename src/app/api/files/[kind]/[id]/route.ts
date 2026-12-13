@@ -34,5 +34,19 @@ export const GET = handler<Ctx>(async (_req, { params }) => {
     if (!visible) throw new HttpError(404, "Not found");
     return fileResponse(await readStored(row.f.storageKey), row.f.mimeType, row.f.fileName);
   }
+  if (kind === "submission") {
+    if (!user) throw new HttpError(401, "Please log in");
+    const [row] = await db.select({ s: schema.workSubmissions, c: schema.contracts }).from(schema.workSubmissions)
+      .innerJoin(schema.contracts, eq(schema.contracts.id, schema.workSubmissions.contractId)).where(eq(schema.workSubmissions.id, id));
+    if (!row?.s.storageKey || (row.c.clientId !== user.id && row.c.freelancerId !== user.id && !isAdmin)) throw new HttpError(404, "Not found");
+    return fileResponse(await readStored(row.s.storageKey), row.s.mimeType ?? "application/octet-stream", row.s.fileName ?? "file");
+  }
+  if (kind === "message") {
+    if (!user) throw new HttpError(401, "Please log in");
+    const [row] = await db.select({ m: schema.messages, cv: schema.conversations }).from(schema.messages)
+      .innerJoin(schema.conversations, eq(schema.conversations.id, schema.messages.conversationId)).where(eq(schema.messages.id, id));
+    if (!row?.m.attachmentKey || (row.cv.clientId !== user.id && row.cv.freelancerId !== user.id && !isAdmin)) throw new HttpError(404, "Not found");
+    return fileResponse(await readStored(row.m.attachmentKey), row.m.attachmentMime ?? "application/octet-stream", row.m.attachmentName ?? "file");
+  }
   throw new HttpError(404, "Not found");
 });

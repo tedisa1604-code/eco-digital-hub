@@ -40,7 +40,7 @@ export default async function ClientJob({ params }: { params: Promise<{ id: stri
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <section className="card p-6" aria-labelledby="pr-h"><h2 id="pr-h" className="mb-4 text-lg">Proposals received ({proposals.length})</h2>
-          <ProposalPipeline proposals={JSON.parse(JSON.stringify(proposals))} questions={job.screeningQuestions} /></section>
+          <ProposalPipeline proposals={JSON.parse(JSON.stringify(proposals))} questions={job.screeningQuestions} jobId={job.id} hiring={["open", "paused"].includes(job.status) && !job.removedByAdmin} /></section>
         <section className="card h-fit p-6" aria-labelledby="att-h"><h2 id="att-h" className="mb-3 text-lg">Attachments</h2>
           {job.status === "closed" ? <p className="text-sm">{d.attachments.length} files</p> : <AttachmentManager jobId={job.id} items={d.attachments} />}</section>
       </div>

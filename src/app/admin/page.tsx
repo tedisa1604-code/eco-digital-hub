@@ -8,6 +8,7 @@ export default async function AdminOverview() {
   await pageUser("admin");
   const u = schema.users, j = schema.jobs;
   const week = new Date(Date.now() - 7 * 864e5);
+  const [[openDisputes]] = await Promise.all([db.select({ n: count() }).from(schema.disputes).where(sql`${schema.disputes.status} in ('open','under_review')`)]);
   const [[users], [clients], [fls], [newUsers], [openJobs], [proposals], [contracts], [pendingVerify], recentUsers, activity] = await Promise.all([
     db.select({ n: count() }).from(u), db.select({ n: count() }).from(u).where(eq(u.primaryRole, "client")),
     db.select({ n: count() }).from(u).where(eq(u.primaryRole, "freelancer")), db.select({ n: count() }).from(u).where(gte(u.createdAt, week)),
@@ -22,7 +23,7 @@ export default async function AdminOverview() {
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <Stat label="Total users" value={users.n} hint={`${newUsers.n} new this week`} /><Stat label="Clients" value={clients.n} /><Stat label="Freelancers" value={fls.n} />
       <Stat label="Awaiting verification" value={pendingVerify.n} hint="Freelancers with a profile" />
-      <Stat label="Open jobs" value={openJobs.n} /><Stat label="Proposals" value={proposals.n} /><Stat label="Contracts" value={contracts.n} />
+      <Stat label="Open jobs" value={openJobs.n} /><Stat label="Proposals" value={proposals.n} /><Stat label="Contracts" value={contracts.n} hint={`${openDisputes.n} open disputes`} />
       <Stat label="Payments" value="Not live" hint="No provider connected yet" />
     </div>
     <div className="grid gap-6 xl:grid-cols-2">

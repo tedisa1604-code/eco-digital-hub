@@ -280,6 +280,7 @@ export const messages = pgTable("messages", {
   body: text("body").notNull(),
   attachmentKey: text("attachment_key"),
   attachmentName: varchar("attachment_name", { length: 255 }),
+  attachmentMime: varchar("attachment_mime", { length: 120 }),
   readAt: timestamp("read_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("messages_conv_idx").on(t.conversationId, t.createdAt)]);
@@ -300,10 +301,19 @@ export const contracts = pgTable("contracts", {
   deadline: date("deadline"),
   deliverables: text("deliverables"),
   terms: text("terms"),
+  weeklyHourLimit: smallint("weekly_hour_limit"),
   status: contractStatusEnum("status").notNull().default("pending_acceptance"),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
+  cancelledBy: uuid("cancelled_by").references(() => users.id),
+  cancelReason: text("cancel_reason"),
+  deadlineReminderSentAt: timestamp("deadline_reminder_sent_at", { withTimezone: true }),
   ...ts,
-}, (t) => [index("contracts_client_idx").on(t.clientId, t.status), index("contracts_fl_idx").on(t.freelancerId, t.status)]);
+}, (t) => [
+  index("contracts_client_idx").on(t.clientId, t.status), index("contracts_fl_idx").on(t.freelancerId, t.status),
+  uniqueIndex("contracts_proposal_uq").on(t.proposalId),
+  check("contracts_amount_chk", sql`${t.amount} > 0`),
+]);
 
 export const milestones = pgTable("milestones", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -311,21 +321,24 @@ export const milestones = pgTable("milestones", {
   title: varchar("title", { length: 160 }).notNull(),
   amount: money("amount").notNull(),
   dueDate: date("due_date"),
+  sortOrder: smallint("sort_order").notNull().default(0),
   status: milestoneStatusEnum("status").notNull().default("pending"),
   ...ts,
-});
+}, (t) => [index("milestones_contract_idx").on(t.contractId)]);
 
 export const workSubmissions = pgTable("work_submissions", {
   id: uuid("id").primaryKey().defaultRandom(),
   contractId: uuid("contract_id").notNull().references(() => contracts.id, { onDelete: "cascade" }),
   milestoneId: uuid("milestone_id").references(() => milestones.id, { onDelete: "set null" }),
   message: text("message").notNull(),
+  hours: numeric("hours", { precision: 6, scale: 2 }),
   storageKey: text("storage_key"),
   fileName: varchar("file_name", { length: 255 }),
+  mimeType: varchar("mime_type", { length: 120 }),
   status: submissionStatusEnum("status").notNull().default("submitted"),
   clientFeedback: text("client_feedback"),
   ...ts,
-});
+}, (t) => [index("ws_contract_idx").on(t.contractId)]);
 
 export const reviews = pgTable("reviews", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -408,7 +421,10 @@ export const disputes = pgTable("disputes", {
   resolution: text("resolution"),
   resolvedBy: uuid("resolved_by").references(() => users.id),
   ...ts,
-});
+}, (t) => [
+  uniqueIndex("disputes_one_open_uq").on(t.contractId).where(sql`${t.status} in ('open','under_review')`),
+  index("disputes_status_idx").on(t.status),
+]);
 
 /* ---------- Platform ---------- */
 export const notifications = pgTable("notifications", {
@@ -438,6 +454,8 @@ export const supportTickets = pgTable("support_tickets", {
   subject: varchar("subject", { length: 200 }).notNull(),
   body: text("body").notNull(),
   status: ticketStatusEnum("status").notNull().default("open"),
+  adminReply: text("admin_reply"),
+  repliedBy: uuid("replied_by").references(() => users.id),
   ...ts,
 });
 

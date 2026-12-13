@@ -1,10 +1,10 @@
-# Eco Digital Hub — Implementation Report (Stage 1: Foundation)
+# Eco Digital Hub — Implementation Report (Stages 1 and 2)
 
-Date: 13 December 2026
+Date: 14 December 2026
 
 ## 0. Read this first
 
-- **Existing site not merged yet.** I couldn't reach the existing Eco Digital Hub code (no repository name was given), so this is a standalone codebase. It follows the spec's stack and branding. When the repository is available, the next step is to compare the two and carry over any working features and data. Nothing existing was deleted.
+- **New codebase.** There was no existing site to merge, so this was built from scratch. It is hosted privately at github.com/tedisa1604-code/eco-digital-hub, where automated tests run on every push.
 - **Drizzle ORM instead of Prisma.** Prisma needs engine binaries from `binaries.prisma.sh`, and that host is blocked in the build environment, so Prisma could not run or be tested there. Drizzle is pure TypeScript, with typed schemas and SQL migrations, and every query here was run against real PostgreSQL. Switching to Prisma later is possible but would mean rewriting the data layer.
 - **Next.js API routes instead of a separate NestJS service.** The spec allows "NestJS or the existing compatible backend". One app means one deployment and one auth system. The REST API is clean and versionable under `/api/*`.
 - **Not deployed.** The build environment can't reach any hosting provider. The production build passes, and deployment steps are in `README.md`.
@@ -26,12 +26,16 @@ Date: 13 December 2026
 | Freelancer dashboard: Overview (all eight requested stats), Find Work, My Proposals, Saved Jobs, Portfolio, Notifications, Profile Settings, Security | ✅ Done. Earnings stats show "—" until payments are live |
 | Admin dashboard: Overview, User Management (search, filter, suspend, reactivate, deactivate, verify freelancers), Job Management (remove or restore fraudulent jobs), Categories (add, rename, hide), Platform Fees, Reports (CSV export), Security and Audit Logs | ✅ Done |
 | Landing page with every requested section; brand colours; responsive layout; mobile menu; accessible markup | ✅ Done |
-| Contracts (fixed, hourly, milestone), work submission, approve or request revisions | ⏳ Stage 2. Tables exist |
-| Real-time messaging with attachments and read receipts | ⏳ Stage 2. Tables exist |
-| Reviews (five ratings, no duplicates, reporting) | ⏳ Stage 2. Table, constraints and public display exist |
+| Contracts: hire from a proposal; fixed, hourly (weekly hour limit, logged hours) and milestone contracts (amounts must add up); freelancer accepts or declines; client can withdraw an offer; either party can end; job closes automatically when enough freelancers are hired | ✅ Done (stage 2) |
+| Work submissions with files; approve or request revision (feedback required); milestone tracking; automatic completion when the last milestone is approved; client completes hourly contracts | ✅ Done (stage 2) |
+| Messaging: clients start conversations (freelancers reply, which stops cold spam); job-linked threads; file attachments; timestamps; read receipts; unread counts in the menu; search; live updates every 3 seconds | ✅ Done (stage 2) |
+| Reviews: both parties, five ratings plus a comment, once per contract, only after completion; shown on profiles and job pages; the reviewed person can report a review; admin can hide or keep it | ✅ Done (stage 2) |
+| Disputes: either party opens one on an ongoing contract (which locks cancellation); admin marks it under review, resolves or closes it, and sets the contract outcome; both parties are notified | ✅ Done (stage 2) |
+| Help and support: users open tickets; admins reply and change status; users are notified | ✅ Done (stage 2) |
+| Deadline reminders: a protected endpoint (`/api/cron/deadlines`) reminds both parties 2 days before a deadline; call it daily from the host's scheduler | ✅ Done (stage 2) |
+| Admin: Contracts, Disputes, Reported Reviews and Support Requests pages; contracts CSV export | ✅ Done (stage 2) |
 | Payments (Chapa, Telebirr, SantimPay), verified webhooks, withdrawals, receipts, financial reports | ⏳ Stage 3. Needs your provider credentials. Tables exist. **Nothing is ever marked as paid without a verified provider webhook** |
-| Disputes and support tickets | ⏳ Stage 3. Tables exist |
-| Admin UI to promote another user to admin, content management, website settings | ⏳ Stage 2 |
+| Admin UI to promote another user to admin, content management, website settings | ⏳ Stage 3 |
 | Excel (.xlsx) exports | Partial. CSV exports open directly in Excel |
 
 The landing page shows no invented content. Featured freelancers, latest jobs and success stories all come from the database, and success stories show only real 5-star reviews.
@@ -61,15 +65,22 @@ Me             GET|PATCH /api/me/account   POST|DELETE /api/me/avatar
 Jobs           GET|POST /api/jobs   GET|PATCH|DELETE /api/jobs/:id   POST /api/jobs/:id/status
                POST|DELETE /api/jobs/:id/attachments   POST|DELETE /api/jobs/:id/save   POST /api/jobs/:id/invite
 Proposals      GET|POST /api/jobs/:id/proposals   GET|PATCH /api/proposals/:id
-               POST /api/proposals/:id/withdraw   GET /api/proposals/mine
+               POST /api/proposals/:id/withdraw   GET /api/proposals/mine   POST /api/proposals/:id/hire
+Contracts      GET /api/contracts   GET /api/contracts/:id   POST /api/contracts/:id/respond | complete | cancel
+               POST /api/contracts/:id/submissions   POST /api/contracts/:id/submissions/:sid
+               POST /api/contracts/:id/disputes   POST /api/contracts/:id/reviews   POST /api/reviews/:id/report
+Messaging      GET|POST /api/conversations   GET|POST /api/conversations/:id/messages (?after= for live updates)
+Support        GET|POST /api/support      Cron: GET /api/cron/deadlines (Bearer CRON_SECRET)
 Talent         GET /api/freelancers   GET /api/freelancers/:id   POST|DELETE /api/freelancers/:id/shortlist
 Reference      GET /api/categories   GET /api/skills?q=
 Notifications  GET|POST /api/notifications
-Files          GET /api/files/:kind/:id   (avatar | portfolio | job, permission-checked)
+Files          GET /api/files/:kind/:id   (avatar | portfolio | job | submission | message, permission-checked)
 Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/admin/users/:id/verify
                GET /api/admin/jobs    POST /api/admin/jobs/:id
                GET|POST /api/admin/categories   PATCH /api/admin/categories/:id
                PATCH /api/admin/fees/:id   GET /api/admin/audit   GET /api/admin/export/:type
+               GET /api/admin/contracts   GET /api/admin/disputes   POST /api/admin/disputes/:id
+               GET /api/admin/reviews   POST /api/admin/reviews/:id   GET /api/admin/support   POST /api/admin/support/:id
 ```
 
 ## 5. External integrations
@@ -83,7 +94,8 @@ Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/adm
 
 ## 6. Security and testing results
 
-- **Automated end-to-end suite: 23 of 23 passing**, run over HTTP against the production build and a real PostgreSQL database (`tests/journeys.test.ts`).
+- **Automated end-to-end suite: 38 of 38 passing**, run over HTTP against the production build and a real PostgreSQL database (`tests/journeys.test.ts`, `tests/stage2.test.ts`). The suite also runs on GitHub on every push.
+  - Stage 2 journey: hire with milestones (bad totals rejected) → job closes automatically → accept → submit with a file → revision (feedback required) → approve → last milestone completes the contract → two-way reviews (duplicates and outsiders blocked) → report → admin hides. Plus: hourly hours within the weekly limit, decline and withdraw offers, dispute → admin resolution, messaging with attachments, read receipts, search and outsider blocking, support replies, cron secret, and every new page by role.
   - Client journey: register → verify → complete profile → post job (validation rejects bad input) → attach file → receive proposal → view → shortlist → interview → invite → shortlist freelancer.
   - Freelancer journey: register → profile, skills, portfolio → search with filters → save job → proposal (screening answers enforced, duplicates blocked) → edit → withdraw → notifications.
   - Admin journey: list and search users → verify freelancer → suspend (sessions revoked, login blocked) → reactivate → remove fraudulent job (hidden publicly, owner still sees it) → categories → fees (range enforced) → CSV export → audit trail checked.

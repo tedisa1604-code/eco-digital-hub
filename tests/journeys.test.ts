@@ -2,55 +2,9 @@
  * End-to-end API journeys against a running server (TEST_BASE_URL, default http://localhost:3100)
  * and the same database (DATABASE_URL). Run with `npm run test:e2e` (see README).
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { Pool } from "pg";
-import { createHash, randomBytes } from "node:crypto";
+import { describe, it, expect, beforeAll } from "vitest";
+import { Agent, BASE, PNG, PW, issueToken, pool, registerVerified, run } from "./helpers";
 
-const BASE = process.env.TEST_BASE_URL ?? "http://localhost:3100";
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const run = randomBytes(4).toString("hex");
-const PW = "Str0ngPassw0rd!";
-
-class Agent {
-  cookie = "";
-  ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
-  constructor(public origin = BASE) {}
-  async req(method: string, path: string, body?: unknown, extra: RequestInit = {}) {
-    const isForm = body instanceof FormData;
-    const res = await fetch(BASE + path, {
-      method, redirect: "manual",
-      headers: { ...(isForm || body === undefined ? {} : { "Content-Type": "application/json" }), Origin: this.origin, "X-Forwarded-For": this.ip, ...(this.cookie ? { Cookie: this.cookie } : {}) },
-      body: isForm ? body : body === undefined ? undefined : JSON.stringify(body), ...extra,
-    });
-    const set = res.headers.get("set-cookie");
-    if (set) { const m = set.match(/edh_session=([^;]*)/); if (m) this.cookie = m[1] ? `edh_session=${m[1]}` : ""; }
-    const ct = res.headers.get("content-type") ?? "";
-    const data = ct.includes("json") ? await res.json() : await res.text();
-    return { status: res.status, data: data as any, headers: res.headers };
-  }
-  get = (p: string) => this.req("GET", p);
-  post = (p: string, b?: unknown) => this.req("POST", p, b ?? {});
-  patch = (p: string, b: unknown) => this.req("PATCH", p, b);
-  put = (p: string, b: unknown) => this.req("PUT", p, b);
-  del = (p: string) => this.req("DELETE", p);
-}
-
-async function issueToken(email: string, type: "email_verification" | "password_reset") {
-  const token = randomBytes(32).toString("base64url");
-  const { rows } = await pool.query("select id from users where lower(email)=lower($1)", [email]);
-  await pool.query("insert into auth_tokens (user_id, type, token_hash, expires_at) values ($1,$2,$3, now() + interval '1 hour')",
-    [rows[0].id, type, createHash("sha256").update(token).digest("hex")]);
-  return token;
-}
-async function registerVerified(role: "client" | "freelancer", name: string) {
-  const a = new Agent(); const email = `${role}-${run}-${randomBytes(2).toString("hex")}@test.example`;
-  const r = await a.post("/api/auth/register", { role, fullName: name, email, password: PW, country: "Ethiopia", city: "Addis Ababa", acceptTerms: true });
-  expect(r.status).toBe(201);
-  expect((await a.post("/api/auth/verify-email", { token: await issueToken(email, "email_verification") })).status).toBe(200);
-  return { a, email, id: r.data.id as string };
-}
-
-const PNG = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010806000000" + "1f15c4890000000a49444154789c6300010000050001" + "0d0a2db40000000049454e44ae426082", "hex");
 let categoryId: number;
 const admin = new Agent();
 
@@ -59,7 +13,6 @@ beforeAll(async () => {
   const r = await admin.post("/api/auth/login", { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD });
   expect(r.status).toBe(200);
 });
-afterAll(() => pool.end());
 
 describe("Security", () => {
   it("rejects unauthenticated access to private APIs", async () => {

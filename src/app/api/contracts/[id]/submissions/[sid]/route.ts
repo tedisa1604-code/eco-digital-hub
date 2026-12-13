@@ -1,0 +1,40 @@
+import { and, eq, ne } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
+import { submissionReviewSchema } from "@/lib/validators";
+import { loadContract, assertStatus } from "@/lib/contracts";
+import { audit, notify } from "@/lib/audit";
+
+type Ctx = { params: Promise<{ id: string; sid: string }> };
+/** Client approves submitted work or requests a revision. */
+export const POST = handler<Ctx>(async (req, { params }) => {
+  const user = await requireUser({ roles: ["client"] });
+  const { id, sid } = await params;
+  const { c, role } = await loadContract(id, user);
+  if (role !== "client") throw new HttpError(403, "Only the client can review work");
+  assertStatus(c, ["submitted_for_review"], "review work");
+  const [s] = await db.select().from(schema.workSubmissions).where(and(eq(schema.workSubmissions.id, sid), eq(schema.workSubmissions.contractId, c.id)));
+  if (!s || s.status !== "submitted") throw new HttpError(404, "Submission not found or already reviewed");
+  const { approve, feedback } = await body(req, submissionReviewSchema);
+
+  const next = await db.transaction(async (tx) => {
+    await tx.update(schema.workSubmissions).set({ status: approve ? "approved" : "revision_requested", clientFeedback: feedback ?? null })
+      .where(eq(schema.workSubmissions.id, s.id));
+    if (s.milestoneId) await tx.update(schema.milestones).set({ status: approve ? "approved" : "pending" }).where(eq(schema.milestones.id, s.milestoneId));
+    let status: typeof c.status = approve ? "active" : "revision_requested";
+    if (approve && c.paymentType === "fixed") status = "completed";
+    if (approve && c.paymentType === "milestone") {
+      const open = await tx.select({ id: schema.milestones.id }).from(schema.milestones)
+        .where(and(eq(schema.milestones.contractId, c.id), ne(schema.milestones.status, "approved"), ne(schema.milestones.status, "paid")));
+      if (!open.length) status = "completed";
+    }
+    await tx.update(schema.contracts).set({ status, ...(status === "completed" ? { completedAt: new Date() } : {}) }).where(eq(schema.contracts.id, c.id));
+    return status;
+  });
+  await audit(user.id, approve ? "contract.work_approved" : "contract.revision_requested", "contract", c.id, { submissionId: s.id });
+  await notify(c.freelancerId, approve ? "contract.work_approved" : "contract.revision_requested",
+    approve ? (next === "completed" ? `Contract completed: "${c.title}"` : `Work approved: "${c.title}"`) : `Revision requested: "${c.title}"`,
+    feedback ?? (approve ? "The client approved your work." : "The client asked for changes."), `/dashboard/contracts/${c.id}`);
+  if (next === "completed") await notify(c.clientId, "contract.completed", `Contract completed: "${c.title}"`, "Please leave a review for your freelancer.", `/dashboard/contracts/${c.id}`, false);
+  return ok({ contractStatus: next });
+});
