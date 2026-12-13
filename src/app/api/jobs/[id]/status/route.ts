@@ -1,0 +1,21 @@
+import { eq } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
+import { jobStatusSchema } from "@/lib/validators";
+import { getJob } from "@/lib/jobs";
+import { audit } from "@/lib/audit";
+
+type Ctx = { params: Promise<{ id: string }> };
+const ALLOWED: Record<string, string[]> = { draft: ["open"], open: ["paused", "closed"], paused: ["open", "closed"], closed: [] };
+
+export const POST = handler<Ctx>(async (req, { params }) => {
+  const user = await requireUser({ roles: ["client"], verified: true });
+  const data = await getJob((await params).id, { id: user.id, roles: [] });
+  if (!data?.isOwner) throw new HttpError(404, "Job not found");
+  const { status } = await body(req, jobStatusSchema);
+  if (!ALLOWED[data.job.status].includes(status)) throw new HttpError(409, `Can't change a ${data.job.status} job to ${status}`);
+  await db.update(schema.jobs).set({ status, ...(data.job.status === "draft" ? { publishedAt: new Date() } : {}) })
+    .where(eq(schema.jobs.id, data.job.id));
+  await audit(user.id, `job.${status}`, "job", data.job.id);
+  return ok({ status });
+});

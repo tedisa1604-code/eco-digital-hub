@@ -1,0 +1,96 @@
+import "server-only";
+import bcrypt from "bcryptjs";
+import { createHash, randomBytes } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { and, eq, gt, lt } from "drizzle-orm";
+import { db, schema } from "@/db";
+
+export const SESSION_COOKIE = "edh_session";
+const SESSION_DAYS = 14;
+
+export type Role = "client" | "freelancer" | "admin";
+export type SessionUser = {
+  id: string; email: string; fullName: string; primaryRole: Role; roles: Role[];
+  emailVerified: boolean; status: "active" | "suspended" | "deactivated"; avatarUrl: string | null;
+};
+
+export const hashPassword = (pw: string) => bcrypt.hash(pw, 12);
+export const verifyPassword = (pw: string, hash: string) => bcrypt.compare(pw, hash);
+export const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
+export const randomToken = () => randomBytes(32).toString("base64url");
+
+/** Client IP for rate limiting and audit. Uses the X-Forwarded-For entry added by our own proxy
+ *  (TRUSTED_PROXY_HOPS from the right, default 1) so clients can't spoof it by sending their own header. */
+export async function clientIp() {
+  const h = await headers();
+  const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS ?? 1));
+  const chain = (h.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return (chain.length ? chain[Math.max(0, chain.length - hops)] : h.get("x-real-ip") ?? "unknown").slice(0, 64);
+}
+
+export async function createSession(userId: string) {
+  const token = randomToken();
+  const h = await headers();
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 864e5);
+  await db.insert(schema.sessions).values({
+    userId, tokenHash: sha256(token), expiresAt, ip: await clientIp(), userAgent: h.get("user-agent")?.slice(0, 400),
+  });
+  await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, userId));
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires: expiresAt,
+  });
+}
+
+export async function destroySession() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (token) await db.delete(schema.sessions).where(eq(schema.sessions.tokenHash, sha256(token)));
+  jar.delete(SESSION_COOKIE);
+}
+
+export async function destroyAllSessions(userId: string) {
+  await db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
+}
+
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const rows = await db
+    .select({ u: schema.users })
+    .from(schema.sessions)
+    .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
+    .where(and(eq(schema.sessions.tokenHash, sha256(token)), gt(schema.sessions.expiresAt, new Date())))
+    .limit(1);
+  const u = rows[0]?.u;
+  if (!u || u.status !== "active") return null;
+  const roles = (await db.select({ role: schema.userRoles.role }).from(schema.userRoles)
+    .where(eq(schema.userRoles.userId, u.id))).map((r) => r.role);
+  return {
+    id: u.id, email: u.email, fullName: u.fullName, primaryRole: u.primaryRole, roles,
+    emailVerified: !!u.emailVerifiedAt, status: u.status, avatarUrl: u.avatarUrl,
+  };
+}
+
+/** One-time token for email verification / password reset. Returns the raw token (only ever emailed). */
+export async function issueAuthToken(userId: string, type: "email_verification" | "password_reset") {
+  const token = randomToken();
+  const ttl = type === "password_reset" ? 60 * 60e3 : 48 * 60 * 60e3;
+  await db.delete(schema.authTokens).where(and(eq(schema.authTokens.userId, userId), eq(schema.authTokens.type, type)));
+  await db.insert(schema.authTokens).values({ userId, type, tokenHash: sha256(token), expiresAt: new Date(Date.now() + ttl) });
+  return token;
+}
+
+export async function consumeAuthToken(token: string, type: "email_verification" | "password_reset") {
+  // Atomic single use: the DELETE either claims the token or finds nothing.
+  const [row] = await db.delete(schema.authTokens)
+    .where(and(eq(schema.authTokens.tokenHash, sha256(token)), eq(schema.authTokens.type, type),
+      gt(schema.authTokens.expiresAt, new Date())))
+    .returning({ userId: schema.authTokens.userId });
+  return row?.userId ?? null;
+}
+
+export async function purgeExpired() {
+  const now = new Date();
+  await db.delete(schema.sessions).where(lt(schema.sessions.expiresAt, now));
+  await db.delete(schema.authTokens).where(lt(schema.authTokens.expiresAt, now));
+}

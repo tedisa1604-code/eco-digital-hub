@@ -1,0 +1,32 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: eco, POSTGRES_PASSWORD: eco, POSTGRES_DB: ecohub }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://eco:eco@localhost:5432/ecohub
+      APP_URL: http://localhost:3100
+      SESSION_SECRET: ci-only-0123456789abcdef0123456789abcdef
+      UPLOAD_DIR: ./storage/uploads
+      ADMIN_EMAIL: admin@ci.test
+      ADMIN_PASSWORD: Ci!AdminPass2026
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npx drizzle-kit migrate
+      - run: npx tsx src/db/seed.ts
+      - run: npm run build
+      - run: |
+          npx next start -p 3100 &
+          npx --yes wait-on http://localhost:3100 --timeout 60000
+          npm run test:e2e

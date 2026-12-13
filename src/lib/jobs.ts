@@ -1,0 +1,70 @@
+import "server-only";
+import { and, desc, asc, eq, gte, lte, sql, ilike, inArray, count, type SQL } from "drizzle-orm";
+import { z } from "zod";
+import { db, schema } from "@/db";
+import { jobQuerySchema } from "./validators";
+
+export const PAGE_SIZE = 12;
+export type JobQuery = z.infer<typeof jobQuerySchema>;
+
+/** Public job search: only open, non-removed jobs. */
+export async function searchJobs(q: JobQuery) {
+  const j = schema.jobs;
+  const where: SQL[] = [eq(j.status, "open"), eq(j.removedByAdmin, false)];
+  if (q.q) where.push(sql`to_tsvector('english', ${j.title} || ' ' || ${j.description}) @@ websearch_to_tsquery('english', ${q.q})`);
+  if (q.category) where.push(eq(j.categoryId, q.category));
+  if (q.type) where.push(eq(j.projectType, q.type));
+  if (q.experience) where.push(eq(j.experienceLevel, q.experience));
+  if (q.duration) where.push(eq(j.duration, q.duration));
+  if (q.currency) where.push(eq(j.currency, q.currency));
+  if (q.minBudget != null) where.push(gte(j.budgetMax, String(q.minBudget)));
+  if (q.maxBudget != null) where.push(lte(j.budgetMin, String(q.maxBudget)));
+  if (q.country) where.push(ilike(schema.users.country, q.country));
+  const order = q.sort === "budget_high" ? desc(j.budgetMax) : q.sort === "budget_low" ? asc(j.budgetMin) : desc(j.publishedAt);
+
+  const base = db.select({
+    id: j.id, title: j.title, description: j.description, projectType: j.projectType, budgetMin: j.budgetMin,
+    budgetMax: j.budgetMax, currency: j.currency, experienceLevel: j.experienceLevel, duration: j.duration,
+    publishedAt: j.publishedAt, categoryName: schema.categories.name, clientCountry: schema.users.country,
+    proposalCount: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status <> 'withdrawn')`,
+  }).from(j)
+    .innerJoin(schema.categories, eq(schema.categories.id, j.categoryId))
+    .innerJoin(schema.users, eq(schema.users.id, j.clientId))
+    .where(and(...where));
+
+  const [rows, [{ total }]] = await Promise.all([
+    base.orderBy(order, desc(j.id)).limit(PAGE_SIZE).offset((q.page - 1) * PAGE_SIZE),
+    db.select({ total: count() }).from(j).innerJoin(schema.users, eq(schema.users.id, j.clientId)).where(and(...where)),
+  ]);
+  const skills = await skillsForJobs(rows.map((r) => r.id));
+  return { items: rows.map((r) => ({ ...r, skills: skills[r.id] ?? [] })), total, page: q.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+export async function skillsForJobs(ids: string[]) {
+  if (!ids.length) return {} as Record<string, string[]>;
+  const rows = await db.select({ jobId: schema.jobSkills.jobId, name: schema.skills.name }).from(schema.jobSkills)
+    .innerJoin(schema.skills, eq(schema.skills.id, schema.jobSkills.skillId)).where(inArray(schema.jobSkills.jobId, ids));
+  return rows.reduce<Record<string, string[]>>((acc, r) => ((acc[r.jobId] ??= []).push(r.name), acc), {});
+}
+
+/** Single job with visibility rules applied. Returns null when the viewer may not see it. */
+export async function getJob(id: string, viewer: { id: string; roles: string[] } | null) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const job = await db.query.jobs.findFirst({ where: eq(schema.jobs.id, id) });
+  if (!job) return null;
+  const isOwner = viewer?.id === job.clientId;
+  const isAdmin = !!viewer?.roles.includes("admin");
+  if (!isOwner && !isAdmin && (job.status === "draft" || job.removedByAdmin)) return null;
+  const [category] = await db.select().from(schema.categories).where(eq(schema.categories.id, job.categoryId));
+  const [client] = await db.select({ id: schema.users.id, fullName: schema.users.fullName, country: schema.users.country,
+    city: schema.users.city, createdAt: schema.users.createdAt, emailVerifiedAt: schema.users.emailVerifiedAt })
+    .from(schema.users).where(eq(schema.users.id, job.clientId));
+  const attachments = await db.select({ id: schema.jobAttachments.id, fileName: schema.jobAttachments.fileName, sizeBytes: schema.jobAttachments.sizeBytes })
+    .from(schema.jobAttachments).where(eq(schema.jobAttachments.jobId, id));
+  const skills = (await skillsForJobs([id]))[id] ?? [];
+  const [{ proposals }] = await db.select({ proposals: count() }).from(schema.proposals)
+    .where(and(eq(schema.proposals.jobId, id), sql`${schema.proposals.status} <> 'withdrawn'`));
+  const [{ clientJobs }] = await db.select({ clientJobs: count() }).from(schema.jobs)
+    .where(and(eq(schema.jobs.clientId, job.clientId), sql`${schema.jobs.status} <> 'draft'`));
+  return { job, category, client, attachments, skills, proposals, clientJobs, isOwner, isAdmin };
+}
