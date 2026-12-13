@@ -1,0 +1,34 @@
+# Render Blueprint: one web service + one PostgreSQL database (free plans, for the preview).
+services:
+  - type: web
+    name: eco-digital-hub
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node scripts/migrate.mjs && npx tsx src/db/seed.ts && npx next start -p $PORT
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase: { name: eco-digital-hub-db, property: connectionString }
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: tedisa1604@gmail.com
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: CLIENT_IP_HEADER
+        value: true-client-ip
+      - key: UPLOAD_DIR
+        value: ./storage/uploads
+      - key: PREVIEW_MODE
+        value: "true"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+databases:
+  - name: eco-digital-hub-db
+    plan: free
+    databaseName: ecohub

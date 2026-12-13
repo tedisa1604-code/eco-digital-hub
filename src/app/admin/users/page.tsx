@@ -33,7 +33,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: SP })
         <tr key={r.id} className="align-top"><td className="p-3"><p className="font-semibold text-navy">{r.name}</p><p className="text-xs">{r.email}</p>{r.title && <p className="text-xs text-slate-500">{r.title}</p>}</td>
           <td className="p-3"><StatusBadge status={r.role} />{r.role === "freelancer" && r.verifiedAt && <span className="badge ml-1 bg-brand-light text-brand-dark">✓</span>}</td>
           <td className="p-3"><StatusBadge status={r.status} /></td><td className="p-3">{r.ev ? "Verified" : "Unverified"}</td><td className="p-3">{timeAgo(r.at)}</td>
-          <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} /></td></tr>))}</tbody>
+          <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} emailVerified={!!r.ev} /></td></tr>))}</tbody>
     </table></div>
     <Pagination page={page} pages={Math.max(1, Math.ceil(total / 25))} href={(p) => "/admin/users" + qs(raw, { page: p })} />
   </div>);

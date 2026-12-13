@@ -23,6 +23,9 @@ export const randomToken = () => randomBytes(32).toString("base64url");
  *  (TRUSTED_PROXY_HOPS from the right, default 1) so clients can't spoof it by sending their own header. */
 export async function clientIp() {
   const h = await headers();
+  // Behind a CDN that sets a trusted header (Render/Cloudflare: True-Client-IP), prefer it.
+  const trusted = process.env.CLIENT_IP_HEADER ? h.get(process.env.CLIENT_IP_HEADER) : null;
+  if (trusted) return trusted.trim().slice(0, 64);
   const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS ?? 1));
   const chain = (h.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return (chain.length ? chain[Math.max(0, chain.length - hops)] : h.get("x-real-ip") ?? "unknown").slice(0, 64);

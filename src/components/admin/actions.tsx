@@ -8,10 +8,11 @@ function useAct() {
   return { busy, err, run };
 }
 
-export function UserActions({ id, status, isFreelancer, verified, isSelf }: { id: string; status: string; isFreelancer: boolean; verified: boolean; isSelf: boolean }) {
+export function UserActions({ id, status, isFreelancer, verified, isSelf, emailVerified }: { id: string; status: string; isFreelancer: boolean; verified: boolean; isSelf: boolean; emailVerified: boolean }) {
   const a = useAct();
   return (<div className="flex flex-wrap gap-1.5">
     {a.err && <p role="alert" className="w-full text-xs text-red-700">{a.err}</p>}
+    {!emailVerified && <button className="btn-primary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => a.run(() => api(`/api/admin/users/${id}/verify-email`, { method: "POST" }))}>Verify email</button>}
     {!isSelf && status === "active" && <button className="btn-danger min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => {
       const reason = prompt("Reason for suspension (recorded in the audit log):"); if (reason === null) return;
       a.run(() => api(`/api/admin/users/${id}`, { method: "PATCH", body: { status: "suspended", reason } }));

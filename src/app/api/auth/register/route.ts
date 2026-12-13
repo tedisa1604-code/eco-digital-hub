@@ -18,6 +18,8 @@ export const POST = handler(async (req) => {
     const [u] = await tx.insert(schema.users).values({
       email: input.email, passwordHash, fullName: input.fullName, phone: input.phone, country: input.country,
       city: input.city, primaryRole: input.role, termsAcceptedAt: new Date(), marketingConsent: !!input.marketingConsent,
+      // Preview-only switch for when no email service is configured yet. Keep off in production.
+      emailVerifiedAt: process.env.SKIP_EMAIL_VERIFICATION === "true" ? new Date() : null,
     }).returning();
     await tx.insert(schema.userRoles).values({ userId: u.id, role: input.role });
     if (input.role === "client") await tx.insert(schema.clientProfiles).values({ userId: u.id });

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "test": "vitest run",

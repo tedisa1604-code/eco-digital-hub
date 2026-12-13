@@ -13,6 +13,11 @@ export async function Header() {
   const user = await getCurrentUser();
   const dash = user ? (user.roles.includes("admin") ? "/admin" : "/dashboard") : null;
   return (
+    <>
+    {process.env.PREVIEW_MODE === "true" && (
+      <div className="bg-gold px-4 py-2 text-center text-sm font-medium text-navy">
+        Preview version — try it out and send feedback from <strong>Help &amp; Support</strong> after signing up. Payments aren’t active.
+      </div>)}
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
       <div className="container-page flex h-16 items-center justify-between gap-4">
@@ -36,5 +41,6 @@ export async function Header() {
         <MobileMenu nav={NAV} loggedIn={!!user} dashHref={dash} />
       </div>
     </header>
+    </>
   );
 }

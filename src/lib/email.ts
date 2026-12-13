@@ -28,4 +28,4 @@ export async function sendEmail(to: string, subject: string, text: string, cta?:
   return { delivered: true };
 }
 
-export const appUrl = (path: string) => `${process.env.APP_URL ?? "http://localhost:3000"}${path}`;
+export const appUrl = (path: string) => `${process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"}${path}`;
