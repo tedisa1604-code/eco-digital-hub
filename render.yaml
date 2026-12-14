@@ -18,6 +18,8 @@ services:
         generateValue: true
       - key: ADMIN_EMAIL
         value: tedisa1604@gmail.com
+      - key: EXTRA_ADMIN_EMAILS # comma-separated, people who registered themselves
+        sync: false
       - key: ADMIN_PASSWORD
         generateValue: true
       - key: CLIENT_IP_HEADER

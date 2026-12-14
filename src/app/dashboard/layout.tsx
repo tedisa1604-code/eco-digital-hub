@@ -52,7 +52,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   ];
   return (
     <div className="min-h-screen bg-canvas">
-      <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
+      <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }, ...(user.roles.includes("admin") ? [{ href: "/admin", label: t("dashNav.adminOverview") }] : [])]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
         accountLinks={accountLinks} unreadMessages={msgs} unreadNotifications={notes} homeHref={isClient ? "/dashboard/client" : "/dashboard/freelancer"} />
       <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
         {!user.emailVerified && <VerifyBanner />}
