@@ -7,6 +7,8 @@ const transport = configured
       host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT ?? 587),
       secure: Number(process.env.SMTP_PORT) === 465,
       auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+      // Fail fast: a blocked port or slow server must never keep a sign-up or reset page waiting.
+      connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
     })
   : null;
 
@@ -24,8 +26,14 @@ export async function sendEmail(to: string, subject: string, text: string, cta?:
     console.info(`[email:not-configured] to=${to} subject="${subject}"${cta ? ` link=${cta.url}` : ""}`);
     return { delivered: false };
   }
-  await transport.sendMail({ from: process.env.EMAIL_FROM, to, subject, text: cta ? `${text}\n\n${cta.url}` : text, html });
-  return { delivered: true };
+  try {
+    await transport.sendMail({ from: process.env.EMAIL_FROM, to, subject, text: cta ? `${text}\n\n${cta.url}` : text, html });
+    return { delivered: true };
+  } catch (e) {
+    // Never fail the user's action because email is down; the person can use "Resend link" later.
+    console.error(`[email:failed] to=${to} subject="${subject}": ${(e as Error).message}`);
+    return { delivered: false };
+  }
 }
 
 export const appUrl = (path: string) => `${process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"}${path}`;
