@@ -8,7 +8,7 @@ import { Alert, Avatar } from "@/components/ui";
 import { ChipsInput } from "./chips";
 
 type Init = {
-  fullName: string; phone: string; country: string; city: string; avatarUrl: string | null; title: string; bio: string; experience: string;
+  fullName: string; phone: string; country: string; region: string; city: string; avatarUrl: string | null; title: string; bio: string; experience: string;
   education: string; languages: string[]; hourlyRate: string; rateCurrency: string; availability: string; skills: string[]; categoryIds: number[];
 };
 
@@ -54,7 +54,7 @@ export function FreelancerWizard({ initial, categories, feePercent }: { initial:
   async function submit() {
     setBusy(true); setError(null);
     try {
-      await api("/api/me/account", { method: "PATCH", body: { fullName: v.fullName, phone: v.phone, country: v.country, city: v.city } });
+      await api("/api/me/account", { method: "PATCH", body: { fullName: v.fullName, phone: v.phone, country: v.country, region: v.region, city: v.city } });
       await api("/api/me/freelancer-profile", { method: "PUT", body: {
         title: v.title, bio: v.bio, experience: v.experience, education: v.education, languages: v.languages,
         hourlyRate: v.hourlyRate || undefined, rateCurrency: v.rateCurrency, availability: v.availability, skills: v.skills, categoryIds: v.categoryIds } });
@@ -156,6 +156,7 @@ export function FreelancerWizard({ initial, categories, feePercent }: { initial:
           <div className="space-y-4">
             {error && <Alert>{error}</Alert>}
             <div><label htmlFor="country" className="label">{t("onboarding.country")}</label><input id="country" value={v.country} onChange={(e) => set("country", e.target.value)} className="input h-12" /></div>
+            <div><label htmlFor="region" className="label">{t("settings.region")}</label><input id="region" value={v.region} onChange={(e) => set("region", e.target.value)} className="input h-12" /></div>
             <div><label htmlFor="city" className="label">{t("onboarding.city")}</label><input id="city" value={v.city} onChange={(e) => set("city", e.target.value)} className="input h-12" /></div>
             <div><label htmlFor="phone" className="label">{t("onboarding.phone")}</label><input id="phone" type="tel" value={v.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+251 9…" className="input h-12" /></div>
           </div>

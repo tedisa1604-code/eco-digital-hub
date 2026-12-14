@@ -16,7 +16,8 @@ export async function freelancerFeed(userId: string, tab: "best" | "recent" | "s
       (select count(*) from job_skills js join freelancer_skills fs on fs.skill_id = js.skill_id where js.job_id = j.id and fs.user_id = ${userId}) * 2
     + (select count(*) from freelancer_categories fc where fc.category_id = j.category_id and fc.user_id = ${userId}) * 3)`;
   const where = tab === "saved" ? sql`exists (select 1 from saved_jobs s where s.job_id = j.id and s.user_id = ${userId}) and not j.removed_by_admin`
-    : sql`j.status = 'open' and not j.removed_by_admin and j.client_id <> ${userId}`;
+    : sql`j.status = 'open' and not j.removed_by_admin and j.client_id <> ${userId}
+        and (j.application_deadline is null or j.application_deadline >= (now() at time zone 'Africa/Addis_Ababa')::date)`;
   const order = tab === "best" ? sql`${score} desc, j.published_at desc` : sql`j.published_at desc nulls last`;
   const res = await db.execute(sql`
     select j.id, j.title, j.description, j.project_type as "projectType", j.budget_min as "budgetMin", j.budget_max as "budgetMax",

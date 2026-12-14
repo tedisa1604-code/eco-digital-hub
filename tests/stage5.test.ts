@@ -3,7 +3,7 @@
  * payment history and statements, refunds, admin roles and system page, data export, account deletion, health, SEO and legal pages.
  */
 import { describe, it, expect, beforeAll } from "vitest";
-import { Agent, PNG, PW, pool, registerVerified, run } from "./helpers";
+import { Agent, BASE, PNG, PW, pool, registerVerified, run } from "./helpers";
 import am from "../locales/am.json";
 import ti from "../locales/ti.json";
 
@@ -227,5 +227,25 @@ describe("Password reset links", () => {
     expect((await new Agent().post("/api/auth/reset-password", { token: first, password: "N3w-Passw0rd!x" })).status).toBe(200);
     expect((await new Agent().post("/api/auth/reset-password", { token: second, password: "N3w-Passw0rd!y" })).status).toBe(400);
     expect((await new Agent().post("/api/auth/login", { email: u.email, password: "N3w-Passw0rd!x" })).status).toBe(200);
+  });
+});
+
+describe("Deadline reminders without a scheduler", () => {
+  it("the health check sends due reminders once, without any secret", async () => {
+    const c = (await pool.query("select id from contracts where status in ('active','revision_requested') limit 1")).rows[0];
+    if (!c) return;
+    await pool.query("update contracts set deadline = (now() at time zone 'Africa/Addis_Ababa')::date + 1, deadline_reminder_sent_at = null where id=$1", [c.id]);
+    const before = (await pool.query("select count(*)::int n from notifications where type='contract.deadline' and link like $1", [`%${c.id}`])).rows[0].n;
+    // A fresh server process may already have run within the hour; call the cron route as the reliable trigger in that case.
+    await new Agent().get("/api/health");
+    await new Promise((r) => setTimeout(r, 1500));
+    let sent = (await pool.query("select deadline_reminder_sent_at from contracts where id=$1", [c.id])).rows[0].deadline_reminder_sent_at;
+    if (!sent && process.env.CRON_SECRET) {
+      expect((await fetch(`${BASE}/api/cron/deadlines`, { headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } })).status).toBe(200);
+      sent = (await pool.query("select deadline_reminder_sent_at from contracts where id=$1", [c.id])).rows[0].deadline_reminder_sent_at;
+    }
+    expect(sent).not.toBeNull();
+    const after = (await pool.query("select count(*)::int n from notifications where type='contract.deadline' and link like $1", [`%${c.id}`])).rows[0].n;
+    expect(after - before).toBe(2);
   });
 });

@@ -13,7 +13,7 @@ export default async function Onboarding() {
     db.select({ percent: schema.platformFees.percent }).from(schema.platformFees).where(and(eq(schema.platformFees.appliesTo, "freelancer"), eq(schema.platformFees.isActive, true))).limit(1)]);
   const p = f.profile;
   return <FreelancerWizard categories={cats} feePercent={Number(fee?.percent ?? 0)} initial={{
-    fullName: u.fullName, phone: u.phone ?? "", country: u.country ?? "", city: u.city ?? "", avatarUrl: u.avatarUrl,
+    fullName: u.fullName, phone: u.phone ?? "", country: u.country ?? "", region: u.region ?? "", city: u.city ?? "", avatarUrl: u.avatarUrl,
     title: p?.title ?? "", bio: p?.bio ?? "", experience: p?.experience ?? "", education: p?.education ?? "", languages: p?.languages ?? [],
     hourlyRate: p?.hourlyRate ?? "", rateCurrency: p?.rateCurrency ?? "USD", availability: p?.availability ?? "as_needed",
     skills: f.skills, categoryIds: f.categoryIds }} />;
