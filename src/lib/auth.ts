@@ -80,7 +80,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     .where(eq(schema.userRoles.userId, u.id))).map((r) => r.role);
   return {
     id: u.id, email: u.email, fullName: u.fullName, primaryRole: u.primaryRole, roles,
-    emailVerified: !!u.emailVerifiedAt, status: u.status, avatarUrl: u.avatarUrl, preferredLanguage: u.preferredLanguage,
+    emailVerified: !!u.emailVerifiedAt || !emailVerificationRequired(), status: u.status, avatarUrl: u.avatarUrl, preferredLanguage: u.preferredLanguage,
   };
 });
 
@@ -106,4 +106,12 @@ export async function purgeExpired() {
   const now = new Date();
   await db.delete(schema.sessions).where(lt(schema.sessions.expiresAt, now));
   await db.delete(schema.authTokens).where(lt(schema.authTokens.expiresAt, now));
+}
+
+/**
+ * Email verification only makes sense when the site can actually send email. Until an email service (SMTP) is set up,
+ * nobody is asked to verify; set REQUIRE_EMAIL_VERIFICATION=true to require it anyway (tests do).
+ */
+export function emailVerificationRequired() {
+  return !!process.env.SMTP_HOST || process.env.REQUIRE_EMAIL_VERIFICATION === "true";
 }

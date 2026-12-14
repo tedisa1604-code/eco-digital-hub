@@ -163,6 +163,10 @@ Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/adm
 
 **Limitations:** admins check transfers by hand; there is no automatic bank or telebirr confirmation. The free PostgreSQL plan has 1 GB of space, which holds a few thousand receipt screenshots; move to object storage or a paid plan as usage grows.
 
+## 6d. Email verification without an email service
+
+Verification emails can't be sent until an email service (SMTP) is configured, so new users were stuck as "unverified" and clients couldn't post jobs. Verification is now only required when `SMTP_HOST` is set (or `REQUIRE_EMAIL_VERIFICATION=true`). Once an email service is added, it switches back on automatically: anyone who signed up without verifying is asked to verify and can use "Resend link".
+
 ## 7. Remaining configuration requirements
 
 1. Repository access to the existing site, for the merge.
