@@ -25,6 +25,24 @@ export function ReviewPayment({ id }: { id: string }) {
   </div>);
 }
 
+export function RefundPayment({ id }: { id: string }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  if (!open) return <button type="button" className="text-xs font-semibold text-red-700 underline" onClick={() => setOpen(true)}>{t("adminPay.refund")}</button>;
+  return (<form className="w-56 space-y-2" onSubmit={async (e) => {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setErr(null);
+    try { await api(`/api/admin/payments/${id}/refund`, { body: { reference: f.get("reference"), note: f.get("note") } }); location.reload(); }
+    catch (e) { setErr(e instanceof ApiError ? e.message : t("common.failed")); setBusy(false); }
+  }}>
+    <p className="text-xs text-slate-600">{t("adminPay.refundHelp")}</p>
+    {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
+    <label className="block text-xs">{t("adminPay.refundRef")}<input name="reference" required minLength={3} maxLength={100} className="input mt-1 min-h-[32px] py-1 text-xs" /></label>
+    <label className="block text-xs">{t("adminPay.refundNote")}<textarea name="note" required minLength={5} maxLength={1000} rows={2} className="input mt-1 text-xs" /></label>
+    <div className="flex gap-2"><button className="btn-danger min-h-[32px] px-3 py-1 text-xs" disabled={busy}>{t("adminPay.refundConfirm")}</button>
+      <button type="button" className="btn-secondary min-h-[32px] px-3 py-1 text-xs" onClick={() => setOpen(false)}>{t("common.cancel")}</button></div>
+  </form>);
+}
+
 type Acc = { id: number; provider: string; kind: string; accountName: string; accountNumber: string; currency: string; instructions: string | null; sortOrder: number; isActive: boolean; hasLogo: boolean };
 
 export function AccountForm({ providers, account }: { providers: { name: string; kind: string }[]; account?: Acc }) {

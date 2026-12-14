@@ -25,6 +25,7 @@ export function JobFilters({ categories, q, t }: { categories: Opt[]; q: Record<
           <input aria-label={t("jobs.minBudget")} name="minBudget" type="number" min="0" defaultValue={q.minBudget} placeholder={t("jobs.min")} className="input" />
           <input aria-label={t("jobs.maxBudget")} name="maxBudget" type="number" min="0" defaultValue={q.maxBudget} placeholder={t("jobs.max")} className="input" />
         </div></fieldset>
+      <div><label htmlFor="f-skill" className="label">{t("talent.skill")}</label><input id="f-skill" name="skill" defaultValue={q.skill} className="input" placeholder={t("talent.skillPlaceholder")} /></div>
       <div><label htmlFor="f-country" className="label">{t("jobs.clientLocation")}</label><input id="f-country" name="country" defaultValue={q.country} className="input" placeholder={t("jobs.countryPlaceholder")} /></div>
       <div><label htmlFor="f-sort" className="label">{t("jobs.sortBy")}</label>
         <select id="f-sort" name="sort" defaultValue={q.sort ?? "newest"} className="input">

@@ -27,7 +27,9 @@ export default async function FreelancerSettings({ searchParams }: { searchParam
       <section className="card p-6" aria-labelledby="fp-h"><h2 id="fp-h" className="mb-4 text-lg">{t("settings.professional")}</h2>
         <FreelancerProfileForm categories={cats} initial={{ title: p?.title ?? null, bio: p?.bio ?? null, experience: p?.experience ?? null, education: p?.education ?? null,
           languages: p?.languages ?? [], hourlyRate: p?.hourlyRate ?? null, rateCurrency: p?.rateCurrency ?? "USD", availability: p?.availability ?? "as_needed",
-          skills: f.skills, categoryIds: f.categoryIds }} /></section>
+          skills: f.skills, categoryIds: f.categoryIds, yearsExperience: p?.yearsExperience ?? null, employmentStatus: p?.employmentStatus ?? null,
+          workArrangement: p?.workArrangement ?? null, certifications: p?.certifications ?? null, serviceDescription: p?.serviceDescription ?? null,
+          portfolioUrl: p?.portfolioUrl ?? null, linkedinUrl: p?.linkedinUrl ?? null, otherLinks: p?.otherLinks ?? [], searchVisible: p?.searchVisible ?? true }} /></section>
     </div>
   );
 }

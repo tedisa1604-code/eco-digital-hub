@@ -5,6 +5,7 @@ import { submissionReviewSchema } from "@/lib/validators";
 import { loadContract, assertStatus } from "@/lib/contracts";
 import { audit, notify } from "@/lib/audit";
 import { milestoneIsFunded } from "@/lib/payments/service";
+import { refreshJobCompletion } from "@/lib/jobs";
 
 type Ctx = { params: Promise<{ id: string; sid: string }> };
 /** Client approves submitted work or requests a revision. */
@@ -38,5 +39,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     title: [approve ? (next === "completed" ? "notif.contractCompletedTitle" : "notif.workApprovedTitle") : "notif.revisionTitle", { title: c.title }],
     body: feedback ? undefined : [approve ? "notif.workApprovedBody" : "notif.revisionBody"], raw: feedback }, `/dashboard/contracts/${c.id}`);
   if (next === "completed") await notify(c.clientId, "contract.completed", { title: ["notif.contractCompletedTitle", { title: c.title }], body: ["notif.leaveReviewBody"] }, `/dashboard/contracts/${c.id}`, false);
+  if (next === "completed") await refreshJobCompletion(c.jobId);
   return ok({ contractStatus: next });
 });

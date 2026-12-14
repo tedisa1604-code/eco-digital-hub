@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { timeAgo } from "@/components/ui";
-import { ChangePasswordForm, SignOutEverywhere } from "@/components/dash/profile-forms";
+import { ChangePasswordForm, DeleteAccount, SignOutEverywhere } from "@/components/dash/profile-forms";
 import { getT } from "@/i18n/server";
 export const dynamic = "force-dynamic";
 export default async function Security() {
@@ -14,5 +14,10 @@ export default async function Security() {
     <section className="card p-6" aria-labelledby="ss-h"><h2 id="ss-h" className="mb-4 text-lg">{t("security.devices")}</h2>
       <ul className="mb-4 divide-y divide-slate-100 text-sm">{sessions.map((s) => <li key={s.id} className="py-2"><p className="break-all text-navy">{s.userAgent?.slice(0, 90) ?? t("security.unknownDevice")}</p><p className="text-xs text-slate-500">{t("security.deviceMeta", { ip: s.ip, ago: timeAgo(s.createdAt, t) })}</p></li>)}</ul>
       <SignOutEverywhere /></section>
+    <section className="card space-y-3 p-6" aria-labelledby="pd-h"><h2 id="pd-h" className="text-lg">{t("privacy.title")}</h2>
+      <p className="text-sm">{t("privacy.exportBody")}</p>
+      <a href="/api/me/export" className="btn-secondary inline-flex no-underline">{t("privacy.export")}</a></section>
+    {!user.roles.includes("admin") && <section className="card space-y-3 border-red-200 p-6" aria-labelledby="del-h"><h2 id="del-h" className="text-lg text-red-800">{t("privacy.deleteTitle")}</h2>
+      <p className="text-sm">{t("privacy.deleteBody")}</p><DeleteAccount /></section>}
   </div>);
 }

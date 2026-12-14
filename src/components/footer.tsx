@@ -7,7 +7,7 @@ export async function Footer() {
   const cols = [
     { h: t("footer.forClients"), l: [[t("footer.findTalent"), "/freelancers"], [t("footer.postJob"), "/dashboard/client/jobs/new"], [t("footer.pricing"), "/pricing"], [t("footer.howItWorks"), "/how-it-works"]] },
     { h: t("footer.forFreelancers"), l: [[t("footer.findWork"), "/jobs"], [t("footer.createProfile"), "/register?role=freelancer"], [t("footer.categories"), "/categories"]] },
-    { h: t("footer.company"), l: [[t("footer.aboutUs"), "/about"], [t("footer.contact"), "/contact"], [t("footer.terms"), "/terms"], [t("footer.privacy"), "/privacy"]] },
+    { h: t("footer.company"), l: [[t("footer.aboutUs"), "/about"], [t("footer.contact"), "/contact"], [t("footer.terms"), "/legal/terms"], [t("footer.privacy"), "/legal/privacy"], [t("footer.cookies"), "/legal/cookies"], [t("footer.legal"), "/legal"]] },
   ];
   return (
     <footer className="mt-16 bg-navy text-slate-300">

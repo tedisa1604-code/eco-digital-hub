@@ -10,7 +10,9 @@ export type JobQuery = z.infer<typeof jobQuerySchema>;
 /** Public job search: only open, non-removed jobs. */
 export async function searchJobs(q: JobQuery) {
   const j = schema.jobs;
-  const where: SQL[] = [eq(j.status, "open"), eq(j.removedByAdmin, false)];
+  // Jobs past their application deadline drop out of search (Addis Ababa date).
+  const where: SQL[] = [eq(j.status, "open"), eq(j.removedByAdmin, false),
+    sql`(${j.applicationDeadline} is null or ${j.applicationDeadline} >= (now() at time zone 'Africa/Addis_Ababa')::date)`];
   if (q.q) where.push(sql`to_tsvector('english', ${j.title} || ' ' || ${j.description}) @@ websearch_to_tsquery('english', ${q.q})`);
   if (q.category) where.push(eq(j.categoryId, q.category));
   if (q.type) where.push(eq(j.projectType, q.type));
@@ -20,6 +22,7 @@ export async function searchJobs(q: JobQuery) {
   if (q.minBudget != null) where.push(gte(j.budgetMax, String(q.minBudget)));
   if (q.maxBudget != null) where.push(lte(j.budgetMin, String(q.maxBudget)));
   if (q.country) where.push(ilike(schema.users.country, q.country));
+  if (q.skill) where.push(sql`exists (select 1 from job_skills js join skills s on s.id = js.skill_id where js.job_id = "jobs"."id" and s.name ilike ${"%" + q.skill.replace(/[%_\\]/g, "") + "%"})`);
   const order = q.sort === "budget_high" ? desc(j.budgetMax) : q.sort === "budget_low" ? asc(j.budgetMin) : desc(j.publishedAt);
 
   const base = db.select({
@@ -70,4 +73,27 @@ export async function getJob(id: string, viewer: { id: string; roles: string[] }
     .where(and(eq(schema.reviews.revieweeId, job.clientId), eq(schema.reviews.hidden, false)));
   const [{ hires }] = await db.select({ hires: count() }).from(schema.contracts).where(eq(schema.contracts.clientId, job.clientId));
   return { job, category, client, attachments, skills, proposals, clientJobs, isOwner, isAdmin, clientRating: cr, clientHires: hires };
+}
+
+/** True when a job's application deadline (if any) has passed, in Addis Ababa time. */
+export function applicationsClosed(deadline: string | null | undefined) {
+  if (!deadline) return false;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Addis_Ababa" }).format(new Date());
+  return deadline < today;
+}
+
+/**
+ * Marks a hired job "completed" once every contract on it has ended and at least one was completed.
+ * Called after a contract completes (client marks complete, final milestone approved, or dispute resolved).
+ */
+export async function refreshJobCompletion(jobId: string | null | undefined) {
+  if (!jobId) return;
+  const rows = await db.select({ status: schema.contracts.status }).from(schema.contracts).where(eq(schema.contracts.jobId, jobId));
+  if (!rows.length) return;
+  const ended = rows.every((r) => r.status === "completed" || r.status === "cancelled");
+  if (ended && rows.some((r) => r.status === "completed"))
+    await db.update(schema.jobs).set({ status: "completed" }).where(and(eq(schema.jobs.id, jobId), inArray(schema.jobs.status, ["in_progress", "closed"])));
+  // Every hire fell through (offers declined or contracts cancelled): the job goes back to hiring so the client can choose someone else.
+  else if (rows.every((r) => r.status === "cancelled"))
+    await db.update(schema.jobs).set({ status: "open" }).where(and(eq(schema.jobs.id, jobId), eq(schema.jobs.status, "in_progress")));
 }

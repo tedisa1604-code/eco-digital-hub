@@ -6,19 +6,26 @@ import { getT } from "@/i18n/server";
 import { formatMoney } from "@/lib/validators";
 import { Alert, Empty, StatusBadge, timeAgo } from "@/components/ui";
 import { PROVIDERS } from "@/lib/payments/providers";
-import { AccountForm, AccountToggle, ReviewPayment } from "@/components/admin/payments";
+import { AccountForm, AccountToggle, RefundPayment, ReviewPayment } from "@/components/admin/payments";
+import { paymentHistory, totals } from "@/lib/payments/history";
+import { getLocale } from "@/i18n/server";
+import { formatDate } from "@/i18n/dates";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPayments() {
-  const [, t] = await Promise.all([pageUser("admin"), getT()]);
+const STATUSES = ["completed", "pending", "failed", "refunded"] as const;
+export default async function AdminPayments({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const [admin, t, locale, sp] = await Promise.all([pageUser("admin"), getT(), getLocale(), searchParams]);
+  const all = await paymentHistory(admin, "admin");
+  const status = (STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status : undefined;
+  const list = (status ? all.filter((r) => r.status === status) : all).slice(0, 100);
+  const sums = totals(all);
   const p = schema.payments;
   const queue = await db.select({ p, provider: schema.paymentAccounts.provider, accNo: schema.paymentAccounts.accountNumber, title: schema.contracts.title, client: schema.users.fullName, email: schema.users.email })
     .from(p).leftJoin(schema.paymentAccounts, eq(schema.paymentAccounts.id, p.paymentAccountId))
     .leftJoin(schema.contracts, eq(schema.contracts.id, p.contractId)).innerJoin(schema.users, eq(schema.users.id, p.payerId))
     .where(eq(p.provider, "manual")).orderBy(desc(p.createdAt)).limit(100);
   const pending = queue.filter((q) => q.p.status === "pending");
-  const recent = queue.filter((q) => q.p.status !== "pending").slice(0, 20);
   const accounts = await db.select().from(schema.paymentAccounts).orderBy(asc(schema.paymentAccounts.sortOrder), asc(schema.paymentAccounts.id));
   const acc = (a: (typeof accounts)[number]) => ({ ...a, hasLogo: !!a.logoKey });
   return (
@@ -45,11 +52,34 @@ export default async function AdminPayments() {
           </li>))}</ul> : <Empty title={t("adminPay.noQueue")} />}
       </section>
 
-      {recent.length > 0 && <section><h2 className="mb-2 text-lg">{t("adminPay.recent")}</h2>
-        <ul className="card divide-y divide-slate-100 text-sm">{recent.map(({ p: x, provider, client }) => (
-          <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-3"><span>{formatMoney(x.amount, x.currency)} · {provider} · <span className="font-mono">{x.payerReference}</span> · {client}</span>
-            <span className="flex items-center gap-2"><StatusBadge status={x.status === "completed" ? "accepted" : "rejected"} label={t(x.status === "completed" ? "adminPay.approved" : "adminPay.rejected")} />
-              <a href={`/api/payments/${x.id}/proof`} target="_blank" rel="noopener" className="text-xs text-brand">{t("manualPay.viewReceipt")}</a></span></li>))}</ul></section>}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg">{t("adminPay.all")}</h2>
+          <a href="/api/admin/export/payments" className="btn-secondary no-underline">{t("paymentsPage.download")}</a></div>
+        <div className="grid gap-3 sm:grid-cols-3">{Object.entries(sums).flatMap(([cur, x]) => [
+          [t("adminPay.received"), formatMoney(x.paid, cur)], [t("adminPay.revenue"), formatMoney(x.fees, cur)], [t("adminPay.owed"), formatMoney(x.net, cur)],
+        ].map(([l, v]) => <div key={cur + l} className="card p-4"><p className="text-xs text-slate-500">{l}</p><p className="text-xl font-bold text-navy">{v}</p></div>))}</div>
+        <p className="text-xs text-slate-500">{t("adminPay.totalsNote")}</p>
+        <nav className="flex flex-wrap gap-2 text-sm" aria-label={t("adminPay.all")}>
+          {[undefined, ...STATUSES].map((s) => <Link key={s ?? "all"} href={s ? `/admin/payments?status=${s}` : "/admin/payments"}
+            className={`rounded-full px-3 py-1 no-underline ring-1 ${status === s ? "bg-brand text-white ring-brand" : "ring-slate-300 text-navy"}`}>{s ? t(`paymentsPage.st_${s}`) : t("common.all")}</Link>)}
+        </nav>
+        {list.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+          <thead className="bg-canvas text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("paymentsPage.date")}</th><th scope="col" className="p-3">{t("paymentsPage.for")}</th>
+            <th scope="col" className="p-3">{t("paymentsPage.method")}</th><th scope="col" className="p-3 text-right">{t("paymentsPage.amount")}</th>
+            <th scope="col" className="p-3 text-right">{t("adminPay.fee")}</th><th scope="col" className="p-3">{t("paymentsPage.status")}</th></tr></thead>
+          <tbody className="divide-y divide-slate-100">{list.map((r) => <tr key={r.id} className="align-top">
+            <td className="p-3 whitespace-nowrap">{formatDate(r.verifiedAt ?? r.createdAt, locale)}</td>
+            <td className="p-3"><Link href={`/dashboard/contracts/${r.contractId}`} className="font-semibold text-brand">{r.contractTitle}</Link>
+              <span className="block text-xs text-slate-500">{r.client} → {r.freelancer}</span></td>
+            <td className="p-3">{r.provider === "manual" ? r.account : "Chapa"}<span className="block font-mono text-xs text-slate-500">{r.reference ?? r.providerReference ?? r.providerRef}</span>
+              {r.provider === "manual" && <a href={`/api/payments/${r.id}/proof`} target="_blank" rel="noopener" className="text-xs text-brand">{t("manualPay.viewReceipt")}</a>}</td>
+            <td className="p-3 text-right whitespace-nowrap">{formatMoney(r.amount, r.currency)}</td>
+            <td className="p-3 text-right whitespace-nowrap">{r.feeAmount ? formatMoney(r.feeAmount, r.currency) : "—"}</td>
+            <td className="p-3"><StatusBadge status={r.status === "completed" ? "accepted" : r.status === "failed" ? "rejected" : r.status === "refunded" ? "withdrawn" : "submitted"} label={t(`paymentsPage.st_${r.status}`)} />
+              {r.status === "refunded" && <span className="block font-mono text-xs text-slate-500">{r.refundReference}</span>}
+              {r.status === "completed" && <div className="mt-2"><RefundPayment id={r.id} /></div>}</td>
+          </tr>)}</tbody></table></div> : <Empty title={t("paymentsPage.empty")} />}
+      </section>
 
       <section className="space-y-3"><h2 className="text-lg">{t("adminPay.accounts")}</h2>
         <p className="text-sm">{t("adminPay.accountsIntro")}</p>

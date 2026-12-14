@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 const trimmed = (min: number, max: number) => z.string().trim().min(min).max(max);
+/** Optional field that can be cleared: absent = leave unchanged, "" = clear (null). */
+const clearable = (max: number) => z.string().trim().max(max).transform((v) => v || null).optional();
+const clearableUrl = z.string().trim().max(300).refine((v) => v === "" || /^https:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(v), { message: "Enter a valid link starting with https://" })
+  .transform((v) => v || null).optional();
 const optText = (max: number) => z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));
 
 export const passwordSchema = z.string().min(10, "At least 10 characters").max(128)
@@ -29,13 +33,19 @@ export const money = z.coerce.number().positive().max(100_000_000).multipleOf(0.
 
 export const accountSchema = z.object({
   fullName: trimmed(2, 120), phone: optText(32), country: optText(80), city: optText(80),
+  region: clearable(80), address: clearable(200),
+  gender: z.enum(["female", "male", "other", "prefer_not"]).or(z.literal("").transform(() => null)).optional(),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => { const y = (Date.now() - Date.parse(d)) / 31_557_600_000; return y >= 16 && y <= 110; }, { message: "Enter a valid date of birth (16 or older)" })
+    .or(z.literal("").transform(() => null)).optional(),
   avatarUrl: z.string().url().max(500).optional().or(z.literal("").transform(() => undefined)),
 });
 
 export const clientProfileSchema = z.object({
   organization: optText(160),
-  clientType: z.enum(["individual", "business", "organization", "ngo"]),
+  clientType: z.enum(["individual", "company", "startup", "ngo", "government", "organization", "business", "other"]),
   hiringNeeds: optText(4000),
+  industry: clearable(120), website: clearableUrl, description: clearable(4000), contactPerson: clearable(120),
+  orgSize: z.enum(["1", "2_10", "11_50", "51_200", "201_1000", "1000_plus"]).or(z.literal("").transform(() => null)).optional(),
 });
 
 export const freelancerProfileSchema = z.object({
@@ -49,12 +59,22 @@ export const freelancerProfileSchema = z.object({
   availability: z.enum(["full_time", "part_time", "as_needed", "unavailable"]),
   skills: z.array(trimmed(1, 80)).max(30).default([]),
   categoryIds: z.array(z.number().int().positive()).max(10).default([]),
+  yearsExperience: z.coerce.number().int().min(0).max(60).or(z.literal("").transform(() => null)).optional(),
+  employmentStatus: z.enum(["freelancer", "employed", "self_employed", "student", "unemployed"]).or(z.literal("").transform(() => null)).optional(),
+  workArrangement: z.enum(["remote", "onsite", "hybrid"]).or(z.literal("").transform(() => null)).optional(),
+  certifications: clearable(3000), serviceDescription: clearable(4000),
+  portfolioUrl: clearableUrl, linkedinUrl: clearableUrl,
+  otherLinks: z.array(z.string().trim().max(300).regex(/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/i, "Enter a valid link starting with https://")).max(5).optional(),
+  searchVisible: z.boolean().optional(),
 });
 
 export const portfolioSchema = z.object({
   title: trimmed(2, 140), description: optText(3000),
   url: z.string().url().max(500).optional().or(z.literal("").transform(() => undefined)),
 });
+
+/** Today's date (YYYY-MM-DD) in Ethiopia, where the marketplace's dates are set. */
+export const addisToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Addis_Ababa" }).format(new Date());
 
 export const jobSchema = z.object({
   title: trimmed(5, 160),
@@ -68,12 +88,16 @@ export const jobSchema = z.object({
   experienceLevel: z.enum(["entry", "intermediate", "expert"]),
   duration: z.enum(["lt_1_month", "1_3_months", "3_6_months", "gt_6_months"]),
   expectedDeliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("").transform(() => undefined)),
+  applicationDeadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => d >= addisToday(), { message: "The application deadline can't be in the past" })
+    .optional().or(z.literal("").transform(() => undefined)),
   freelancersNeeded: z.coerce.number().int().min(1).max(50).default(1),
   screeningQuestions: z.array(trimmed(3, 300)).max(5).default([]),
   publish: z.boolean().default(false),
-}).refine((j) => j.budgetMax >= j.budgetMin, { message: "Maximum budget must be at least the minimum", path: ["budgetMax"] });
+}).refine((j) => j.budgetMax >= j.budgetMin, { message: "Maximum budget must be at least the minimum", path: ["budgetMax"] })
+  .refine((j) => !j.applicationDeadline || !j.expectedDeliveryDate || j.applicationDeadline <= j.expectedDeliveryDate,
+    { message: "The application deadline must be before the delivery date", path: ["applicationDeadline"] });
 
-export const jobStatusSchema = z.object({ status: z.enum(["open", "paused", "closed"]) });
+export const jobStatusSchema = z.object({ status: z.enum(["open", "paused", "closed", "cancelled"]) });
 
 export const proposalSchema = z.object({
   coverLetter: trimmed(50, 8000),
@@ -99,6 +123,7 @@ export const jobQuerySchema = z.object({
   minBudget: z.coerce.number().min(0).optional(),
   maxBudget: z.coerce.number().min(0).optional(),
   country: z.string().trim().max(80).optional(),
+  skill: z.string().trim().max(80).optional(),
   sort: z.enum(["newest", "budget_high", "budget_low"]).default("newest"),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });

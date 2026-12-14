@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getJob } from "@/lib/jobs";
+import { getJob, applicationsClosed } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatYear } from "@/i18n/dates";
@@ -23,7 +23,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     [mine] = await db.select().from(schema.proposals).where(and(eq(schema.proposals.jobId, job.id), eq(schema.proposals.freelancerId, user!.id)));
     saved = !!(await db.select().from(schema.savedJobs).where(and(eq(schema.savedJobs.jobId, job.id), eq(schema.savedJobs.userId, user!.id))))[0];
   }
-  const canApply = isFreelancer && job.status === "open" && (!mine || mine.status === "withdrawn");
+  const appsClosed = applicationsClosed(job.applicationDeadline);
+  const canApply = isFreelancer && job.status === "open" && !appsClosed && (!mine || mine.status === "withdrawn");
   const perHr = job.projectType === "hourly" ? t("common.perHour") : "";
 
   return (
@@ -43,6 +44,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               <div><dt className="text-slate-500">{t("job.type")}</dt><dd className="font-semibold text-navy">{t(`labels.projectType.${job.projectType}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.experience")}</dt><dd className="font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.duration")}</dt><dd className="font-semibold text-navy">{t(`labels.duration.${job.duration}`)}</dd></div>
+              {job.applicationDeadline && <div><dt className="text-slate-500">{t("job.applyBy")}</dt><dd className="font-semibold text-navy">{formatDate(job.applicationDeadline, locale)}{appsClosed && <span className="badge ml-2 bg-red-100 text-red-800">{t("job.applicationsClosed")}</span>}</dd></div>}
               {job.expectedDeliveryDate && <div><dt className="text-slate-500">{t("job.deliverBy")}</dt><dd className="font-semibold text-navy">{formatDate(job.expectedDeliveryDate, locale)}</dd></div>}
               <div><dt className="text-slate-500">{t("job.freelancersNeeded")}</dt><dd className="font-semibold text-navy">{job.freelancersNeeded}</dd></div>
             </dl>

@@ -24,7 +24,7 @@ export const POST = handler(async (req) => {
       clientId: user.id, categoryId: input.categoryId, title: input.title, description: input.description,
       projectType: input.projectType, budgetMin: input.budgetMin.toFixed(2), budgetMax: input.budgetMax.toFixed(2),
       currency: input.currency, experienceLevel: input.experienceLevel, duration: input.duration,
-      expectedDeliveryDate: input.expectedDeliveryDate ?? null, freelancersNeeded: input.freelancersNeeded,
+      expectedDeliveryDate: input.expectedDeliveryDate ?? null, applicationDeadline: input.applicationDeadline ?? null, freelancersNeeded: input.freelancersNeeded,
       screeningQuestions: input.screeningQuestions,
       status: input.publish ? "open" : "draft", publishedAt: input.publish ? new Date() : null,
     }).returning();

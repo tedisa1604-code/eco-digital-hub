@@ -40,7 +40,7 @@ describe("Milestone contract: hire → accept → submit → revise → approve 
     contractId = r.data.contract.id;
     expect((await client.a.post(`/api/proposals/${proposalId}/hire`, { paymentType: "fixed", amount: 300 })).status).toBe(409); // can't hire twice
     const job = await client.a.get(`/api/jobs/${jobId}`);
-    expect(job.data.job.status).toBe("closed"); // 1 freelancer needed → closes automatically
+    expect(job.data.job.status).toBe("in_progress"); // 1 freelancer needed → stops taking proposals, work in progress
     const d = await fl.a.get(`/api/contracts/${contractId}`);
     expect(d.data.contract.status).toBe("pending_acceptance");
     [m1, m2] = d.data.milestones.map((m: any) => m.id);

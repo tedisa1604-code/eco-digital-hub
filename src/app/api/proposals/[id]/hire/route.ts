@@ -36,7 +36,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     // Close the job automatically once the requested number of freelancers is reached.
     const [{ n }] = await tx.select({ n: count() }).from(schema.contracts)
       .where(and(eq(schema.contracts.jobId, job.id), inArray(schema.contracts.status, ["pending_acceptance", "active", "submitted_for_review", "revision_requested", "completed", "disputed"])));
-    if (n >= job.freelancersNeeded) await tx.update(schema.jobs).set({ status: "closed" }).where(eq(schema.jobs.id, job.id));
+    if (n >= job.freelancersNeeded) await tx.update(schema.jobs).set({ status: "in_progress" }).where(eq(schema.jobs.id, job.id));
     return c;
   });
   await ensureConversation(user.id, p.freelancerId, job.id);

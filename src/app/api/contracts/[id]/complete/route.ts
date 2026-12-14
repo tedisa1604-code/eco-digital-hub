@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { handler, ok, requireUser, HttpError } from "@/lib/api";
 import { loadContract, assertStatus } from "@/lib/contracts";
 import { audit, notify } from "@/lib/audit";
+import { refreshJobCompletion } from "@/lib/jobs";
 
 type Ctx = { params: Promise<{ id: string }> };
 /** Client ends the contract as completed (e.g. hourly work finished). */
@@ -17,5 +18,6 @@ export const POST = handler<Ctx>(async (_req, { params }) => {
   await db.update(schema.contracts).set({ status: "completed", completedAt: new Date() }).where(eq(schema.contracts.id, c.id));
   await audit(user.id, "contract.completed", "contract", c.id);
   await notify(c.freelancerId, "contract.completed", { title: ["notif.contractCompletedTitle", { title: c.title }], body: ["notif.completedByClientBody"] }, `/dashboard/contracts/${c.id}`);
+  await refreshJobCompletion(c.jobId);
   return ok({ status: "completed" });
 });

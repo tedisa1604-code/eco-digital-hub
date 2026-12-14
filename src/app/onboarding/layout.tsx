@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { LanguageSelect } from "@/components/language-select";
 import { getT } from "@/i18n/server";
+export const metadata = { robots: { index: false, follow: false } };
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const t = await getT();
   return (

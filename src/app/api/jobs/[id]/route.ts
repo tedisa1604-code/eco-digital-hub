@@ -25,14 +25,14 @@ async function ownedJob(id: string, userId: string) {
 export const PATCH = handler<Ctx>(async (req, { params }) => {
   const user = await requireUser({ roles: ["client"], verified: true });
   const job = await ownedJob((await params).id, user.id);
-  if (job.status === "closed") throw new HttpError(409, "Closed jobs can't be edited");
+  if (["closed", "completed", "cancelled", "in_progress"].includes(job.status)) throw new HttpError(409, "Closed jobs can't be edited");
   const input = await body(req, jobSchema);
   await db.transaction(async (tx) => {
     const publishNow = input.publish && job.status === "draft";
     await tx.update(schema.jobs).set({
       categoryId: input.categoryId, title: input.title, description: input.description, projectType: input.projectType,
       budgetMin: input.budgetMin.toFixed(2), budgetMax: input.budgetMax.toFixed(2), currency: input.currency,
-      experienceLevel: input.experienceLevel, duration: input.duration, expectedDeliveryDate: input.expectedDeliveryDate ?? null,
+      experienceLevel: input.experienceLevel, duration: input.duration, expectedDeliveryDate: input.expectedDeliveryDate ?? null, applicationDeadline: input.applicationDeadline ?? null,
       freelancersNeeded: input.freelancersNeeded, screeningQuestions: input.screeningQuestions,
       ...(publishNow ? { status: "open" as const, publishedAt: new Date() } : {}),
     }).where(eq(schema.jobs.id, job.id));

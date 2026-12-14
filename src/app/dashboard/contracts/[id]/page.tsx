@@ -104,11 +104,13 @@ export default async function ContractPage({ params, searchParams }: { params: P
             {payOn && chapaTestMode() && <p className="mt-2"><span className="badge bg-gold/20 text-navy">{t("payments.testMode")}</span></p>}
             {payOn && toPay.length > 0 && <ul className="mt-3 divide-y divide-slate-100">{toPay.map((i) => (
               <li key={i.milestoneId ?? "all"} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-sm"><span className="font-semibold text-navy">{i.title}</span> · {formatMoney(i.amount, c.currency)}</span>
-                <PayButton contractId={c.id} milestoneId={i.milestoneId} label={t("payments.payWithChapa", { amount: formatMoney(i.amount, c.currency) })} />
+                <span className="text-sm"><span className="font-semibold text-navy">{i.title}</span> · {formatMoney(i.quote.total, c.currency)}
+                  {Number(i.quote.clientFee) > 0 && <span className="block text-xs text-slate-500">{t("payments.feeBreakdown", { amount: formatMoney(i.amount, c.currency), pct: i.quote.clientPct, fee: formatMoney(i.quote.clientFee, c.currency) })}</span>}</span>
+                <PayButton contractId={c.id} milestoneId={i.milestoneId} label={t("payments.payWithChapa", { amount: formatMoney(i.quote.total, c.currency) })} />
               </li>))}</ul>}
             {accounts.length > 0 && toPay.length > 0 && <ManualPay contractId={c.id}
-              items={toPay.map((i) => ({ milestoneId: i.milestoneId, title: i.title, amountLabel: formatMoney(i.amount, c.currency) }))}
+              items={toPay.map((i) => ({ milestoneId: i.milestoneId, title: i.title, amountLabel: formatMoney(i.quote.total, c.currency),
+                breakdown: Number(i.quote.clientFee) > 0 ? t("payments.feeBreakdown", { amount: formatMoney(i.amount, c.currency), pct: i.quote.clientPct, fee: formatMoney(i.quote.clientFee, c.currency) }) : null }))}
               accounts={accounts.map((a) => ({ id: a.id, provider: a.provider, kind: a.kind, accountName: a.accountName, accountNumber: a.accountNumber, instructions: a.instructions, hasLogo: !!a.logoKey }))} />}
           </>}
           {awaiting.length > 0 && <>

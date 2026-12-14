@@ -11,7 +11,7 @@ import { ChipsInput } from "./chips";
 type V = {
   title: string; categoryId: string; skills: string[]; duration: string; experienceLevel: string; freelancersNeeded: string;
   projectType: "fixed" | "hourly"; currency: string; budgetMin: string; budgetMax: string; description: string;
-  expectedDeliveryDate: string; screeningQuestions: string[];
+  expectedDeliveryDate: string; applicationDeadline: string; screeningQuestions: string[];
 };
 const STEPS = ["title", "skills", "scope", "budget", "description", "review"] as const;
 
@@ -44,7 +44,7 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
   const { t } = useT();
   const [i, setI] = useState(0);
   const [v, setV] = useState<V>({ title: "", categoryId: "", skills: [], duration: "1_3_months", experienceLevel: "intermediate", freelancersNeeded: "1",
-    projectType: "fixed", currency: "ETB", budgetMin: "", budgetMax: "", description: "", expectedDeliveryDate: "", screeningQuestions: [] });
+    projectType: "fixed", currency: "ETB", budgetMin: "", budgetMax: "", description: "", expectedDeliveryDate: "", applicationDeadline: "", screeningQuestions: [] });
   const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const set = <K extends keyof V>(k: K, val: V[K]) => setV((x) => ({ ...x, [k]: val }));
   const go = (n: number) => { setError(null); setI(n); window.scrollTo({ top: 0 }); };
@@ -130,6 +130,9 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
         <p className="mt-1 text-xs text-slate-500">{v.description.trim().length < 30 ? t("jobWizard.descMin", { n: v.description.trim().length }) : t("jobWizard.descCount", { n: v.description.length })}</p>
         <label htmlFor="due" className="label mt-6">{t("jobWizard.due")}</label>
         <DateInput id="due" value={v.expectedDeliveryDate} onValueChange={(val) => set("expectedDeliveryDate", val)} className="input h-12 w-60" />
+        <label htmlFor="appdl" className="label mt-6">{t("jobForm.applicationDeadline")}</label>
+        <DateInput id="appdl" value={v.applicationDeadline} onValueChange={(val) => set("applicationDeadline", val)} className="input h-12 w-60" />
+        <p className="mt-1 text-xs text-slate-500">{t("jobForm.applicationDeadlineHint")}</p>
         <fieldset className="mt-6"><legend className="label">{t("jobWizard.questions")}</legend>
           <div className="space-y-2">{v.screeningQuestions.map((q, n) => (
             <div key={n} className="flex gap-2"><label htmlFor={`sq${n}`} className="sr-only">{t("jobWizard.question", { n: n + 1 })}</label>

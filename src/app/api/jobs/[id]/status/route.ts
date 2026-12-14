@@ -6,7 +6,9 @@ import { getJob } from "@/lib/jobs";
 import { audit } from "@/lib/audit";
 
 type Ctx = { params: Promise<{ id: string }> };
-const ALLOWED: Record<string, string[]> = { draft: ["open"], open: ["paused", "closed"], paused: ["open", "closed"], closed: [] };
+// in_progress / completed are set by the system from contracts; clients can still close or cancel.
+const ALLOWED: Record<string, string[]> = { draft: ["open", "cancelled"], open: ["paused", "closed", "cancelled"], paused: ["open", "closed", "cancelled"],
+  in_progress: ["closed"], closed: [], completed: [], cancelled: [] };
 
 export const POST = handler<Ctx>(async (req, { params }) => {
   const user = await requireUser({ roles: ["client"], verified: true });

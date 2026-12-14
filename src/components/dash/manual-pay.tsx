@@ -5,7 +5,7 @@ import { Alert, Field } from "@/components/ui";
 import { useT } from "@/i18n/client";
 
 export type PayAccount = { id: number; provider: string; kind: string; accountName: string; accountNumber: string; instructions: string | null; hasLogo: boolean };
-export type PayItem = { milestoneId: string | null; title: string; amountLabel: string };
+export type PayItem = { milestoneId: string | null; title: string; amountLabel: string; breakdown?: string | null };
 
 /** Bank / mobile-money transfer: pick what to pay for and where, send the money, then upload the receipt for an admin to check. */
 export function ManualPay({ contractId, items, accounts }: { contractId: string; items: PayItem[]; accounts: PayAccount[] }) {
@@ -36,6 +36,7 @@ export function ManualPay({ contractId, items, accounts }: { contractId: string;
           </label>))}</div></fieldset>}
 
       <fieldset><legend className="mb-2 text-sm font-semibold text-navy">{n0 + 1}. {t("manualPay.step2", { amount: items[item].amountLabel })}</legend>
+        {items[item].breakdown && <p className="-mt-1 mb-2 text-xs text-slate-500">{items[item].breakdown}</p>}
         <div className="grid gap-2 sm:grid-cols-2">{accounts.map((a) => (
           <label key={a.id} className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${acc === a.id ? "border-brand bg-brand-light ring-1 ring-brand" : "border-slate-200 hover:border-slate-300"}`}>
             <input type="radio" name="_acc" className="sr-only" checked={acc === a.id} onChange={() => setAcc(a.id)} />

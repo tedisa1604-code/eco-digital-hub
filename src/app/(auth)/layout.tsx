@@ -16,7 +16,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </header>
       <main id="main" className="flex-1">{children}</main>
       <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} {t("brand.name")} · <Link href="/terms" className="hover:underline">{t("auth.terms")}</Link> · <Link href="/privacy" className="hover:underline">{t("auth.privacy")}</Link>
+        © {new Date().getFullYear()} {t("brand.name")} · <Link href="/legal/terms" className="hover:underline">{t("auth.terms")}</Link> · <Link href="/legal/privacy" className="hover:underline">{t("auth.privacy")}</Link>
       </footer>
     </div>
   );

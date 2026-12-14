@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const LOCALES = ["en", "am", "ti"];
 const PROTECTED = ["/dashboard", "/admin", "/onboarding"];
+/** Never shown in search results: private areas and one-time account links. */
+const NOINDEX = [...PROTECTED, "/verify-email", "/reset-password", "/forgot-password", "/messages"];
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -18,6 +20,7 @@ export function middleware(req: NextRequest) {
   const lang = searchParams.get("lang");
   if (lang && LOCALES.includes(lang)) headers.set("x-lang-override", lang);
   const res = NextResponse.next({ request: { headers } });
+  if (NOINDEX.some((p) => pathname === p || pathname.startsWith(p + "/"))) res.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (lang && LOCALES.includes(lang)) res.cookies.set("edh_lang", lang, { path: "/", sameSite: "lax", maxAge: 365 * 86400 });
   return res;
 }

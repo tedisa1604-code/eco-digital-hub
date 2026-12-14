@@ -10,12 +10,12 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () =>
 export const roleEnum = pgEnum("role", ["client", "freelancer", "admin"]);
 export const userStatusEnum = pgEnum("user_status", ["active", "suspended", "deactivated"]);
 export const currencyEnum = pgEnum("currency", ["ETB", "USD"]);
-export const clientTypeEnum = pgEnum("client_type", ["individual", "business", "organization", "ngo"]);
+export const clientTypeEnum = pgEnum("client_type", ["individual", "business", "organization", "ngo", "company", "startup", "government", "other"]);
 export const availabilityEnum = pgEnum("availability", ["full_time", "part_time", "as_needed", "unavailable"]);
 export const projectTypeEnum = pgEnum("project_type", ["fixed", "hourly"]);
 export const experienceEnum = pgEnum("experience_level", ["entry", "intermediate", "expert"]);
 export const durationEnum = pgEnum("project_duration", ["lt_1_month", "1_3_months", "3_6_months", "gt_6_months"]);
-export const jobStatusEnum = pgEnum("job_status", ["draft", "open", "paused", "closed"]);
+export const jobStatusEnum = pgEnum("job_status", ["draft", "open", "paused", "closed", "in_progress", "completed", "cancelled"]);
 export const proposalStatusEnum = pgEnum("proposal_status", [
   "submitted", "viewed", "shortlisted", "interviewing", "accepted", "rejected", "withdrawn",
 ]);
@@ -51,6 +51,11 @@ export const users = pgTable("users", {
   phone: varchar("phone", { length: 32 }),
   country: varchar("country", { length: 80 }),
   city: varchar("city", { length: 80 }),
+  region: varchar("region", { length: 80 }),
+  address: varchar("address", { length: 200 }),
+  gender: varchar("gender", { length: 20 }),
+  dateOfBirth: date("date_of_birth"),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
   avatarUrl: text("avatar_url"),
   avatarKey: text("avatar_key"),
   primaryRole: roleEnum("primary_role").notNull(),
@@ -101,6 +106,11 @@ export const clientProfiles = pgTable("client_profiles", {
   organization: varchar("organization", { length: 160 }),
   clientType: clientTypeEnum("client_type").notNull().default("individual"),
   hiringNeeds: text("hiring_needs"),
+  industry: varchar("industry", { length: 120 }),
+  website: varchar("website", { length: 300 }),
+  orgSize: varchar("org_size", { length: 20 }),
+  description: text("description"),
+  contactPerson: varchar("contact_person", { length: 120 }),
   ...ts,
 });
 
@@ -114,6 +124,16 @@ export const freelancerProfiles = pgTable("freelancer_profiles", {
   hourlyRate: money("hourly_rate"),
   rateCurrency: currencyEnum("rate_currency").notNull().default("USD"),
   availability: availabilityEnum("availability").notNull().default("as_needed"),
+  yearsExperience: smallint("years_experience"),
+  employmentStatus: varchar("employment_status", { length: 30 }),
+  certifications: text("certifications"),
+  portfolioUrl: varchar("portfolio_url", { length: 300 }),
+  linkedinUrl: varchar("linkedin_url", { length: 300 }),
+  otherLinks: text("other_links").array().notNull().default(sql`'{}'::text[]`),
+  workArrangement: varchar("work_arrangement", { length: 20 }),
+  serviceDescription: text("service_description"),
+  // Whether the public profile may appear in search engines and the sitemap.
+  searchVisible: boolean("search_visible").notNull().default(true),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   ...ts,
 }, (t) => [index("fp_rate_idx").on(t.hourlyRate)]);
@@ -181,6 +201,7 @@ export const jobs = pgTable("jobs", {
   experienceLevel: experienceEnum("experience_level").notNull(),
   duration: durationEnum("duration").notNull(),
   expectedDeliveryDate: date("expected_delivery_date"),
+  applicationDeadline: date("application_deadline"),
   freelancersNeeded: smallint("freelancers_needed").notNull().default(1),
   screeningQuestions: jsonb("screening_questions").$type<string[]>().notNull().default([]),
   status: jobStatusEnum("status").notNull().default("draft"),
@@ -389,6 +410,13 @@ export const payments = pgTable("payments", {
   reviewNote: text("review_note"),
   reviewedBy: uuid("reviewed_by").references(() => users.id),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  // Recorded when the payment is confirmed, using the fees active at that moment.
+  feePercent: numeric("fee_percent", { precision: 5, scale: 2 }),
+  feeAmount: money("fee_amount"),
+  freelancerNet: money("freelancer_net"),
+  refundedAt: timestamp("refunded_at", { withTimezone: true }),
+  refundReference: varchar("refund_reference", { length: 100 }),
+  refundNote: text("refund_note"),
   ...ts,
 }, (t) => [index("payments_contract_idx").on(t.contractId),
   uniqueIndex("payments_manual_ref_uq").on(t.paymentAccountId, t.payerReference).where(sql`${t.payerReference} is not null and ${t.status} <> 'failed'`)]);

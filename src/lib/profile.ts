@@ -2,9 +2,13 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 
+/** Account fields safe to send to the browser (never the password hash or internal flags). */
 export async function loadAccount(userId: string) {
-  const [u] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
-  return u;
+  const u = schema.users;
+  const [row] = await db.select({ id: u.id, email: u.email, fullName: u.fullName, phone: u.phone, country: u.country, city: u.city,
+    region: u.region, address: u.address, gender: u.gender, dateOfBirth: u.dateOfBirth, avatarUrl: u.avatarUrl,
+    emailVerifiedAt: u.emailVerifiedAt, createdAt: u.createdAt, preferredLanguage: u.preferredLanguage }).from(u).where(eq(u.id, userId));
+  return row;
 }
 
 export async function loadFreelancer(userId: string) {

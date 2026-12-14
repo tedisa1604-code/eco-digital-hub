@@ -14,7 +14,7 @@ export default async function AdminJobs({ searchParams }: { searchParams: SP }) 
   const raw = await flat(searchParams); const page = Math.max(1, Number(raw.page) || 1);
   const j = schema.jobs; const where: SQL[] = [];
   if (raw.q) where.push(ilike(j.title, `%${raw.q.replace(/[%_]/g, "")}%`));
-  if (["draft", "open", "paused", "closed"].includes(raw.status)) where.push(eq(j.status, raw.status as "open"));
+  if (["draft", "open", "paused", "closed", "in_progress", "completed", "cancelled"].includes(raw.status)) where.push(eq(j.status, raw.status as "open"));
   if (raw.removed === "1") where.push(eq(j.removedByAdmin, true));
   const [rows, [{ total }]] = await Promise.all([
     db.select({ id: j.id, title: j.title, status: j.status, removed: j.removedByAdmin, at: j.createdAt, max: j.budgetMax, cur: j.currency, client: schema.users.email })
@@ -25,7 +25,7 @@ export default async function AdminJobs({ searchParams }: { searchParams: SP }) 
     <h1 className="text-2xl">{t("admin.jobsTitle")}</h1>
     <form className="card grid gap-3 p-4 sm:grid-cols-[1fr_160px_180px_auto]" role="search">
       <label className="sr-only" htmlFor="jq">{t("admin.searchJobs")}</label><input id="jq" name="q" defaultValue={raw.q} placeholder={t("admin.jobTitle")} className="input" />
-      <label className="sr-only" htmlFor="js">{t("admin.status")}</label><select id="js" name="status" defaultValue={raw.status ?? ""} className="input"><option value="">{t("admin.anyStatus")}</option>{["draft", "open", "paused", "closed"].map((k) => <option key={k} value={k}>{t(`labels.jobStatus.${k}`)}</option>)}</select>
+      <label className="sr-only" htmlFor="js">{t("admin.status")}</label><select id="js" name="status" defaultValue={raw.status ?? ""} className="input"><option value="">{t("admin.anyStatus")}</option>{["draft", "open", "paused", "in_progress", "completed", "closed", "cancelled"].map((k) => <option key={k} value={k}>{t(`labels.jobStatus.${k}`)}</option>)}</select>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="removed" value="1" defaultChecked={raw.removed === "1"} className="h-4 w-4 accent-brand" />{t("admin.removedOnly")}</label>
       <button className="btn-primary">{t("common.filter")}</button>
     </form>

@@ -61,7 +61,8 @@
     "andMore": "እና ሌሎችም",
     "perHour": "/በሰዓት",
     "noneYet": "እስካሁን የለም",
-    "loading": "በመጫን ላይ…"
+    "loading": "በመጫን ላይ…",
+    "all": "ሁሉም"
   },
   "time": {
     "justNow": "አሁን",
@@ -127,7 +128,11 @@
       "individual": "ግለሰብ",
       "business": "የንግድ ድርጅት",
       "organization": "ተቋም",
-      "ngo": "መንግሥታዊ ያልሆነ ድርጅት"
+      "ngo": "መንግሥታዊ ያልሆነ ድርጅት",
+      "company": "ኩባንያ",
+      "startup": "ጀማሪ ድርጅት",
+      "government": "የመንግሥት መሥሪያ ቤት",
+      "other": "ሌላ"
     },
     "proposalStatus": {
       "submitted": "ገብቷል",
@@ -142,7 +147,10 @@
       "draft": "ረቂቅ",
       "open": "ክፍት",
       "paused": "ለጊዜው ቆሟል",
-      "closed": "ተዘግቷል"
+      "closed": "ተዘግቷል",
+      "in_progress": "በሂደት ላይ",
+      "completed": "ተጠናቋል",
+      "cancelled": "ተሰርዟል"
     },
     "contractStatus": {
       "pending_acceptance": "ተቀባይነትን በመጠባበቅ ላይ",
@@ -195,6 +203,32 @@
     "currency": {
       "ETB": "ETB — የኢትዮጵያ ብር",
       "USD": "USD — የአሜሪካ ዶላር"
+    },
+    "gender": {
+      "female": "ሴት",
+      "male": "ወንድ",
+      "other": "ሌላ",
+      "prefer_not": "መግለጽ አልፈልግም"
+    },
+    "orgSize": {
+      "1": "እኔ ብቻ",
+      "2_10": "2–10 ሰዎች",
+      "11_50": "11–50 ሰዎች",
+      "51_200": "51–200 ሰዎች",
+      "201_1000": "201–1,000 ሰዎች",
+      "1000_plus": "ከ1,000 በላይ ሰዎች"
+    },
+    "employment": {
+      "freelancer": "ሙሉ ጊዜ ፍሪላንሰር",
+      "employed": "ተቀጣሪ",
+      "self_employed": "በግል ሥራ የሚተዳደር / የንግድ ባለቤት",
+      "student": "ተማሪ",
+      "unemployed": "ሥራ በመፈለግ ላይ"
+    },
+    "arrangement": {
+      "remote": "ከርቀት",
+      "onsite": "በቦታው",
+      "hybrid": "ድብልቅ"
     }
   },
   "nav": {
@@ -225,7 +259,9 @@
     "privacy": "የግላዊነት ፖሊሲ",
     "rights": "መብቱ በሕግ የተጠበቀ ነው።",
     "pricing": "ዋጋዎች",
-    "contact": "ያግኙን"
+    "contact": "ያግኙን",
+    "cookies": "የኩኪ ፖሊሲ",
+    "legal": "ሁሉም ሕጋዊ ገጾች"
   },
   "preview": {
     "banner": "የሙከራ ስሪት — ይሞክሩት፤ ከተመዘገቡ በኋላ በ«እገዛና ድጋፍ» አስተያየትዎን ይላኩ። ክፍያዎች ገና አልጀመሩም።"
@@ -295,7 +331,11 @@
     "verifyButton": "ኢሜይሌን አረጋግጥ",
     "verifyFailed": "ማረጋገጥ አልተሳካም",
     "terms": "የአገልግሎት ውሎች",
-    "privacy": "የግላዊነት ፖሊሲ"
+    "privacy": "የግላዊነት ፖሊሲ",
+    "noVerifyEmail": "የማረጋገጫ ኢሜይሉ አልደረሰዎትም?",
+    "resendLink": "እንደገና ላክ",
+    "resendSent": "ይህን ኢሜይል የሚጠቀም ያልተረጋገጠ መለያ ካለ አዲስ ማስፈንጠሪያ ልከናል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌ (spam) ማህደሩን ይመልከቱ።",
+    "resendError": "ኢሜይሉን መላክ አልቻልንም። እባክዎ ከጥቂት ደቂቃዎች በኋላ እንደገና ይሞክሩ።"
   },
   "home": {
     "badge": "የEco Digital Hub የገበያ ቦታ",
@@ -444,7 +484,9 @@
     "clientStats": "{jobs} የተለጠፉ ሥራዎች · {hires} ቅጥሮች · አባል ከ{year} ጀምሮ",
     "withdraw": "ፕሮፖዛሉን መልስ",
     "withdrawing": "በመመለስ ላይ…",
-    "withdrawConfirm": "ይህን ፕሮፖዛል ይመልሱ? ደንበኛው ከእንግዲህ አያየውም።"
+    "withdrawConfirm": "ይህን ፕሮፖዛል ይመልሱ? ደንበኛው ከእንግዲህ አያየውም።",
+    "applyBy": "እስከ {date} ያመልክቱ",
+    "applicationsClosed": "ማመልከቻ ተዘግቷል"
   },
   "apply": {
     "metaTitle": "ፕሮፖዛል ያስገቡ",
@@ -533,7 +575,11 @@
     "job": "ሥራ",
     "inviteMessage": "መልዕክት (አማራጭ)",
     "inviteSent": "ግብዣው ተልኳል።",
-    "invite": "እንዲያመለክቱ ይጋብዙ"
+    "invite": "እንዲያመለክቱ ይጋብዙ",
+    "services": "አገልግሎቶች",
+    "yearsExp": "{n} ዓመት ልምድ",
+    "certifications": "የምስክር ወረቀቶች",
+    "links": "ማስፈንጠሪያዎች"
   },
   "categoriesPage": {
     "metaTitle": "ምድቦች",
@@ -602,7 +648,8 @@
     "client": "ደንበኛ",
     "freelancer": "ፍሪላንሰር",
     "administrator": "አስተዳዳሪ",
-    "adminOverview": "የአስተዳዳሪ አጠቃላይ እይታ"
+    "adminOverview": "የአስተዳዳሪ አጠቃላይ እይታ",
+    "payments": "ክፍያዎች"
   },
   "verifyBanner": {
     "title": "ኢሜይልዎን ያረጋግጡ።",
@@ -856,7 +903,9 @@
     "coverLetter": "የማመልከቻ ደብዳቤ",
     "editJob": "ሥራውን አርትዕ",
     "postJob": "ሥራ ይለጥፉ",
-    "verifyToPost": "ሥራዎችን ለመለጠፍ የኢሜይል አድራሻዎን ያረጋግጡ።"
+    "verifyToPost": "ሥራዎችን ለመለጠፍ የኢሜይል አድራሻዎን ያረጋግጡ።",
+    "cancel": "ሥራውን ሰርዝ",
+    "cancelConfirm": "ይህን ሥራ ይሰርዙ? ፍሪላንሰሮች ከእንግዲህ ማመልከት አይችሉም፤ ይህ ሊቀለበስ አይችልም።"
   },
   "jobForm": {
     "title": "የሥራው ርዕስ",
@@ -884,7 +933,9 @@
     "attachAfter": "ካስቀመጡ በኋላ አባሪዎችን ማከል ይችላሉ።",
     "publish": "ሥራውን አትም",
     "saveChanges": "ለውጦቹን አስቀምጥ",
-    "saveDraft": "እንደ ረቂቅ አስቀምጥ"
+    "saveDraft": "እንደ ረቂቅ አስቀምጥ",
+    "applicationDeadline": "የማመልከቻ ማብቂያ ቀን (አማራጭ)",
+    "applicationDeadlineHint": "ከዚህ ቀን በኋላ ማመልከቻዎች አይቀበሉም።"
   },
   "hire": {
     "title": "{name}ን ይቅጠሩ",
@@ -1134,7 +1185,29 @@
     "categories": "ተመራጭ የሥራ ምድቦች (እስከ 10)",
     "saveProfile": "መገለጫውን አስቀምጥ",
     "language": "የመድረኩ ቋንቋ",
-    "languageHint": "ለድረ-ገጹ፣ ለማሳወቂያዎችና ለኢሜይሎች ያገለግላል።"
+    "languageHint": "ለድረ-ገጹ፣ ለማሳወቂያዎችና ለኢሜይሎች ያገለግላል።",
+    "region": "ክልል",
+    "address": "አድራሻ",
+    "gender": "ጾታ (አማራጭ)",
+    "dateOfBirth": "የትውልድ ቀን (አማራጭ)",
+    "dobHint": "ለሌሎች ተጠቃሚዎች ፈጽሞ አይታይም።",
+    "industry": "ዘርፍ",
+    "orgSize": "የድርጅቱ መጠን",
+    "website": "ድረ ገጽ",
+    "contactPerson": "የሚገናኙት ሰው",
+    "orgDescription": "ስለ ድርጅትዎ",
+    "serviceDescription": "የሚሰጧቸው አገልግሎቶች",
+    "serviceDescriptionHint": "ደንበኞች ሊቀጥሩዎት የሚችሉባቸው ሥራዎች አጭር ዝርዝር።",
+    "yearsExperience": "የሥራ ልምድ (ዓመታት)",
+    "employmentStatus": "የሥራ ሁኔታ",
+    "workArrangement": "የሚመርጡት የአሠራር ሁኔታ",
+    "certifications": "የምስክር ወረቀቶች",
+    "portfolioUrl": "የሥራ ናሙና ድረ ገጽ",
+    "linkedinUrl": "የLinkedIn መገለጫ",
+    "otherLinks": "ሌሎች ማስፈንጠሪያዎች",
+    "otherLinksHint": "በአንድ መስመር አንድ ማስፈንጠሪያ፣ እስከ 5። እያንዳንዱ በhttps:// መጀመር አለበት።",
+    "searchVisible": "መገለጫዬን በፍለጋ ሞተሮች አሳይ",
+    "searchVisibleHint": "መገለጫዎ በGoogle እና በድረ ገጹ ካርታ ውስጥ እንዳይገባ ያጥፉት። በኢኮ ዲጂታል ሀብ ላይ ግን መታየቱ ይቀጥላል።"
   },
   "portfolioPage": {
     "title": "የሥራ ናሙናዎች",
@@ -1188,7 +1261,8 @@
       "audit": "የደኅንነትና የኦዲት መዛግብት",
       "notifications": "ማሳወቂያዎች",
       "security": "የመለያ ደኅንነት",
-      "payments": "ክፍያዎች"
+      "payments": "ክፍያዎች",
+      "system": "ሥርዓት"
     },
     "overviewTitle": "የመድረኩ አጠቃላይ እይታ",
     "totalUsers": "ጠቅላላ ተጠቃሚዎች",
@@ -1327,7 +1401,24 @@
     "noContact": "የመገናኛ መልዕክት የለም",
     "memberRequests": "የአባላት የድጋፍ ጥያቄዎች",
     "chapaTest": "የChapa የሙከራ ሁኔታ",
-    "chapaLive": "በChapa የተረጋገጡ"
+    "chapaLive": "በChapa የተረጋገጡ",
+    "completedProjects": "የተጠናቀቁ ፕሮጀክቶች",
+    "pendingProposals": "በመጠባበቅ ላይ ያሉ ማመልከቻዎች",
+    "organizations": "ድርጅቶች",
+    "organizationsHint": "ግለሰብ ያልሆኑ ደንበኞች",
+    "manualOnly": "የባንክ እና የቴሌብር ዝውውሮች",
+    "revenue": "የመድረኩ ገቢ",
+    "revenueHint": "ከ{total} የተረጋገጡ ክፍያዎች",
+    "awaitingPayment": "የሚመረመሩ ክፍያዎች",
+    "awaitingPaymentHint": "ምርመራዎን የሚጠብቁ ዝውውሮች",
+    "failedLogins": "ያልተሳኩ መግቢያዎች",
+    "last24h": "ባለፉት 24 ሰዓታት",
+    "payQueueAlert": "{n} ክፍያ(ዎች) ምርመራዎን እየጠበቁ ነው →",
+    "securityAlert": "የደህንነት ማስጠንቀቂያ፦ በ24 ሰዓታት ውስጥ {n} ያልተሳኩ መግቢያዎች። ይመልከቱ →",
+    "grantAdmin": "አስተዳዳሪ አድርግ",
+    "revokeAdmin": "አስተዳዳሪነትን አንሳ",
+    "grantAdminConfirm": "ለዚህ ሰው ሙሉ የአስተዳዳሪ መብት ይሰጡ? ከመለያው ይወጣል፤ በሚቀጥለው ሲገባ መብቱ ይሰጠዋል።",
+    "revokeAdminConfirm": "የዚህን ሰው የአስተዳዳሪ መብት ያንሱ?"
   },
   "notif": {
     "openCta": "Eco Digital Hubን ክፈት",
@@ -1388,7 +1479,11 @@
     "paymentApprovedBody": "የ{amount} ዝውውርዎ ደርሶናል። እናመሰግናለን!",
     "paymentReviewTitle": "የሚጣራ ደረሰኝ፦ «{title}»",
     "paymentReviewBody": "{amount} በ{account}፣ የግብይት ቁጥር {reference}።",
-    "paymentRejectedTitle": "ክፍያው አልተረጋገጠም፦ «{title}»"
+    "paymentRejectedTitle": "ክፍያው አልተረጋገጠም፦ «{title}»",
+    "refundTitle": "ተመላሽ ተመዝግቧል፦ {title}",
+    "refundBody": "{amount} ለደንበኛው ተመላሽ ተደርጓል። የግብይት ማጣቀሻ፦ {reference}።",
+    "adminGrantedTitle": "አሁን የአስተዳዳሪ መብት አለዎት",
+    "adminRevokedTitle": "የአስተዳዳሪ መብትዎ ተነስቷል"
   },
   "email": {
     "verifySubject": "የEco Digital Hub ኢሜይልዎን ያረጋግጡ",
@@ -1500,7 +1595,20 @@
     "This transaction number was already submitted": "ይህ የግብይት ቁጥር አስቀድሞ ገብቷል",
     "Upload a screenshot or PDF of your receipt": "የደረሰኝዎን ስክሪንሾት ወይም PDF ይስቀሉ",
     "This payment was already reviewed": "ይህ ክፍያ አስቀድሞ ተገምግሟል",
-    "Explain why the payment was not accepted": "ክፍያው ለምን ተቀባይነት እንዳላገኘ ያስረዱ"
+    "Explain why the payment was not accepted": "ክፍያው ለምን ተቀባይነት እንዳላገኘ ያስረዱ",
+    "Enter a valid link starting with https://": "ከhttps:// የሚጀምር ትክክለኛ ማስፈንጠሪያ ያስገቡ",
+    "Enter a valid date of birth (16 or older)": "ትክክለኛ የትውልድ ቀን ያስገቡ (16 ዓመት ወይም ከዚያ በላይ)",
+    "The application deadline can't be in the past": "የማመልከቻ ማብቂያ ቀን ያለፈ ቀን ሊሆን አይችልም",
+    "The application deadline must be before the delivery date": "የማመልከቻ ማብቂያ ቀን ከማስረከቢያ ቀን በፊት መሆን አለበት",
+    "Applications for this job have closed": "የዚህ ሥራ ማመልከቻ ተዘግቷል",
+    "Only confirmed payments can be refunded": "ተመላሽ ሊደረጉ የሚችሉት የተረጋገጡ ክፍያዎች ብቻ ናቸው",
+    "You can't change your own administrator access": "የራስዎን የአስተዳዳሪ መብት መለወጥ አይችሉም",
+    "Only active accounts can be made administrators": "አስተዳዳሪ ሊሆኑ የሚችሉት ንቁ መለያዎች ብቻ ናቸው",
+    "This is the account's main role and can't be removed here": "ይህ የመለያው ዋና ሚና ስለሆነ እዚህ ሊነሳ አይችልም",
+    "There must be at least one administrator": "ቢያንስ አንድ አስተዳዳሪ መኖር አለበት",
+    "Finish or cancel your active contracts before deleting your account": "መለያዎን ከመሰረዝዎ በፊት ንቁ ውሎችዎን ያጠናቅቁ ወይም ይሰርዙ",
+    "You have a payment waiting for review. Please wait until it is checked": "ምርመራ የሚጠብቅ ክፍያ አለዎት። እስኪመረመር ድረስ እባክዎ ይጠብቁ",
+    "Administrator accounts can't be deleted here": "የአስተዳዳሪ መለያዎች እዚህ ሊሰረዙ አይችሉም"
   },
   "errorsDyn": {
     "contractStatus": "ውሉ «{status}» ሁኔታ ላይ ስላለ {action} አይችሉም።",
@@ -1572,7 +1680,8 @@
     "confirmed": "ክፍያው በChapa ተረጋግጧል። እናመሰግናለን!",
     "pending": "ከChapa ገና ማረጋገጫ አልደረሰንም። ክፍያው ሲረጋገጥ እዚህ ይታያል — ከአንድ ደቂቃ በኋላ ገጹን ያድሱ።",
     "failed": "ክፍያው አልተሳካም። ምንም ገንዘብ አልተወሰደም፤ እንደገና መሞከር ይችላሉ።",
-    "clientIntroAny": "የክፍያ መንገድ ይምረጡ። እያንዳንዱ ክፍያ የሚቆጠረው ሲረጋገጥ ብቻ ነው፤ ፍሪላንሰሩም ወዲያውኑ ይነገረዋል።"
+    "clientIntroAny": "የክፍያ መንገድ ይምረጡ። እያንዳንዱ ክፍያ የሚቆጠረው ሲረጋገጥ ብቻ ነው፤ ፍሪላንሰሩም ወዲያውኑ ይነገረዋል።",
+    "feeBreakdown": "{amount} ሥራ + {fee} የአገልግሎት ክፍያ ({pct}%)"
   },
   "manualPay": {
     "title": "በባንክ ዝውውር ወይም በሞባይል ገንዘብ ይክፈሉ",
@@ -1630,6 +1739,99 @@
     "rejectPrompt": "ክፍያው ለምን ተቀባይነት አላገኘም? (ለደንበኛው ይላካል)",
     "confirmCheck": "ሂሳቡን አረጋግጫለሁ፦ ይህ መጠን በዚህ የግብይት ቁጥር ገብቷል።",
     "approve": "ክፍያውን አጽድቅ",
-    "reject": "አልደረሰም"
+    "reject": "አልደረሰም",
+    "all": "ሁሉም ክፍያዎች",
+    "received": "ከደንበኞች የተቀበለ",
+    "revenue": "የመድረኩ ክፍያዎች (ገቢ)",
+    "owed": "ለፍሪላንሰሮች የሚከፈል",
+    "totalsNote": "ድምሩ የተረጋገጡ ክፍያዎችን ብቻ ይቆጥራል። ተመላሽ የተደረጉ አይካተቱም።",
+    "fee": "ክፍያ",
+    "refund": "ተመላሽ መዝግብ",
+    "refundHelp": "መጀመሪያ ገንዘቡን ለደንበኛው ይመልሱ፣ ከዚያም የዝውውሩን ማጣቀሻ እዚህ ይመዝግቡ። ድረ ገጹ ገንዘብ አያንቀሳቅስም።",
+    "refundRef": "የተመላሽ ግብይት ማጣቀሻ",
+    "refundNote": "ምክንያት (በመዝገቡ ውስጥ ይቀመጣል)",
+    "refundConfirm": "ተመላሽ ተደርጓል ብለህ ምልክት አድርግ"
+  },
+  "paymentsPage": {
+    "title": "ክፍያዎች",
+    "introClient": "የፈጸሟቸው ወይም ለምርመራ የላኳቸው ክፍያዎች በሙሉ ከማጣቀሻ ቁጥራቸው ጋር። ዝውውር ተከፍሏል የሚባለው ቡድናችን ካረጋገጠው በኋላ ብቻ ነው።",
+    "introFreelancer": "በውሎችዎ ላይ ያሉ ክፍያዎች እና ከአገልግሎት ክፍያ በኋላ የሚደርስዎ መጠን። ደንበኛው ሥራውን ካጸደቀ በኋላ ክፍያው በአሁኑ ጊዜ በቡድናችን ይፈጸማል።",
+    "download": "መግለጫ አውርድ (CSV)",
+    "paid": "የተከፈለ",
+    "paidHint": "{n} የተረጋገጡ ክፍያዎች",
+    "waiting": "ምርመራ በመጠበቅ ላይ",
+    "waitingHint": "ቡድናችን እስካሁን ያላረጋገጣቸው ዝውውሮች",
+    "refunded": "ተመላሽ የተደረገ",
+    "earned": "የደረሰዎት",
+    "earnedHint": "ከአገልግሎት ክፍያ በኋላ የተረጋገጡ ክፍያዎች",
+    "date": "ቀን",
+    "for": "ውል",
+    "method": "ዘዴ እና ማጣቀሻ",
+    "amount": "የተከፈለ መጠን",
+    "youReceive": "የሚደርስዎ",
+    "status": "ሁኔታ",
+    "inclFee": "የአገልግሎት ክፍያን ጨምሮ",
+    "afterFee": "ከ{pct}% የአገልግሎት ክፍያ በኋላ",
+    "st_completed": "ተረጋግጧል",
+    "st_pending": "በመጠባበቅ ላይ",
+    "st_review": "ምርመራ በመጠበቅ ላይ",
+    "st_failed": "ተቀባይነት አላገኘም",
+    "st_refunded": "ተመላሽ ተደርጓል",
+    "empty": "እስካሁን ምንም ክፍያ የለም",
+    "emptyClient": "ለውል ሲከፍሉ እዚህ ይታያል።",
+    "emptyFreelancer": "ደንበኛ ለሥራዎ ሲከፍል እዚህ ይታያል።",
+    "payoutNote": "ስለ ክፍያ ጥያቄ አለዎት? የ«ያግኙን» ገጹን ተጠቅመው የግብይት ማጣቀሻውን ያካትቱ።"
+  },
+  "adminSystem": {
+    "title": "ሥርዓት እና ደህንነት",
+    "email": "ኢሜይል መላክ",
+    "emailOn": "የማረጋገጫ እና የማሳወቂያ ኢሜይሎች ይላካሉ።",
+    "emailOff": "የኢሜይል አገልግሎት ስላልተዘጋጀ ምንም ኢሜይል አይላክም።",
+    "verification": "የኢሜይል ማረጋገጫ",
+    "verificationHint": "ኢሜይል መላክ በሚሠራበት ጊዜ ሁሉ በራሱ ይጠየቃል።",
+    "chapa": "የChapa የኦንላይን ክፍያ",
+    "chapaHint": "የChapa ሚስጥራዊ ቁልፍ በRender ቅንብሮች ውስጥ ሲጨመር ይበራል።",
+    "manual": "የባንክ እና የቴሌብር ዝውውሮች",
+    "manualHint": "ለደንበኞች የሚታዩ መቀበያ ሂሳቦች። በክፍያዎች ገጽ ያስተዳድሯቸው።",
+    "accounts": "{n} ንቁ",
+    "storage": "የተሰቀሉ ፋይሎች",
+    "inDb": "በመረጃ ቋቱ ውስጥ ተቀምጠዋል",
+    "onDisk": "በዲስክ ላይ ተቀምጠዋል",
+    "storageHint": "ፋይሎች እንደገና ሲጀመር እንዳይጠፉ በመረጃ ቋቱ ውስጥ ይቀመጣሉ።",
+    "database": "የመረጃ ቋቱ መጠን",
+    "backupHint": "የRender ነጻ የመረጃ ቋት በራሱ ምትኬ አይይዝም። በየጊዜው ምትኬ ያውርዱ።",
+    "backupTitle": "ምትኬ",
+    "backupBody": "የሁሉንም መዝገቦች ቅጂ ያውርዱ (ተጠቃሚዎች፣ ሥራዎች፣ ውሎች፣ ክፍያዎች፣ መልእክቶች)። የይለፍ ቃሎች እና የመግቢያ ክፍለ ጊዜዎች አይካተቱም። ፋይሉን በግል ቦታ ያስቀምጡ።",
+    "backupDownload": "ምትኬ አውርድ (JSON)",
+    "languages": "ተጠቃሚዎች በቋንቋ",
+    "langUnset": "ያልተመረጠ",
+    "security": "የደህንነት ማስጠንቀቂያዎች",
+    "failed24": "ባለፉት 24 ሰዓታት {n} ያልተሳኩ መግቢያዎች።",
+    "suspicious": "በዚህ ሳምንት 10 ወይም ከዚያ በላይ ያልተሳኩ መግቢያዎች ያሏቸው አድራሻዎች (የይለፍ ቃል ለመገመት የሚደረግ ሙከራ ሊሆን ይችላል)፦",
+    "noFailed": "ያልተሳካ መግቢያ አልተመዘገበም",
+    "on": "በርቷል",
+    "off": "ጠፍቷል",
+    "test": "የሙከራ ሁኔታ",
+    "required": "ያስፈልጋል",
+    "notRequired": "አያስፈልግም"
+  },
+  "privacy": {
+    "title": "ግላዊነት እና መረጃ",
+    "exportBody": "ስለ እርስዎ የያዝነውን የግል መረጃ ቅጂ ያውርዱ፦ መለያ፣ መገለጫ፣ ሥራዎች፣ ማመልከቻዎች፣ ውሎች፣ መልእክቶች፣ ግምገማዎች እና ክፍያዎች።",
+    "export": "መረጃዬን አውርድ",
+    "deleteTitle": "መለያ ሰርዝ",
+    "deleteBody": "የግል ዝርዝሮችዎ ይሰረዛሉ፤ ከእንግዲህ መግባት አይችሉም። ውሎች፣ ክፍያዎች እና ግምገማዎች ሌላኛው ወገን እና ሕጉ ስለሚያስፈልጓቸው ያለ ስምዎ ተመዝግበው ይቆያሉ። መጀመሪያ ንቁ ውሎችን ያጠናቅቁ ወይም ይሰርዙ።",
+    "deleteCheck": "ይህ ዘላቂ እንደሆነና ሊቀለበስ እንደማይችል ተረድቻለሁ።",
+    "deletePassword": "ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ",
+    "deleteButton": "መለያዬን ሰርዝ"
+  },
+  "legal": {
+    "indexTitle": "ሕጋዊ ገጾች",
+    "indexIntro": "ኢኮ ዲጂታል ሀብን ሲጠቀሙ ተፈጻሚ የሚሆኑ ውሎች፣ ፖሊሲዎች እና መመሪያዎች።",
+    "updated": "ለመጨረሻ ጊዜ የተሻሻለው፦ {date}",
+    "draftNotice": "በሕግ ባለሙያ በመገምገም ላይ ያለ ረቂቅ። ይህ ጽሑፍ ብቃት ባለው የሕግ ባለሙያ እየተገመገመ ሲሆን ከመጨረሻው ሕትመት በፊት ሊለወጥ ይችላል።",
+    "summaryTitle": "ማጠቃለያ",
+    "summaryNotice": "ይህ አጭር ማጠቃለያ ነው። ከታች ያለው ሙሉ የእንግሊዝኛ ጽሑፍ አስገዳጁ ቅጂ ነው።",
+    "readEnglish": "ሙሉውን ጽሑፍ ያንብቡ (እንግሊዝኛ) ↓"
   }
 }

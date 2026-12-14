@@ -95,9 +95,26 @@ export function LoginForm() {
           <button className="btn-primary mt-5 h-12 w-full" disabled={s.busy}>{s.busy ? t("auth.loggingIn") : t("common.logIn")}</button>
         </form>
       )}
+      {step === "password" && <ResendVerification email={email} />}
       <Divider label={t("auth.noAccount")} />
       <Link href="/register" className="btn-secondary h-12 w-full border-brand text-brand no-underline">{t("common.signUp")}</Link>
     </AuthCard>
+  );
+}
+
+/** "Didn't get the verification email?" — works without being signed in; the answer never reveals whether the email is registered. */
+function ResendVerification({ email }: { email: string }) {
+  const { t } = useT();
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  return (
+    <p className="mt-4 text-center text-sm text-slate-600" aria-live="polite">
+      {state === "sent" ? t("auth.resendSent") : state === "error" ? t("auth.resendError") : <>
+        {t("auth.noVerifyEmail")}{" "}
+        <button type="button" disabled={state === "busy"} className="font-semibold text-brand underline" onClick={async () => {
+          setState("busy");
+          try { await api("/api/auth/resend-verification", { body: { email } }); setState("sent"); } catch { setState("error"); }
+        }}>{state === "busy" ? t("common.sending") : t("auth.resendLink")}</button></>}
+    </p>
   );
 }
 
@@ -174,7 +191,7 @@ export function RegisterForm() {
         <label className="flex items-start gap-3 pt-2 text-sm"><input type="checkbox" name="marketingConsent" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
           <span>{t("auth.marketing")}</span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="acceptTerms" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
-          <span>{t("auth.termsPrefix")} <Link href="/terms" className="font-semibold text-brand underline">{t("auth.termsLink")}</Link>{t("auth.termsMid")} <Link href="/privacy" className="font-semibold text-brand underline">{t("auth.privacyLink")}</Link>.</span></label>
+          <span>{t("auth.termsPrefix")} <Link href="/legal/terms" className="font-semibold text-brand underline">{t("auth.termsLink")}</Link>{t("auth.termsMid")} <Link href="/legal/privacy" className="font-semibold text-brand underline">{t("auth.privacyLink")}</Link>.</span></label>
         {err("acceptTerms") && <p className="field-error">{err("acceptTerms")}</p>}
         <div className="flex flex-col items-center gap-4 pt-4">
           <button className="btn-primary h-12 w-full max-w-xs" disabled={s.busy}>{s.busy ? t("auth.creating") : t("auth.createMine")}</button>

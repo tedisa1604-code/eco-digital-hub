@@ -10,11 +10,12 @@ export function JobStatusControls({ jobId, status }: { jobId: string; status: st
   const { t } = useT();
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
   const opts: Record<string, [string, string][]> = {
-    draft: [["open", t("clientJob.publish")]], open: [["paused", t("clientJob.pause")], ["closed", t("clientJob.close")]],
-    paused: [["open", t("clientJob.reopen")], ["closed", t("clientJob.close")]], closed: [],
+    draft: [["open", t("clientJob.publish")]], open: [["paused", t("clientJob.pause")], ["closed", t("clientJob.close")], ["cancelled", t("clientJob.cancel")]],
+    paused: [["open", t("clientJob.reopen")], ["closed", t("clientJob.close")], ["cancelled", t("clientJob.cancel")]], in_progress: [["closed", t("clientJob.close")]],
   };
   const act = async (s: string) => {
     if (s === "closed" && !confirm(t("clientJob.closeConfirm"))) return;
+    if (s === "cancelled" && !confirm(t("clientJob.cancelConfirm"))) return;
     setBusy(true); setErr(null);
     try { await api(`/api/jobs/${jobId}/status`, { body: { status: s } }); location.reload(); } catch (e) { setErr(e instanceof Error ? e.message : t("common.failed")); setBusy(false); }
   };

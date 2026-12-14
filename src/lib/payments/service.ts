@@ -6,6 +6,7 @@ import { HttpError } from "@/lib/api";
 import { appUrl } from "@/lib/email";
 import { audit, notify } from "@/lib/audit";
 import * as chapa from "./chapa";
+import { feeQuote } from "./fees";
 
 const FUNDABLE = ["active", "submitted_for_review", "revision_requested"] as const;
 
@@ -20,9 +21,9 @@ export async function payableItems(contractId: string) {
   if (c.paymentType === "milestone") {
     const paid = new Set(done.map((d) => d.milestoneId));
     const ms = await db.select().from(schema.milestones).where(and(eq(schema.milestones.contractId, c.id), inArray(schema.milestones.status, ["pending", "submitted"])));
-    return ms.filter((m) => !paid.has(m.id)).map((m) => ({ milestoneId: m.id as string | null, amount: m.amount, title: m.title }));
+    return Promise.all(ms.filter((m) => !paid.has(m.id)).map(async (m) => ({ milestoneId: m.id as string | null, amount: m.amount, title: m.title, quote: await feeQuote(m.amount) })));
   }
-  return done.length ? [] : [{ milestoneId: null as string | null, amount: c.amount, title: c.title }];
+  return done.length ? [] : [{ milestoneId: null as string | null, amount: c.amount, title: c.title, quote: await feeQuote(c.amount) }];
 }
 
 export async function startCheckout(contractId: string, milestoneId: string | null, user: { id: string; email: string; fullName: string }) {
@@ -34,17 +35,18 @@ export async function startCheckout(contractId: string, milestoneId: string | nu
 
   const txRef = `edh-${randomBytes(9).toString("base64url")}`;
   const [p] = await db.insert(schema.payments).values({
-    contractId: c.id, milestoneId, payerId: user.id, amount: item.amount, currency: c.currency, provider: "chapa", providerRef: txRef, status: "pending",
+    contractId: c.id, milestoneId, payerId: user.id, amount: item.quote.total, currency: c.currency, provider: "chapa", providerRef: txRef, status: "pending",
+    feePercent: item.quote.freelancerPct.toFixed(2), feeAmount: item.quote.platformFee, freelancerNet: item.quote.freelancerNet,
   }).returning();
   const [first, ...rest] = user.fullName.trim().split(/\s+/);
   try {
     const { checkoutUrl } = await chapa.initialize({
-      txRef, amount: Number(item.amount).toFixed(2), currency: c.currency, email: user.email, firstName: first || "Client", lastName: rest.join(" ") || "-",
+      txRef, amount: item.quote.total, currency: c.currency, email: user.email, firstName: first || "Client", lastName: rest.join(" ") || "-",
       title: "Eco Digital Hub", description: `Contract payment ${txRef}`,
       callbackUrl: appUrl("/api/webhooks/chapa/callback"), returnUrl: appUrl(`/dashboard/contracts/${c.id}?payment=${txRef}`),
     });
     await db.update(schema.payments).set({ checkoutUrl }).where(eq(schema.payments.id, p.id));
-    await audit(user.id, "payment.checkout_started", "payment", p.id, { contractId: c.id, milestoneId, amount: item.amount, currency: c.currency });
+    await audit(user.id, "payment.checkout_started", "payment", p.id, { contractId: c.id, milestoneId, amount: item.quote.total, currency: c.currency });
     return { checkoutUrl, txRef };
   } catch {
     await db.update(schema.payments).set({ status: "failed" }).where(eq(schema.payments.id, p.id));

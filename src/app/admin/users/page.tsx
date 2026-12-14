@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, or, count, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, count, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { flat, qs, type SP } from "@/lib/params";
@@ -20,6 +20,8 @@ export default async function AdminUsers({ searchParams }: { searchParams: SP })
       .from(u).leftJoin(schema.freelancerProfiles, eq(schema.freelancerProfiles.userId, u.id)).where(and(...where)).orderBy(desc(u.createdAt)).limit(25).offset((page - 1) * 25),
     db.select({ total: count() }).from(u).where(and(...where)),
   ]);
+  const adminIds = new Set(rows.length ? (await db.select({ id: schema.userRoles.userId }).from(schema.userRoles)
+    .where(and(eq(schema.userRoles.role, "admin"), inArray(schema.userRoles.userId, rows.map((r) => r.id))))).map((r) => r.id) : []);
   return (<div className="space-y-4">
     <h1 className="text-2xl">{t("admin.usersTitle")}</h1>
     <form className="card grid gap-3 p-4 sm:grid-cols-[1fr_160px_160px_auto]" role="search">
@@ -33,9 +35,9 @@ export default async function AdminUsers({ searchParams }: { searchParams: SP })
       <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("admin.user")}</th><th scope="col" className="p-3">{t("admin.role")}</th><th scope="col" className="p-3">{t("admin.status")}</th><th scope="col" className="p-3">{t("admin.email")}</th><th scope="col" className="p-3">{t("admin.joined")}</th><th scope="col" className="p-3">{t("admin.actions")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((r) => (
         <tr key={r.id} className="align-top"><td className="p-3"><p className="font-semibold text-navy">{r.name}</p><p className="text-xs">{r.email}</p>{r.title && <p className="text-xs text-slate-500">{r.title}</p>}</td>
-          <td className="p-3"><StatusBadge status={r.role} label={t(`labels.role.${r.role}`)} />{r.role === "freelancer" && r.verifiedAt && <span className="badge ml-1 bg-brand-light text-brand-dark">✓</span>}</td>
+          <td className="p-3"><StatusBadge status={r.role} label={t(`labels.role.${r.role}`)} />{r.role !== "admin" && adminIds.has(r.id) && <span className="badge ml-1 bg-navy text-white">{t("labels.role.admin")}</span>}{r.role === "freelancer" && r.verifiedAt && <span className="badge ml-1 bg-brand-light text-brand-dark">✓</span>}</td>
           <td className="p-3"><StatusBadge status={r.status} label={t(`labels.userStatus.${r.status}`)} /></td><td className="p-3">{r.ev ? t("admin.emailVerified") : t("admin.emailUnverified")}</td><td className="p-3">{timeAgo(r.at, t)}</td>
-          <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} emailVerified={!!r.ev} /></td></tr>))}</tbody>
+          <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} emailVerified={!!r.ev} isAdmin={adminIds.has(r.id)} adminIsPrimary={r.role === "admin"} /></td></tr>))}</tbody>
     </table></div>
     <Pagination page={page} pages={Math.max(1, Math.ceil(total / 25))} href={(p) => "/admin/users" + qs(raw, { page: p })} t={t} />
   </div>);

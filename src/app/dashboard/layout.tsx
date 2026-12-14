@@ -7,6 +7,7 @@ import { TopNav, type MenuGroup } from "@/components/dash/top-nav";
 import { VerifyBanner } from "@/components/dash/verify-banner";
 import { getT } from "@/i18n/server";
 
+export const metadata = { robots: { index: false, follow: false } };
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   const [user, t] = await Promise.all([pageUser(), getT()]);
   if (user.primaryRole === "admin") return <DashShell user={user} area={t("dashNav.administrator")} nav={[{ href: "/admin", label: t("dashNav.adminOverview") },
@@ -27,6 +28,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     { label: t("dashNav.manageWork"), items: [
       { href: "/dashboard/contracts", label: t("dashNav.yourContracts"), hint: t("dashNav.yourContractsHint") },
       { href: "/dashboard/reviews", label: t("dashNav.reviews") },
+      { href: "/dashboard/payments", label: t("dashNav.payments") },
     ] },
   ] : [
     { label: t("dashNav.findWork"), items: [
@@ -40,6 +42,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       { href: "/dashboard/contracts", label: t("dashNav.activeContracts") },
       { href: "/dashboard/contracts?tab=completed", label: t("dashNav.contractHistory") },
       { href: "/dashboard/reviews", label: t("dashNav.reviews") },
+      { href: "/dashboard/payments", label: t("dashNav.payments") },
     ] },
   ];
   const accountLinks = [

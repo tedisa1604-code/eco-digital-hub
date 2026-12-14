@@ -36,6 +36,13 @@
       "when": 1797234400469,
       "tag": "0004_stage4_manual_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797252736061,
+      "tag": "0005_stage5_profiles_jobs_payments",
+      "breakpoints": true
     }
   ]
 }

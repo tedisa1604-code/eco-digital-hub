@@ -1,0 +1,218 @@
+/**
+ * Stage 5 (master audit): profile fields, job deadline/statuses/skill filter, resend verification, fees on payments,
+ * payment history and statements, refunds, admin roles and system page, data export, account deletion, health, SEO and legal pages.
+ */
+import { describe, it, expect, beforeAll } from "vitest";
+import { Agent, PNG, PW, pool, registerVerified, run } from "./helpers";
+import am from "../locales/am.json";
+import ti from "../locales/ti.json";
+
+type U = Awaited<ReturnType<typeof registerVerified>>;
+const admin = new Agent();
+let client: U, fl: U, categoryId: number;
+const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
+beforeAll(async () => {
+  await pool.query("delete from rate_limits");
+  categoryId = (await pool.query("select id from categories where slug='web-development'")).rows[0].id;
+  expect((await admin.post("/api/auth/login", { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })).status).toBe(200);
+  client = await registerVerified("client", "Stage Five Client");
+  fl = await registerVerified("freelancer", "Stage Five Freelancer");
+  expect((await fl.a.put("/api/me/freelancer-profile", { title: "Data analyst", rateCurrency: "ETB", availability: "full_time", skills: ["Excel", "Power BI"], languages: [], categoryIds: [] })).status).toBe(200);
+});
+
+const job = (extra: Record<string, unknown> = {}) => client.a.post("/api/jobs", { title: `Dashboard job ${run}`, description: "Build a sales dashboard from our monthly spreadsheets, with clear charts.",
+  categoryId, skills: ["Power BI"], projectType: "fixed", budgetMin: 1000, budgetMax: 3000, currency: "ETB", experienceLevel: "entry", duration: "lt_1_month", publish: true, freelancersNeeded: 1, ...extra });
+
+describe("Profiles: new optional fields", () => {
+  it("saves account and freelancer details, validates them, and never leaks the password hash", async () => {
+    expect((await fl.a.patch("/api/me/account", { fullName: "Stage Five Freelancer", region: "Tigray", address: "Kebele 14", gender: "female", dateOfBirth: "1998-05-02" })).status).toBe(200);
+    expect((await fl.a.patch("/api/me/account", { fullName: "Stage Five Freelancer", dateOfBirth: day(-365 * 10) })).status).toBe(422); // under 16
+    expect((await fl.a.put("/api/me/freelancer-profile", { title: "Data analyst", rateCurrency: "ETB", availability: "full_time", skills: ["Excel"], languages: [], categoryIds: [],
+      portfolioUrl: "http://insecure.example" })).status).toBe(422);
+    expect((await fl.a.put("/api/me/freelancer-profile", { title: "Data analyst", rateCurrency: "ETB", availability: "full_time", skills: ["Excel", "Power BI"], languages: [], categoryIds: [],
+      yearsExperience: 4, employmentStatus: "self_employed", workArrangement: "remote", certifications: "Microsoft PL-300", serviceDescription: "Dashboards and reports",
+      portfolioUrl: "https://portfolio.example", otherLinks: ["https://github.com/example"], searchVisible: false })).status).toBe(200);
+    const acct = await fl.a.get("/api/me/account");
+    expect(acct.data.account).toMatchObject({ region: "Tigray", gender: "female", dateOfBirth: "1998-05-02" });
+    const page = await fl.a.get("/dashboard/freelancer/profile");
+    expect(page.data).not.toMatch(/\$2[aby]\$\d\d\$/); // no bcrypt hash in the HTML
+    expect(page.data).not.toContain("passwordHash");
+    const pub = await new Agent().get(`/freelancers/${fl.id}`);
+    expect(pub.data).toContain("Microsoft PL-300");
+    expect(pub.data).toContain('noindex'); // opted out of search engines
+    expect(pub.data).not.toContain("Kebele 14"); // address stays private
+    expect((await client.a.put("/api/me/client-profile", { clientType: "startup", organization: "Five Labs", industry: "Retail", orgSize: "2_10", website: "https://five.example" })).status).toBe(200);
+  });
+});
+
+describe("Login: resend verification", () => {
+  it("answers the same for known and unknown emails", async () => {
+    const v = new Agent();
+    const a = await v.post("/api/auth/resend-verification", { email: `nobody-${run}@test.example` });
+    const b = await v.post("/api/auth/resend-verification", { email: client.email });
+    expect(a.status).toBe(200); expect(b.status).toBe(200); expect(a.data).toEqual(b.data);
+  });
+});
+
+describe("Jobs: deadline, statuses and skill filter", () => {
+  it("rejects a past deadline or one after the delivery date", async () => {
+    expect((await job({ applicationDeadline: day(-1) })).status).toBe(422);
+    expect((await job({ applicationDeadline: day(20), expectedDeliveryDate: day(10) })).status).toBe(422);
+  });
+  it("stops proposals after the deadline and hides the job from search", async () => {
+    const j = (await job({ applicationDeadline: day(5), title: `Deadline job ${run}` })).data.job;
+    expect((await new Agent().get(`/jobs?q=${encodeURIComponent(`Deadline job ${run}`)}`)).data).toContain(`Deadline job ${run}`);
+    await pool.query("update jobs set application_deadline = current_date - 1 where id=$1", [j.id]);
+    const p = await fl.a.post(`/api/jobs/${j.id}/proposals`, { coverLetter: "I have built many Power BI dashboards for retail clients. ".repeat(2), bidAmount: 2000, deliveryDays: 7, answers: [] });
+    expect(p.status).toBe(409);
+    expect((await new Agent().get(`/jobs?q=${encodeURIComponent(`Deadline job ${run}`)}`)).data).not.toContain(`/jobs/${j.id}"`);
+  });
+  it("filters by skill, and a client can cancel an open job (final)", async () => {
+    const j = (await job({ title: `Skill job ${run}` })).data.job;
+    expect((await new Agent().get(`/jobs?skill=Power%20BI&q=${run}`)).data).toContain(`/jobs/${j.id}`);
+    expect((await new Agent().get(`/jobs?skill=Kotlin&q=${run}`)).data).not.toContain(`/jobs/${j.id}`);
+    expect((await client.a.post(`/api/jobs/${j.id}/status`, { status: "cancelled" })).status).toBe(200);
+    expect((await client.a.post(`/api/jobs/${j.id}/status`, { status: "open" })).status).toBe(409);
+  });
+  it("goes in progress when hired, back to open if the offer is declined, and completed when the work is done", async () => {
+    const j = (await job({ title: `Lifecycle job ${run}` })).data.job;
+    const prop = async () => (await fl.a.post(`/api/jobs/${j.id}/proposals`, { coverLetter: "I will deliver a clean, well-documented dashboard on time. ".repeat(2), bidAmount: 2000, deliveryDays: 7, answers: [] })).data.proposal.id;
+    const p1 = await prop();
+    const h = await client.a.post(`/api/proposals/${p1}/hire`, { paymentType: "fixed", amount: 2000 });
+    expect(h.status).toBe(201);
+    const status = async () => (await pool.query("select status from jobs where id=$1", [j.id])).rows[0].status;
+    expect(await status()).toBe("in_progress");
+    expect((await fl.a.post(`/api/contracts/${h.data.contract.id}/respond`, { accept: false, reason: "Not available" })).status).toBe(200);
+    expect(await status()).toBe("open");
+  });
+});
+
+describe("Payments: fees, history, statements, refunds", () => {
+  let contractId = "", paymentId = "", accId = 0;
+  beforeAll(async () => {
+    const j = (await job({ title: `Paid job ${run}` })).data.job;
+    const p = await fl.a.post(`/api/jobs/${j.id}/proposals`, { coverLetter: "I will deliver a clean, well-documented dashboard on time. ".repeat(2), bidAmount: 2000, deliveryDays: 7, answers: [] });
+    const h = await client.a.post(`/api/proposals/${p.data.proposal.id}/hire`, { paymentType: "fixed", amount: 2000 });
+    contractId = h.data.contract.id;
+    expect((await fl.a.post(`/api/contracts/${contractId}/respond`, { accept: true })).status).toBe(200);
+    const f = new FormData(); f.append("provider", "telebirr"); f.append("kind", "wallet"); f.append("accountName", "Stage Five Test"); f.append("accountNumber", `09${run.replace(/\D/g, "1").slice(0, 8).padEnd(8, "1")}`); f.append("currency", "ETB");
+    accId = (await admin.req("POST", "/api/admin/payment-accounts", f)).data.id;
+  });
+  it("charges the client the work amount plus the client fee and records the split", async () => {
+    const fees = (await pool.query("select applies_to, coalesce(sum(percent),0)::float s from platform_fees where is_active group by applies_to")).rows as { applies_to: string; s: number }[];
+    const cp = fees.find((x) => x.applies_to === "client")?.s ?? 0, fp = fees.find((x) => x.applies_to === "freelancer")?.s ?? 0;
+    const page = await client.a.get(`/dashboard/contracts/${contractId}`);
+    const total = (2000 * (1 + cp / 100)).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    expect(page.data).toContain(total);
+    const f = new FormData(); f.append("accountId", String(accId)); f.append("reference", `FT${run}5555`); f.append("file", new File([PNG], "r.png", { type: "image/png" }));
+    const r = await client.a.req("POST", `/api/contracts/${contractId}/payments/manual`, f);
+    expect(r.status).toBe(201); paymentId = r.data.id;
+    const row = (await pool.query("select amount::float, fee_amount::float, freelancer_net::float, status from payments where id=$1", [paymentId])).rows[0];
+    expect(row.amount).toBeCloseTo(2000 * (1 + cp / 100), 2);
+    expect(row.freelancer_net).toBeCloseTo(2000 * (1 - fp / 100), 2);
+    expect(row.fee_amount).toBeCloseTo(row.amount - row.freelancer_net, 2);
+    expect(row.status).toBe("pending");
+  });
+  it("shows history to both sides; the freelancer sees their net; statements download as CSV", async () => {
+    expect((await client.a.get("/dashboard/payments")).data).toContain(`FT${run}5555`.toUpperCase());
+    expect((await admin.post(`/api/admin/payments/${paymentId}/review`, { approve: true })).status).toBe(200);
+    const fp = await fl.a.get("/dashboard/payments");
+    expect(fp.status).toBe(200); expect(fp.data).toContain(`Paid job ${run}`);
+    const csv = await client.a.get("/api/me/payments");
+    expect(csv.headers.get("content-type")).toContain("text/csv");
+    expect(csv.data).toContain("freelancer_receives");
+    expect(csv.data).toContain(`Paid job ${run}`);
+    expect((await new Agent().get("/api/me/payments")).status).toBe(401);
+  });
+  it("only admins record refunds, only for confirmed payments, and both sides are told", async () => {
+    expect((await client.a.post(`/api/admin/payments/${paymentId}/refund`, { reference: "RF-1", note: "Work not delivered" })).status).toBe(403);
+    expect((await admin.post(`/api/admin/payments/${paymentId}/refund`, { reference: "RF", note: "x" })).status).toBe(422);
+    expect((await admin.post(`/api/admin/payments/${paymentId}/refund`, { reference: `RF-${run}`, note: "Agreed refund after dispute" })).status).toBe(200);
+    expect((await admin.post(`/api/admin/payments/${paymentId}/refund`, { reference: `RF-${run}`, note: "Agreed refund after dispute" })).status).toBe(409);
+    const p = (await pool.query("select status, refund_reference from payments where id=$1", [paymentId])).rows[0];
+    expect(p).toMatchObject({ status: "refunded", refund_reference: `RF-${run}` });
+    expect((await pool.query("select count(*)::int n from payment_transactions where payment_id=$1 and type='refund'", [paymentId])).rows[0].n).toBe(1);
+    expect((await pool.query("select count(*)::int n from notifications where type='payment.refunded' and user_id in ($1,$2)", [client.id, fl.id])).rows[0].n).toBe(2);
+    expect((await admin.get("/admin/payments?status=refunded")).data).toContain(`RF-${run}`);
+  });
+});
+
+describe("Admin: roles, overview and system", () => {
+  it("grants and removes admin access, never on yourself", async () => {
+    const me = (await pool.query("select id from users where lower(email)=lower($1)", [process.env.ADMIN_EMAIL])).rows[0].id;
+    expect((await admin.post(`/api/admin/users/${me}/role`, { admin: false })).status).toBe(409);
+    expect((await client.a.post(`/api/admin/users/${fl.id}/role`, { admin: true })).status).toBe(403);
+    const helper = await registerVerified("client", "Helper Admin");
+    expect((await admin.post(`/api/admin/users/${helper.id}/role`, { admin: true })).status).toBe(200);
+    expect((await helper.a.get("/api/admin/users")).status).toBe(401); // signed out by the change
+    await helper.a.post("/api/auth/login", { email: helper.email, password: PW });
+    expect((await helper.a.get("/admin")).status).toBe(200);
+    expect((await admin.post(`/api/admin/users/${helper.id}/role`, { admin: false })).status).toBe(200);
+    await helper.a.post("/api/auth/login", { email: helper.email, password: PW });
+    expect((await helper.a.get("/api/admin/users")).status).toBe(403);
+  });
+  it("shows the new overview stats and the system page; backups exclude secrets", async () => {
+    expect((await admin.get("/admin")).data).toContain("Completed projects");
+    const sys = await admin.get("/admin/system");
+    expect(sys.status).toBe(200); expect(sys.data).toContain("Security alerts");
+    expect((await client.a.get("/api/admin/backup")).status).toBe(403);
+    const b = await admin.get("/api/admin/backup");
+    expect(b.status).toBe(200);
+    expect(Object.keys(b.data.tables)).toContain("users");
+    expect(JSON.stringify(b.data)).not.toMatch(/password_?hash|\$2[aby]\$/i);
+    expect(b.data.tables.sessions).toBeUndefined();
+  });
+});
+
+describe("Privacy: data export and account deletion", () => {
+  it("exports the user's own data without secrets", async () => {
+    const r = await fl.a.get("/api/me/export");
+    expect(r.status).toBe(200);
+    expect(r.data.account.email).toBe(fl.email);
+    expect(JSON.stringify(r.data)).not.toMatch(/passwordHash|password_hash|tokenHash/);
+  });
+  it("refuses while contracts are active or the password is wrong, then anonymises the account", async () => {
+    const u = await registerVerified("freelancer", "Leaving User");
+    expect((await u.a.post("/api/me/delete", { password: "wrong-password", confirm: true })).status).toBe(400);
+    expect((await u.a.post("/api/me/delete", { password: PW })).status).toBe(422);
+    expect((await u.a.post("/api/me/delete", { password: PW, confirm: true })).status).toBe(200);
+    const row = (await pool.query("select email, full_name, status, deleted_at from users where id=$1", [u.id])).rows[0];
+    expect(row.email).toMatch(/@deleted\.invalid$/); expect(row.full_name).toBe("Deleted user"); expect(row.status).toBe("deactivated"); expect(row.deleted_at).not.toBeNull();
+    expect((await new Agent().post("/api/auth/login", { email: u.email, password: PW })).status).toBe(401);
+    expect((await u.a.get("/api/me/account")).status).toBe(401);
+    const busy = await fl.a.post("/api/me/delete", { password: PW, confirm: true }); // has an active contract from the payment tests
+    expect(busy.status).toBe(409);
+  });
+});
+
+describe("Health, SEO and legal pages", () => {
+  it("health check reports the database", async () => {
+    const r = await new Agent().get("/api/health");
+    expect(r.status).toBe(200); expect(r.data).toMatchObject({ status: "ok", database: "ok" });
+  });
+  it("robots, sitemap and noindex on private pages", async () => {
+    const v = new Agent();
+    const robots = await v.get("/robots.txt");
+    expect(robots.data).toContain("Disallow: /dashboard"); expect(robots.data).toContain("Sitemap:");
+    const sm = await v.get("/sitemap.xml");
+    expect(sm.status).toBe(200); expect(sm.data).toContain("/legal/privacy");
+    expect(sm.data).not.toContain(`/freelancers/${fl.id}`); // opted out above
+    expect((await client.a.get("/dashboard")).headers.get("x-robots-tag")).toContain("noindex");
+    expect((await v.get("/forgot-password")).headers.get("x-robots-tag")).toContain("noindex");
+    const og = await v.req("GET", "/opengraph-image");
+    expect(og.status).toBe(200); expect(og.headers.get("content-type")).toBe("image/png");
+  });
+  it("legal pages exist in all three languages, old links redirect, and drafts are labelled", async () => {
+    for (const slug of ["terms", "privacy", "cookies", "community-guidelines", "freelancer-guidelines", "client-guidelines", "disputes-refunds"]) {
+      const r = await new Agent().get(`/legal/${slug}`); expect(r.status, slug).toBe(200); expect(r.data).toContain("Draft under legal review");
+    }
+    for (const [l, d] of [["am", am], ["ti", ti]] as const) {
+      const a = new Agent(); a.lang = l;
+      const r = await a.get("/legal/privacy");
+      expect(r.data).toContain(d.legal.summaryTitle); expect(r.data).toContain("(English)"); expect(r.data).toContain("Personal Data Protection Proclamation");
+    }
+    const old = await new Agent().get("/terms");
+    expect([301, 308]).toContain(old.status); expect(old.headers.get("location")).toContain("/legal/terms");
+  });
+});

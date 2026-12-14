@@ -123,9 +123,15 @@ describe("Ethiopian calendar", () => {
   });
 });
 
+/** What the client is charged for a work amount: the work plus the active client service fee. */
+async function withClientFee(base: number) {
+  const pct = (await pool.query("select coalesce(sum(percent),0)::float s from platform_fees where is_active and applies_to='client'")).rows[0].s as number;
+  return (Math.round(base * 100 + Math.round(base * pct)) / 100).toFixed(2);
+}
+
 describe.runIf(PAYMENTS_ON)("Chapa payments (fake Chapa API)", () => {
-  let c: Awaited<ReturnType<typeof activeMilestoneContract>>; let tx1 = "";
-  beforeAll(async () => { c = await activeMilestoneContract(); });
+  let c: Awaited<ReturnType<typeof activeMilestoneContract>>; let tx1 = ""; let t1 = ""; let t2 = "";
+  beforeAll(async () => { c = await activeMilestoneContract(); t1 = await withClientFee(1000); t2 = await withClientFee(2000); });
 
   it("only the contract's client can start a checkout, for an unpaid item", async () => {
     expect((await fl.a.post(`/api/contracts/${c.id}/payments`, { milestoneId: c.m1 })).status).toBe(403);
@@ -136,7 +142,7 @@ describe.runIf(PAYMENTS_ON)("Chapa payments (fake Chapa API)", () => {
     expect(r.data.checkoutUrl).toMatch(/^https:\/\/checkout\.chapa\.co\//);
     tx1 = r.data.txRef;
     const init = chapa.inits.at(-1);
-    expect(init).toMatchObject({ amount: "1000.00", currency: "ETB", tx_ref: tx1 });
+    expect(init).toMatchObject({ amount: t1, currency: "ETB", tx_ref: tx1 });
     expect(init.return_url).toContain(`/dashboard/contracts/${c.id}?payment=${tx1}`);
   });
   it("does not mark anything paid while Chapa says pending, or when the amount doesn't match", async () => {
@@ -151,7 +157,7 @@ describe.runIf(PAYMENTS_ON)("Chapa payments (fake Chapa API)", () => {
     expect((await pool.query("select status from milestones where id=$1", [c.m1])).rows[0].status).toBe("pending");
   });
   it("marks the milestone funded once Chapa confirms the exact amount, once only", async () => {
-    chapa.verify[tx1] = { status: "success", amount: "1000.00", currency: "ETB" };
+    chapa.verify[tx1] = { status: "success", amount: t1, currency: "ETB" };
     const page = await client.a.get(`/dashboard/contracts/${c.id}?payment=${tx1}`);
     expect(page.status).toBe(200);
     expect((await pool.query("select status, verified_at from payments where provider_ref=$1", [tx1])).rows[0].status).toBe("completed");
@@ -166,8 +172,8 @@ describe.runIf(PAYMENTS_ON)("Chapa payments (fake Chapa API)", () => {
   it("rejects webhooks with a bad signature and confirms via Chapa on a valid one", async () => {
     const r = await client.a.post(`/api/contracts/${c.id}/payments`, { milestoneId: c.m2 });
     const tx2 = r.data.txRef as string;
-    chapa.verify[tx2] = { status: "success", amount: "2000.00", currency: "ETB" };
-    const body = JSON.stringify({ event: "charge.success", tx_ref: tx2, status: "success", amount: "2000.00", currency: "ETB" });
+    chapa.verify[tx2] = { status: "success", amount: t2, currency: "ETB" };
+    const body = JSON.stringify({ event: "charge.success", tx_ref: tx2, status: "success", amount: t2, currency: "ETB" });
     const bad = await fetch(`${BASE}/api/webhooks/chapa`, { method: "POST", headers: { "Content-Type": "application/json", "x-chapa-signature": "deadbeef" }, body });
     expect(bad.status).toBe(401);
     expect((await pool.query("select status from payments where provider_ref=$1", [tx2])).rows[0].status).toBe("pending");

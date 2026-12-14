@@ -61,7 +61,8 @@
     "andMore": "ካልኦትን",
     "perHour": "/ኣብ ሰዓት",
     "noneYet": "ክሳብ ሕጂ የለን",
-    "loading": "ይጽዕን ኣሎ…"
+    "loading": "ይጽዕን ኣሎ…",
+    "all": "ኩሉ"
   },
   "time": {
     "justNow": "ሕጂ",
@@ -127,7 +128,11 @@
       "individual": "ውልቀ ሰብ",
       "business": "ትካል ንግዲ",
       "organization": "ትካል",
-      "ngo": "ዘይመንግስታዊ ትካል"
+      "ngo": "ዘይመንግስታዊ ትካል",
+      "company": "ኩባንያ",
+      "startup": "ጀማሪ ትካል",
+      "government": "ቤት ጽሕፈት መንግስቲ",
+      "other": "ካልእ"
     },
     "proposalStatus": {
       "submitted": "ቀሪቡ",
@@ -142,7 +147,10 @@
       "draft": "ንድፊ",
       "open": "ክፉት",
       "paused": "ንግዜኡ ደው ኢሉ",
-      "closed": "ተዓጽዩ"
+      "closed": "ተዓጽዩ",
+      "in_progress": "ኣብ መስርሕ",
+      "completed": "ተዛዚሙ",
+      "cancelled": "ተሰሪዙ"
     },
     "contractStatus": {
       "pending_acceptance": "ተቐባልነት ይጽበ",
@@ -195,6 +203,32 @@
     "currency": {
       "ETB": "ETB — ቅርሺ ኢትዮጵያ",
       "USD": "USD — ዶላር ኣሜሪካ"
+    },
+    "gender": {
+      "female": "ጓል ኣንስተይቲ",
+      "male": "ተባዕታይ",
+      "other": "ካልእ",
+      "prefer_not": "ክገልጽ ኣይደልን"
+    },
+    "orgSize": {
+      "1": "ኣነ ጥራይ",
+      "2_10": "2–10 ሰባት",
+      "11_50": "11–50 ሰባት",
+      "51_200": "51–200 ሰባት",
+      "201_1000": "201–1,000 ሰባት",
+      "1000_plus": "ልዕሊ 1,000 ሰባት"
+    },
+    "employment": {
+      "freelancer": "ምሉእ ግዜ ፍሪላንሰር",
+      "employed": "ተቖጻሪ",
+      "self_employed": "ብውልቃዊ ስራሕ ዝነብር / ዋና ንግዲ",
+      "student": "ተምሃራይ",
+      "unemployed": "ስራሕ ዝደሊ"
+    },
+    "arrangement": {
+      "remote": "ካብ ርሑቕ",
+      "onsite": "ኣብ ቦታ",
+      "hybrid": "ሕውስዋስ"
     }
   },
   "nav": {
@@ -225,7 +259,9 @@
     "privacy": "ፖሊሲ ብሕትውና",
     "rights": "መሰል ብሕጊ ዝተሓለወ እዩ።",
     "pricing": "ዋጋታት",
-    "contact": "ርኸቡና"
+    "contact": "ርኸቡና",
+    "cookies": "ፖሊሲ ኩኪ",
+    "legal": "ኩሎም ሕጋዊ ገጻት"
   },
   "preview": {
     "banner": "ናይ ፈተነ ሕታም — ፈትንዎ፤ ድሕሪ ምምዝጋብ ብ«ሓገዝን ደገፍን» ርእይቶኹም ስደዱ። ክፍሊታት ገና ኣይጀመሩን።"
@@ -295,7 +331,11 @@
     "verifyButton": "ኢመይለይ ኣረጋግጽ",
     "verifyFailed": "ምርግጋጽ ኣይተዓወተን",
     "terms": "ውዕላት ኣገልግሎት",
-    "privacy": "ፖሊሲ ብሕትውና"
+    "privacy": "ፖሊሲ ብሕትውና",
+    "noVerifyEmail": "ኢመይል ምርግጋጽ ኣይበጽሓኩምን?",
+    "resendLink": "ደጊምካ ስደድ",
+    "resendSent": "ነዚ ኢመይል ዝጥቀም ዘይተረጋገጸ ሕሳብ እንተሃልዩ ሓድሽ መላግቦ ሰዲድና ኣለና። ሳጹን መልእኽትታትኩምን ማህደር spam ተመልከቱ።",
+    "resendError": "ነቲ ኢመይል ክንሰድዶ ኣይከኣልናን። በጃኹም ድሕሪ ውሑዳት ደቓይቕ ደጊምኩም ፈትኑ።"
   },
   "home": {
     "badge": "ዕዳጋ Eco Digital Hub",
@@ -444,7 +484,9 @@
     "clientStats": "{jobs} ዝተለጠፉ ስራሓት · {hires} ቍጽርታት · ኣባል ካብ {year}",
     "withdraw": "ፕሮፖዛል ሰሓብ",
     "withdrawing": "ይስሕብ ኣሎ…",
-    "withdrawConfirm": "ነዚ ፕሮፖዛል ክትስሕብዎ? እቲ ዓሚል ድሕሪ ሕጂ ኣይርእዮን።"
+    "withdrawConfirm": "ነዚ ፕሮፖዛል ክትስሕብዎ? እቲ ዓሚል ድሕሪ ሕጂ ኣይርእዮን።",
+    "applyBy": "ክሳብ {date} ኣመልክቱ",
+    "applicationsClosed": "መመልከቲ ተዓጽዩ"
   },
   "apply": {
     "metaTitle": "ፕሮፖዛል ኣቕርቡ",
@@ -533,7 +575,11 @@
     "job": "ስራሕ",
     "inviteMessage": "መልእኽቲ (ኣማራጺ)",
     "inviteSent": "ዕድመ ተሰዲዱ።",
-    "invite": "ከመልክቱ ዕደሙ"
+    "invite": "ከመልክቱ ዕደሙ",
+    "services": "ኣገልግሎታት",
+    "yearsExp": "{n} ዓመት ተሞክሮ",
+    "certifications": "ምስክር ወረቓቕቲ",
+    "links": "መላግቦታት"
   },
   "categoriesPage": {
     "metaTitle": "ምድባት",
@@ -602,7 +648,8 @@
     "client": "ዓሚል",
     "freelancer": "ፍሪላንሰር",
     "administrator": "ኣመሓዳሪ",
-    "adminOverview": "ሓፈሻዊ ትዕዝብቲ ኣመሓዳሪ"
+    "adminOverview": "ሓፈሻዊ ትዕዝብቲ ኣመሓዳሪ",
+    "payments": "ክፍሊታት"
   },
   "verifyBanner": {
     "title": "ኢመይልኩም ኣረጋግጹ።",
@@ -856,7 +903,9 @@
     "coverLetter": "ደብዳቤ ምልክታ",
     "editJob": "ስራሕ ኣመሓይሽ",
     "postJob": "ስራሕ ልጠፉ",
-    "verifyToPost": "ስራሓት ንምልጣፍ ኣድራሻ ኢመይልኩም ኣረጋግጹ።"
+    "verifyToPost": "ስራሓት ንምልጣፍ ኣድራሻ ኢመይልኩም ኣረጋግጹ።",
+    "cancel": "ስራሕ ሰርዝ",
+    "cancelConfirm": "እዚ ስራሕ ይሰረዝ? ፍሪላንሰራት ድሕሪ ሕጂ ከመልክቱ ኣይክእሉን፤ እዚ ክምለስ ኣይክእልን።"
   },
   "jobForm": {
     "title": "ኣርእስቲ ስራሕ",
@@ -884,7 +933,9 @@
     "attachAfter": "ድሕሪ ምዕቃብ ፋይላት ከተተሓሕዙ ትኽእሉ ኢኹም።",
     "publish": "ስራሕ ሕተም",
     "saveChanges": "ለውጥታት ዓቅብ",
-    "saveDraft": "ከም ንድፊ ዓቅብ"
+    "saveDraft": "ከም ንድፊ ዓቅብ",
+    "applicationDeadline": "ናይ መወዳእታ ዕለት መመልከቲ (ኣማራጺ)",
+    "applicationDeadlineHint": "ድሕሪ እዚ ዕለት መመልከቲታት ኣይቕበሉን።"
   },
   "hire": {
     "title": "ን{name} ቍጸሩ",
@@ -1134,7 +1185,29 @@
     "categories": "ዝመረጽኩምዎም ምድባት ስራሕ (ክሳብ 10)",
     "saveProfile": "ፕሮፋይል ዓቅብ",
     "language": "ቋንቋ መድረኽ",
-    "languageHint": "ንመርበብ፣ ንመፍለጢታትን ንኢመይላትን የገልግል።"
+    "languageHint": "ንመርበብ፣ ንመፍለጢታትን ንኢመይላትን የገልግል።",
+    "region": "ክልል",
+    "address": "ኣድራሻ",
+    "gender": "ጾታ (ኣማራጺ)",
+    "dateOfBirth": "ዕለተ ልደት (ኣማራጺ)",
+    "dobHint": "ንኻልኦት ተጠቀምቲ ፈጺሙ ኣይርአን።",
+    "industry": "ዘርፊ",
+    "orgSize": "ዓቐን ትካል",
+    "website": "መርበብ ሓበሬታ",
+    "contactPerson": "ርክብ ዝገብር ሰብ",
+    "orgDescription": "ብዛዕባ ትካልኩም",
+    "serviceDescription": "እትህብዎም ኣገልግሎታት",
+    "serviceDescriptionHint": "ዓማዊል ክቖጽሩኹም ዝኽእሉሉ ስራሓት ሓጺር ዝርዝር።",
+    "yearsExperience": "ተሞክሮ ስራሕ (ዓመታት)",
+    "employmentStatus": "ኩነታት ስራሕ",
+    "workArrangement": "እትመርጽዎ ኣገባብ ስራሕ",
+    "certifications": "ምስክር ወረቓቕቲ",
+    "portfolioUrl": "መርበብ ናሙና ስራሕ",
+    "linkedinUrl": "መግለጺ LinkedIn",
+    "otherLinks": "ካልኦት መላግቦታት",
+    "otherLinksHint": "ኣብ ሓደ መስመር ሓደ መላግቦ፣ ክሳብ 5። ነፍሲ ወከፍ ብhttps:// ክጅምር ኣለዎ።",
+    "searchVisible": "መግለጺየ ኣብ መናድያት ኣርኢ",
+    "searchVisibleHint": "መግለጺኹም ኣብ Google ከምኡ'ውን ኣብ ካርታ መርበብ ከይኣቱ ኣጥፍእዎ። ኣብ ኢኮ ዲጂታል ሃብ ግን ምርኣዩ ይቕጽል።"
   },
   "portfolioPage": {
     "title": "ናሙናታት ስራሕ",
@@ -1188,7 +1261,8 @@
       "audit": "መዛግብቲ ድሕነትን ኦዲትን",
       "notifications": "መፍለጢታት",
       "security": "ድሕነት ሕሳብ",
-      "payments": "ክፍሊታት"
+      "payments": "ክፍሊታት",
+      "system": "ስርዓት"
     },
     "overviewTitle": "ሓፈሻዊ ትዕዝብቲ መድረኽ",
     "totalUsers": "ጠቕላላ ተጠቀምቲ",
@@ -1327,7 +1401,24 @@
     "noContact": "መልእኽቲ ርክብ የለን",
     "memberRequests": "ሕቶታት ደገፍ ኣባላት",
     "chapaTest": "ናይ Chapa ፈተነ ኩነታት",
-    "chapaLive": "ብChapa ዝተረጋገጹ"
+    "chapaLive": "ብChapa ዝተረጋገጹ",
+    "completedProjects": "ዝተዛዘሙ ፕሮጀክትታት",
+    "pendingProposals": "ኣብ ምጽባይ ዘለዉ መመልከቲታት",
+    "organizations": "ትካላት",
+    "organizationsHint": "ውልቀሰባት ዘይኮኑ ዓማዊል",
+    "manualOnly": "ምስግጋራት ባንክን ቴሌብርን",
+    "revenue": "እቶት መድረኽ",
+    "revenueHint": "ካብ {total} ዝተረጋገጹ ክፍሊታት",
+    "awaitingPayment": "ዝምርመሩ ክፍሊታት",
+    "awaitingPaymentHint": "ምርመራኹም ዝጽበዩ ምስግጋራት",
+    "failedLogins": "ዘይተዓወቱ ምእታዋት",
+    "last24h": "ኣብ ዝሓለፈ 24 ሰዓታት",
+    "payQueueAlert": "{n} ክፍሊት(ታት) ምርመራኹም ይጽበዩ ኣለዉ →",
+    "securityAlert": "መጠንቀቕታ ድሕንነት፦ ኣብ 24 ሰዓታት {n} ዘይተዓወቱ ምእታዋት። ተመልከቱ →",
+    "grantAdmin": "ኣመሓዳሪ ግበር",
+    "revokeAdmin": "ኣመሓዳሪነት ኣልግስ",
+    "grantAdminConfirm": "ነዚ ሰብ ምሉእ መሰል ኣመሓዳሪ ይወሃብ? ካብ ሕሳቡ ክወጽእ እዩ፤ ኣብ ዝቕጽል ምእታዉ መሰሉ ይወሃቦ።",
+    "revokeAdminConfirm": "መሰል ኣመሓዳሪ ናይዚ ሰብ ይለገስ?"
   },
   "notif": {
     "openCta": "Eco Digital Hub ክፈት",
@@ -1388,7 +1479,11 @@
     "paymentApprovedBody": "ምስግጋርኩም {amount} በጺሑና። የቐንየልና!",
     "paymentReviewTitle": "ዝጻረ ደረሰኝ፦ «{title}»",
     "paymentReviewBody": "{amount} ብ{account}፣ ቁጽሪ ምስግጋር {reference}።",
-    "paymentRejectedTitle": "ክፍሊት ኣይተረጋገጸን፦ «{title}»"
+    "paymentRejectedTitle": "ክፍሊት ኣይተረጋገጸን፦ «{title}»",
+    "refundTitle": "ምምላስ ተመዝጊቡ፦ {title}",
+    "refundBody": "{amount} ናብ ዓሚል ተመሊሱ። መወከሲ ምንቅስቓስ፦ {reference}።",
+    "adminGrantedTitle": "ሕጂ መሰል ኣመሓዳሪ ኣለኩም",
+    "adminRevokedTitle": "መሰል ኣመሓዳሪኹም ተላጊሱ"
   },
   "email": {
     "verifySubject": "ኢመይል Eco Digital Hub ኣረጋግጹ",
@@ -1500,7 +1595,20 @@
     "This transaction number was already submitted": "እዚ ቁጽሪ ምስግጋር ኣቐዲሙ ቀሪቡ",
     "Upload a screenshot or PDF of your receipt": "ስክሪንሾት ወይ PDF ደረሰኝኩም ኣልዕሉ",
     "This payment was already reviewed": "እዚ ክፍሊት ኣቐዲሙ ተገምጊሙ",
-    "Explain why the payment was not accepted": "ክፍሊት ስለምንታይ ተቐባልነት ከም ዘይረኸበ ግለጹ"
+    "Explain why the payment was not accepted": "ክፍሊት ስለምንታይ ተቐባልነት ከም ዘይረኸበ ግለጹ",
+    "Enter a valid link starting with https://": "ብhttps:// ዝጅምር ቅኑዕ መላግቦ ኣእትዉ",
+    "Enter a valid date of birth (16 or older)": "ቅኑዕ ዕለተ ልደት ኣእትዉ (16 ዓመት ወይ ልዕሊኡ)",
+    "The application deadline can't be in the past": "ናይ መወዳእታ ዕለት መመልከቲ ዝሓለፈ ዕለት ክኸውን ኣይክእልን",
+    "The application deadline must be before the delivery date": "ናይ መወዳእታ ዕለት መመልከቲ ቅድሚ ዕለት ምርካብ ክኸውን ኣለዎ",
+    "Applications for this job have closed": "መመልከቲ ናይዚ ስራሕ ተዓጽዩ",
+    "Only confirmed payments can be refunded": "ክምለሱ ዝኽእሉ ዝተረጋገጹ ክፍሊታት ጥራይ እዮም",
+    "You can't change your own administrator access": "ናይ ባዕልኹም መሰል ኣመሓዳሪ ክትቕይሩ ኣይትኽእሉን",
+    "Only active accounts can be made administrators": "ኣመሓደርቲ ክኾኑ ዝኽእሉ ንጡፋት ሕሳባት ጥራይ እዮም",
+    "This is the account's main role and can't be removed here": "እዚ ቀንዲ ተራ ናይቲ ሕሳብ ስለ ዝኾነ ኣብዚ ክለገስ ኣይክእልን",
+    "There must be at least one administrator": "እንተወሓደ ሓደ ኣመሓዳሪ ክህሉ ኣለዎ",
+    "Finish or cancel your active contracts before deleting your account": "ሕሳብኩም ቅድሚ ምድምሳስኩም ንጡፋት ውዕላትኩም ዛዝሙ ወይ ሰርዙ",
+    "You have a payment waiting for review. Please wait until it is checked": "ምርመራ ዝጽበ ክፍሊት ኣለኩም። ክሳብ ዝምርመር በጃኹም ተጸበዩ",
+    "Administrator accounts can't be deleted here": "ሕሳባት ኣመሓደርቲ ኣብዚ ክድምሰሱ ኣይክእሉን"
   },
   "errorsDyn": {
     "contractStatus": "እቲ ውዕል ኣብ «{status}» ኩነታት ስለ ዘሎ {action} ኣይትኽእሉን።",
@@ -1572,7 +1680,8 @@
     "confirmed": "ክፍሊት ብChapa ተረጋጊጹ። የቐንየልና!",
     "pending": "ካብ Chapa ገና ምርግጋጽ ኣይበጽሓናን። ክፍሊት ምስ ተረጋገጸ ኣብዚ ክርአ እዩ — ድሕሪ ሓደ ደቒቕ ገጽ ኣሐድሱ።",
     "failed": "ክፍሊት ኣይተዓወተን። ዝኾነ ገንዘብ ኣይተወስደን፤ እንደገና ክትፍትኑ ትኽእሉ ኢኹም።",
-    "clientIntroAny": "መንገዲ ክፍሊት ምረጹ። ነፍሲ ወከፍ ክፍሊት ዝቑጸር ምስ ተረጋገጸ ጥራይ እዩ፤ እቲ ፍሪላንሰር ድማ ብኡንብኡ ይሕበሮ።"
+    "clientIntroAny": "መንገዲ ክፍሊት ምረጹ። ነፍሲ ወከፍ ክፍሊት ዝቑጸር ምስ ተረጋገጸ ጥራይ እዩ፤ እቲ ፍሪላንሰር ድማ ብኡንብኡ ይሕበሮ።",
+    "feeBreakdown": "{amount} ስራሕ + {fee} ክፍሊት ኣገልግሎት ({pct}%)"
   },
   "manualPay": {
     "title": "ብምስግጋር ባንክ ወይ ብገንዘብ ሞባይል ክፈሉ",
@@ -1630,6 +1739,99 @@
     "rejectPrompt": "ክፍሊት ስለምንታይ ተቐባልነት ኣይረኸበን? (ናብ ዓሚል ይስደድ)",
     "confirmCheck": "ሕሳብ ኣረጋጊጸ፦ እዚ መጠን በዚ ቁጽሪ ምስግጋር ኣትዩ ኣሎ።",
     "approve": "ክፍሊት ኣጽድቕ",
-    "reject": "ኣይበጽሐን"
+    "reject": "ኣይበጽሐን",
+    "all": "ኩሎም ክፍሊታት",
+    "received": "ካብ ዓማዊል ዝተቐበለ",
+    "revenue": "ክፍሊታት መድረኽ (እቶት)",
+    "owed": "ንፍሪላንሰራት ዝኽፈል",
+    "totalsNote": "ድምር ዝተረጋገጹ ክፍሊታት ጥራይ ይቖጽር። ዝተመለሱ ኣይኣትዉን።",
+    "fee": "ክፍሊት",
+    "refund": "ምምላስ መዝግብ",
+    "refundHelp": "መጀመርታ ገንዘብ ናብ ዓሚል ምለሱ፣ ድሕሪኡ መወከሲ ምስግጋር ኣብዚ መዝግቡ። እቲ መርበብ ገንዘብ ኣየንቀሳቕስን።",
+    "refundRef": "መወከሲ ምንቅስቓስ ምምላስ",
+    "refundNote": "ምኽንያት (ኣብ መዝገብ ይዕቀብ)",
+    "refundConfirm": "ከም ዝተመለሰ ምልክት ግበር"
+  },
+  "paymentsPage": {
+    "title": "ክፍሊታት",
+    "introClient": "ዝፈጸምኩምዎም ወይ ንምርመራ ዝሰደድኩምዎም ክፍሊታት ኩሎም ምስ ቁጽሪ መወከሲኦም። ምስግጋር ከም ዝተኸፍለ ዝቑጸር ጉጅለና ምስ ኣረጋገጾ ጥራይ እዩ።",
+    "introFreelancer": "ኣብ ውዕላትኩም ዘለዉ ክፍሊታትን ድሕሪ ክፍሊት ኣገልግሎት ዝበጽሓኩም መጠንን። ዓሚል ነቲ ስራሕ ምስ ኣጽደቖ ክፍሊት ብጉጅለና ይፍጸም።",
+    "download": "መግለጺ ኣውርድ (CSV)",
+    "paid": "ዝተኸፍለ",
+    "paidHint": "{n} ዝተረጋገጹ ክፍሊታት",
+    "waiting": "ምርመራ ዝጽበ",
+    "waitingHint": "ጉጅለና ክሳብ ሕጂ ዘየረጋገጾም ምስግጋራት",
+    "refunded": "ዝተመለሰ",
+    "earned": "ዝበጽሓኩም",
+    "earnedHint": "ድሕሪ ክፍሊት ኣገልግሎት ዝተረጋገጹ ክፍሊታት",
+    "date": "ዕለት",
+    "for": "ውዕል",
+    "method": "ኣገባብን መወከሲን",
+    "amount": "ዝተኸፍለ መጠን",
+    "youReceive": "ዝበጽሓኩም",
+    "status": "ኩነታት",
+    "inclFee": "ክፍሊት ኣገልግሎት ሓዊሱ",
+    "afterFee": "ድሕሪ {pct}% ክፍሊት ኣገልግሎት",
+    "st_completed": "ተረጋጊጹ",
+    "st_pending": "ኣብ ምጽባይ",
+    "st_review": "ምርመራ ዝጽበ",
+    "st_failed": "ተቐባልነት ኣይረኸበን",
+    "st_refunded": "ተመሊሱ",
+    "empty": "ክሳብ ሕጂ ክፍሊት የለን",
+    "emptyClient": "ንውዕል ምስ ከፈልኩም ኣብዚ ክርአ እዩ።",
+    "emptyFreelancer": "ዓሚል ንስራሕኩም ምስ ከፈለ ኣብዚ ክርአ እዩ።",
+    "payoutNote": "ብዛዕባ ክፍሊት ሕቶ ኣለኩም? ገጽ «ርኸቡና» ተጠቒምኩም ቁጽሪ መወከሲ ምንቅስቓስ ኣካትቱ።"
+  },
+  "adminSystem": {
+    "title": "ስርዓትን ድሕንነትን",
+    "email": "ምልኣኽ ኢመይል",
+    "emailOn": "ኢመይላት ምርግጋጽን መፍለጥን ይልኣኹ።",
+    "emailOff": "ኣገልግሎት ኢመይል ስለ ዘይተዳለወ ኢመይል ኣይልኣኽን።",
+    "verification": "ምርግጋጽ ኢመይል",
+    "verificationHint": "ምልኣኽ ኢመይል ኣብ ዝሰርሓሉ ግዜ ብዓቕሉ ይሕተት።",
+    "chapa": "ክፍሊት ብመስመር Chapa",
+    "chapaHint": "ምስጢራዊ መፍትሕ Chapa ኣብ ቅጥዕታት Render ምስ ተወሰኸ ይውላዕ።",
+    "manual": "ምስግጋራት ባንክን ቴሌብርን",
+    "manualHint": "ንዓማዊል ዝረኣዩ ሕሳባት ምቕባል። ኣብ ገጽ ክፍሊታት ኣመሓድርዎም።",
+    "accounts": "{n} ንጡፋት",
+    "storage": "ዝተጻዕኑ ፋይላት",
+    "inDb": "ኣብ ዳታቤዝ ተዓቂቦም",
+    "onDisk": "ኣብ ዲስክ ተዓቂቦም",
+    "storageHint": "ፋይላት ዳግም ምጅማር ከይጠፍኡ ኣብ ዳታቤዝ ይዕቀቡ።",
+    "database": "ዓቐን ዳታቤዝ",
+    "backupHint": "ናይ Render ናጻ ዳታቤዝ ብዓቕሉ ቅዳሕ ኣይሕዝን። ብተደጋጋሚ ቅዳሕ ኣውርዱ።",
+    "backupTitle": "ቅዳሕ",
+    "backupBody": "ቅዳሕ ኩሎም መዛግብቲ ኣውርዱ (ተጠቀምቲ፣ ስራሓት፣ ውዕላት፣ ክፍሊታት፣ መልእኽትታት)። ቃላት ምሕላፍን ክፍለ ግዜ ምእታውን ኣይኣትዉን። ነቲ ፋይል ኣብ ውልቃዊ ቦታ ኣቐምጥዎ።",
+    "backupDownload": "ቅዳሕ ኣውርድ (JSON)",
+    "languages": "ተጠቀምቲ ብቋንቋ",
+    "langUnset": "ዘይተመርጸ",
+    "security": "መጠንቀቕታታት ድሕንነት",
+    "failed24": "ኣብ ዝሓለፈ 24 ሰዓታት {n} ዘይተዓወቱ ምእታዋት።",
+    "suspicious": "ኣብዚ ሰሙን 10 ወይ ልዕሊኡ ዘይተዓወቱ ምእታዋት ዘለዎም ኣድራሻታት (ቃል ምሕላፍ ንምግማት ዝግበር ፈተነ ክኸውን ይኽእል)፦",
+    "noFailed": "ዘይተዓወተ ምእታው ኣይተመዝገበን",
+    "on": "ውሉዕ",
+    "off": "ጥፉእ",
+    "test": "ኩነታት ፈተነ",
+    "required": "የድሊ",
+    "notRequired": "ኣየድልን"
+  },
+  "privacy": {
+    "title": "ብሕትውናን ሓበሬታን",
+    "exportBody": "ብዛዕባኹም ዝሓዝናዮ ውልቃዊ ሓበሬታ ቅዳሕ ኣውርዱ፦ ሕሳብ፣ መግለጺ፣ ስራሓት፣ መመልከቲታት፣ ውዕላት፣ መልእኽትታት፣ ገምጋማትን ክፍሊታትን።",
+    "export": "ሓበሬታይ ኣውርድ",
+    "deleteTitle": "ሕሳብ ደምስስ",
+    "deleteBody": "ውልቃዊ ዝርዝራትኩም ይድምሰሱ፤ ድሕሪ ሕጂ ክትኣትዉ ኣይትኽእሉን። ውዕላት፣ ክፍሊታትን ገምጋማትን እቲ ካልእ ወገንን ሕግን ስለ ዘድልይዎም ብዘይ ስምኩም ተመዝጊቦም ይጸንሑ። መጀመርታ ንጡፋት ውዕላት ዛዝሙ ወይ ሰርዙ።",
+    "deleteCheck": "እዚ ቀዋሚ ምዃኑን ክምለስ ከም ዘይክእልን ተረዲኡኒ ኣሎ።",
+    "deletePassword": "ንምርግጋጽ ቃል ምሕላፍኩም ኣእትዉ",
+    "deleteButton": "ሕሳበይ ደምስስ"
+  },
+  "legal": {
+    "indexTitle": "ሕጋዊ ገጻት",
+    "indexIntro": "ኢኮ ዲጂታል ሃብ ክትጥቀሙ ከለኹም ዝትግበሩ ውዕላት፣ ፖሊሲታትን መምርሒታትን።",
+    "updated": "ንመወዳእታ ግዜ ዝተመሓየሸሉ፦ {date}",
+    "draftNotice": "ብክኢላ ሕጊ ዝግምገም ዘሎ ንድፊ። እዚ ጽሑፍ ብብቑዕ ክኢላ ሕጊ ይግምገም ስለ ዘሎ ቅድሚ መወዳእታ ሕትመት ክቕየር ይኽእል።",
+    "summaryTitle": "ጽማቕ",
+    "summaryNotice": "እዚ ሓጺር ጽማቕ እዩ። ኣብ ታሕቲ ዘሎ ምሉእ እንግሊዝኛ ጽሑፍ እቲ ኣሳሪ ቅዳሕ እዩ።",
+    "readEnglish": "ምሉእ ጽሑፍ ኣንብቡ (እንግሊዝኛ) ↓"
   }
 }

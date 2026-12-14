@@ -61,7 +61,8 @@
     "andMore": "and more",
     "perHour": "/hr",
     "noneYet": "None yet",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "all": "All"
   },
   "time": {
     "justNow": "just now",
@@ -127,7 +128,11 @@
       "individual": "Individual",
       "business": "Business",
       "organization": "Organization",
-      "ngo": "NGO"
+      "ngo": "NGO",
+      "company": "Company",
+      "startup": "Startup",
+      "government": "Government office",
+      "other": "Other"
     },
     "proposalStatus": {
       "submitted": "Submitted",
@@ -142,7 +147,10 @@
       "draft": "Draft",
       "open": "Open",
       "paused": "Paused",
-      "closed": "Closed"
+      "closed": "Closed",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
     },
     "contractStatus": {
       "pending_acceptance": "Pending acceptance",
@@ -195,6 +203,32 @@
     "currency": {
       "ETB": "ETB — Ethiopian Birr",
       "USD": "USD — US Dollar"
+    },
+    "gender": {
+      "female": "Female",
+      "male": "Male",
+      "other": "Other",
+      "prefer_not": "Prefer not to say"
+    },
+    "orgSize": {
+      "1": "Just me",
+      "2_10": "2–10 people",
+      "11_50": "11–50 people",
+      "51_200": "51–200 people",
+      "201_1000": "201–1,000 people",
+      "1000_plus": "More than 1,000 people"
+    },
+    "employment": {
+      "freelancer": "Full-time freelancer",
+      "employed": "Employed",
+      "self_employed": "Self-employed / business owner",
+      "student": "Student",
+      "unemployed": "Looking for work"
+    },
+    "arrangement": {
+      "remote": "Remote",
+      "onsite": "On-site",
+      "hybrid": "Hybrid"
     }
   },
   "nav": {
@@ -225,7 +259,9 @@
     "privacy": "Privacy Policy",
     "rights": "All rights reserved.",
     "pricing": "Pricing",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "cookies": "Cookie Policy",
+    "legal": "All legal pages"
   },
   "preview": {
     "banner": "Preview version — try it out and send feedback from Help & Support after signing up. Payments aren’t active."
@@ -295,7 +331,11 @@
     "verifyButton": "Verify my email",
     "verifyFailed": "Verification failed",
     "terms": "Terms of Service",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "noVerifyEmail": "Didn't get the verification email?",
+    "resendLink": "Send it again",
+    "resendSent": "If an unverified account uses this email, we've sent a new link. Check your inbox and spam folder.",
+    "resendError": "We couldn't send the email. Please try again in a few minutes."
   },
   "home": {
     "badge": "Eco Digital Hub marketplace",
@@ -444,7 +484,9 @@
     "clientStats": "{jobs} jobs posted · {hires} hires · Member since {year}",
     "withdraw": "Withdraw proposal",
     "withdrawing": "Withdrawing…",
-    "withdrawConfirm": "Withdraw this proposal? The client will no longer see it."
+    "withdrawConfirm": "Withdraw this proposal? The client will no longer see it.",
+    "applyBy": "Apply by {date}",
+    "applicationsClosed": "Applications closed"
   },
   "apply": {
     "metaTitle": "Submit a proposal",
@@ -533,7 +575,11 @@
     "job": "Job",
     "inviteMessage": "Message (optional)",
     "inviteSent": "Invitation sent.",
-    "invite": "Invite to apply"
+    "invite": "Invite to apply",
+    "services": "Services",
+    "yearsExp": "{n} years of experience",
+    "certifications": "Certifications",
+    "links": "Links"
   },
   "categoriesPage": {
     "metaTitle": "Categories",
@@ -602,7 +648,8 @@
     "client": "Client",
     "freelancer": "Freelancer",
     "administrator": "Administrator",
-    "adminOverview": "Admin overview"
+    "adminOverview": "Admin overview",
+    "payments": "Payments"
   },
   "verifyBanner": {
     "title": "Verify your email.",
@@ -856,7 +903,9 @@
     "coverLetter": "Cover letter",
     "editJob": "Edit job",
     "postJob": "Post a job",
-    "verifyToPost": "Verify your email address to post jobs."
+    "verifyToPost": "Verify your email address to post jobs.",
+    "cancel": "Cancel job",
+    "cancelConfirm": "Cancel this job? Freelancers will no longer be able to apply, and this can't be undone."
   },
   "jobForm": {
     "title": "Job title",
@@ -884,7 +933,9 @@
     "attachAfter": "You can add attachments after saving.",
     "publish": "Publish job",
     "saveChanges": "Save changes",
-    "saveDraft": "Save as draft"
+    "saveDraft": "Save as draft",
+    "applicationDeadline": "Application deadline (optional)",
+    "applicationDeadlineHint": "Proposals are not accepted after this date."
   },
   "hire": {
     "title": "Hire {name}",
@@ -1134,7 +1185,29 @@
     "categories": "Preferred work categories (up to 10)",
     "saveProfile": "Save profile",
     "language": "Interface language",
-    "languageHint": "Used for the website, notifications and emails."
+    "languageHint": "Used for the website, notifications and emails.",
+    "region": "Region",
+    "address": "Address",
+    "gender": "Gender (optional)",
+    "dateOfBirth": "Date of birth (optional)",
+    "dobHint": "Never shown to other users.",
+    "industry": "Industry",
+    "orgSize": "Organization size",
+    "website": "Website",
+    "contactPerson": "Contact person",
+    "orgDescription": "About your organization",
+    "serviceDescription": "Services you offer",
+    "serviceDescriptionHint": "A short list of what clients can hire you for.",
+    "yearsExperience": "Years of experience",
+    "employmentStatus": "Employment status",
+    "workArrangement": "Preferred way of working",
+    "certifications": "Certifications",
+    "portfolioUrl": "Portfolio website",
+    "linkedinUrl": "LinkedIn profile",
+    "otherLinks": "Other links",
+    "otherLinksHint": "One link per line, up to 5. Each must start with https://",
+    "searchVisible": "Show my profile in search engines",
+    "searchVisibleHint": "Turn off to keep your profile out of Google and the sitemap. It stays visible on Eco Digital Hub."
   },
   "portfolioPage": {
     "title": "Portfolio",
@@ -1188,7 +1261,8 @@
       "audit": "Security & Audit Logs",
       "notifications": "Notifications",
       "security": "Account Security",
-      "payments": "Payments"
+      "payments": "Payments",
+      "system": "System"
     },
     "overviewTitle": "Platform overview",
     "totalUsers": "Total users",
@@ -1327,7 +1401,24 @@
     "noContact": "No contact messages",
     "memberRequests": "Member support requests",
     "chapaTest": "Chapa test mode",
-    "chapaLive": "Confirmed by Chapa"
+    "chapaLive": "Confirmed by Chapa",
+    "completedProjects": "Completed projects",
+    "pendingProposals": "Pending proposals",
+    "organizations": "Organizations",
+    "organizationsHint": "Clients that are not individuals",
+    "manualOnly": "Bank and telebirr transfers",
+    "revenue": "Platform revenue",
+    "revenueHint": "from {total} in confirmed payments",
+    "awaitingPayment": "Payments to check",
+    "awaitingPaymentHint": "Transfers waiting for your review",
+    "failedLogins": "Failed sign-ins",
+    "last24h": "in the last 24 hours",
+    "payQueueAlert": "{n} payment(s) are waiting for your review →",
+    "securityAlert": "Security alert: {n} failed sign-ins in 24 hours. Review →",
+    "grantAdmin": "Make admin",
+    "revokeAdmin": "Remove admin",
+    "grantAdminConfirm": "Give this person full administrator access? They will be signed out and get access at their next sign-in.",
+    "revokeAdminConfirm": "Remove administrator access from this person?"
   },
   "notif": {
     "openCta": "Open Eco Digital Hub",
@@ -1388,7 +1479,11 @@
     "paymentApprovedBody": "We received your transfer of {amount}. Thank you!",
     "paymentReviewTitle": "Receipt to check: “{title}”",
     "paymentReviewBody": "{amount} via {account}, transaction {reference}.",
-    "paymentRejectedTitle": "Payment not confirmed: “{title}”"
+    "paymentRejectedTitle": "Payment not confirmed: “{title}”",
+    "refundTitle": "Refund recorded: {title}",
+    "refundBody": "{amount} was refunded to the client. Transaction reference: {reference}.",
+    "adminGrantedTitle": "You now have administrator access",
+    "adminRevokedTitle": "Your administrator access was removed"
   },
   "email": {
     "verifySubject": "Verify your Eco Digital Hub email",
@@ -1500,7 +1595,20 @@
     "This transaction number was already submitted": "This transaction number was already submitted",
     "Upload a screenshot or PDF of your receipt": "Upload a screenshot or PDF of your receipt",
     "This payment was already reviewed": "This payment was already reviewed",
-    "Explain why the payment was not accepted": "Explain why the payment was not accepted"
+    "Explain why the payment was not accepted": "Explain why the payment was not accepted",
+    "Enter a valid link starting with https://": "Enter a valid link starting with https://",
+    "Enter a valid date of birth (16 or older)": "Enter a valid date of birth (16 or older)",
+    "The application deadline can't be in the past": "The application deadline can't be in the past",
+    "The application deadline must be before the delivery date": "The application deadline must be before the delivery date",
+    "Applications for this job have closed": "Applications for this job have closed",
+    "Only confirmed payments can be refunded": "Only confirmed payments can be refunded",
+    "You can't change your own administrator access": "You can't change your own administrator access",
+    "Only active accounts can be made administrators": "Only active accounts can be made administrators",
+    "This is the account's main role and can't be removed here": "This is the account's main role and can't be removed here",
+    "There must be at least one administrator": "There must be at least one administrator",
+    "Finish or cancel your active contracts before deleting your account": "Finish or cancel your active contracts before deleting your account",
+    "You have a payment waiting for review. Please wait until it is checked": "You have a payment waiting for review. Please wait until it is checked",
+    "Administrator accounts can't be deleted here": "Administrator accounts can't be deleted here"
   },
   "errorsDyn": {
     "contractStatus": "You can’t {action} while the contract is {status}.",
@@ -1572,7 +1680,8 @@
     "confirmed": "Payment confirmed by Chapa. Thank you!",
     "pending": "We haven’t received confirmation from Chapa yet. This page will show the payment once it’s confirmed — refresh in a minute.",
     "failed": "The payment didn’t go through. No money was taken; you can try again.",
-    "clientIntroAny": "Choose how to pay. Each payment counts only once it is confirmed, and the freelancer is told right away."
+    "clientIntroAny": "Choose how to pay. Each payment counts only once it is confirmed, and the freelancer is told right away.",
+    "feeBreakdown": "{amount} work + {fee} service fee ({pct}%)"
   },
   "manualPay": {
     "title": "Pay by bank transfer or mobile money",
@@ -1630,6 +1739,99 @@
     "rejectPrompt": "Why wasn’t the payment accepted? (sent to the client)",
     "confirmCheck": "I checked the account: this amount arrived with this transaction number.",
     "approve": "Approve payment",
-    "reject": "Not received"
+    "reject": "Not received",
+    "all": "All payments",
+    "received": "Received from clients",
+    "revenue": "Platform fees (revenue)",
+    "owed": "Due to freelancers",
+    "totalsNote": "Totals count confirmed payments only. Refunded payments are excluded.",
+    "fee": "Fee",
+    "refund": "Record refund",
+    "refundHelp": "Send the money back to the client first, then record the transfer reference here. The site does not move money.",
+    "refundRef": "Refund transaction reference",
+    "refundNote": "Reason (shared in the records)",
+    "refundConfirm": "Mark as refunded"
+  },
+  "paymentsPage": {
+    "title": "Payments",
+    "introClient": "Every payment you have made or sent for review, with its reference. A transfer only counts as paid after our team confirms it.",
+    "introFreelancer": "Payments on your contracts and what you receive after the service fee. Payouts are currently arranged by our team after the client approves the work.",
+    "download": "Download statement (CSV)",
+    "paid": "Paid",
+    "paidHint": "{n} confirmed payments",
+    "waiting": "Waiting for review",
+    "waitingHint": "Transfers our team has not confirmed yet",
+    "refunded": "Refunded",
+    "earned": "You received",
+    "earnedHint": "Confirmed payments, after the service fee",
+    "date": "Date",
+    "for": "Contract",
+    "method": "Method and reference",
+    "amount": "Amount paid",
+    "youReceive": "You receive",
+    "status": "Status",
+    "inclFee": "incl. service fee",
+    "afterFee": "after {pct}% service fee",
+    "st_completed": "Confirmed",
+    "st_pending": "Pending",
+    "st_review": "Waiting for review",
+    "st_failed": "Not accepted",
+    "st_refunded": "Refunded",
+    "empty": "No payments yet",
+    "emptyClient": "When you pay for a contract, it will appear here.",
+    "emptyFreelancer": "When a client pays for your work, it will appear here.",
+    "payoutNote": "Questions about a payment? Use the Contact page and include the transaction reference."
+  },
+  "adminSystem": {
+    "title": "System and security",
+    "email": "Email sending",
+    "emailOn": "Verification and notification emails are sent.",
+    "emailOff": "No email service is set up, so no emails are sent.",
+    "verification": "Email verification",
+    "verificationHint": "Required automatically whenever email sending works.",
+    "chapa": "Chapa online checkout",
+    "chapaHint": "Turns on when the Chapa secret key is added in Render's settings.",
+    "manual": "Bank and telebirr transfers",
+    "manualHint": "Receiving accounts shown to clients. Manage them on the Payments page.",
+    "accounts": "{n} active",
+    "storage": "Uploaded files",
+    "inDb": "Stored in the database",
+    "onDisk": "Stored on disk",
+    "storageHint": "Files are kept in the database so they survive restarts.",
+    "database": "Database size",
+    "backupHint": "Render's free database has no automatic backups. Download a backup regularly.",
+    "backupTitle": "Backup",
+    "backupBody": "Download a copy of all records (users, jobs, contracts, payments, messages). Passwords and sign-in sessions are not included. Store the file somewhere private.",
+    "backupDownload": "Download backup (JSON)",
+    "languages": "Users by language",
+    "langUnset": "Not chosen",
+    "security": "Security alerts",
+    "failed24": "{n} failed sign-ins in the last 24 hours.",
+    "suspicious": "Addresses with 10 or more failed sign-ins this week (possible password guessing):",
+    "noFailed": "No failed sign-ins recorded",
+    "on": "On",
+    "off": "Off",
+    "test": "Test mode",
+    "required": "Required",
+    "notRequired": "Not required"
+  },
+  "privacy": {
+    "title": "Privacy and data",
+    "exportBody": "Download a copy of the personal data we hold about you: account, profile, jobs, proposals, contracts, messages, reviews and payments.",
+    "export": "Download my data",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Your personal details are erased and you can no longer sign in. Contracts, payments and reviews stay on record without your name, because the other party and the law need them. Finish or cancel active contracts first.",
+    "deleteCheck": "I understand this is permanent and can't be undone.",
+    "deletePassword": "Enter your password to confirm",
+    "deleteButton": "Delete my account"
+  },
+  "legal": {
+    "indexTitle": "Legal",
+    "indexIntro": "The terms, policies and guidelines that apply when you use Eco Digital Hub.",
+    "updated": "Last updated: {date}",
+    "draftNotice": "Draft under legal review. This text is being reviewed by a qualified lawyer and may change before final publication.",
+    "summaryTitle": "Summary",
+    "summaryNotice": "This is a short summary. The full English text below is the binding version.",
+    "readEnglish": "Read the full text (English) ↓"
   }
 }

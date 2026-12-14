@@ -7,7 +7,7 @@ import { getT } from "@/i18n/server";
 export default async function EditJob({ params }: { params: Promise<{ id: string }> }) {
   const user = await pageUser("client");
   const d = await getJob((await params).id, { id: user.id, roles: [] });
-  if (!d?.isOwner || d.job.status === "closed") notFound();
+  if (!d?.isOwner || ["closed", "completed", "cancelled", "in_progress"].includes(d.job.status)) notFound();
   const j = d.job;
   return (
     <div className="max-w-3xl">

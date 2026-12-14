@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
+import { DateInput } from "@/components/date-input";
 import { api, ApiError } from "@/lib/client";
 import { useT } from "@/i18n/client";
 import { LanguageSelect } from "@/components/language-select";
@@ -40,7 +41,8 @@ export function AvatarUpload({ name, url }: { name: string; url: string | null }
   );
 }
 
-export function AccountForm({ initial }: { initial: { fullName: string; email: string; phone: string | null; country: string | null; city: string | null } }) {
+export function AccountForm({ initial }: { initial: { fullName: string; email: string; phone: string | null; country: string | null; city: string | null;
+  region?: string | null; address?: string | null; gender?: string | null; dateOfBirth?: string | null } }) {
   const { t } = useT();
   const f = useForm();
   return (
@@ -52,6 +54,12 @@ export function AccountForm({ initial }: { initial: { fullName: string; email: s
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("settings.country")} htmlFor="country"><input id="country" name="country" defaultValue={initial.country ?? ""} className="input" /></Field>
         <Field label={t("settings.city")} htmlFor="city"><input id="city" name="city" defaultValue={initial.city ?? ""} className="input" /></Field>
+        <Field label={t("settings.region")} htmlFor="region" hint={t("common.optional")}><input id="region" name="region" defaultValue={initial.region ?? ""} className="input" /></Field>
+        <Field label={t("settings.address")} htmlFor="address" hint={t("common.optional")}><input id="address" name="address" defaultValue={initial.address ?? ""} autoComplete="street-address" className="input" /></Field>
+        <Field label={t("settings.gender")} htmlFor="gender" hint={t("common.optional")}><select id="gender" name="gender" defaultValue={initial.gender ?? ""} className="input">
+          <option value="">—</option>{["female", "male", "other", "prefer_not"].map((k) => <option key={k} value={k}>{t(`labels.gender.${k}`)}</option>)}</select></Field>
+        <Field label={t("settings.dateOfBirth")} htmlFor="dateOfBirth" error={f.fe.dateOfBirth?.[0]} hint={t("settings.dobHint")}>
+          <DateInput id="dateOfBirth" name="dateOfBirth" defaultValue={initial.dateOfBirth ?? ""} /></Field>
       </div>
       <div><p className="label">{t("settings.language")}</p><LanguageSelect /><p className="mt-1 text-xs text-slate-500">{t("settings.languageHint")}</p></div>
       <button className="btn-primary" disabled={f.busy}>{f.busy ? t("common.saving") : t("settings.saveAccount")}</button>
@@ -59,7 +67,8 @@ export function AccountForm({ initial }: { initial: { fullName: string; email: s
   );
 }
 
-export function ClientProfileForm({ initial }: { initial: { organization: string | null; clientType: string; hiringNeeds: string | null } }) {
+export function ClientProfileForm({ initial }: { initial: { organization: string | null; clientType: string; hiringNeeds: string | null;
+  industry?: string | null; website?: string | null; orgSize?: string | null; description?: string | null; contactPerson?: string | null } }) {
   const { t } = useT();
   const f = useForm();
   return (
@@ -67,8 +76,16 @@ export function ClientProfileForm({ initial }: { initial: { organization: string
       {f.msg && <Alert kind={f.msg.kind}>{f.msg.text}</Alert>}
       <Field label={t("settings.clientType")} htmlFor="clientType" required>
         <select id="clientType" name="clientType" defaultValue={initial.clientType} className="input">
-          {["individual", "business", "organization", "ngo"].map((k) => <option key={k} value={k}>{t(`labels.clientType.${k}`)}</option>)}</select></Field>
+          {["individual", "company", "startup", "ngo", "government", "organization", "business", "other"].filter((k) => k !== "business" || initial.clientType === "business").map((k) => <option key={k} value={k}>{t(`labels.clientType.${k}`)}</option>)}</select></Field>
       <Field label={t("settings.organization")} htmlFor="organization" hint={t("common.optional")}><input id="organization" name="organization" defaultValue={initial.organization ?? ""} className="input" /></Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t("settings.industry")} htmlFor="industry" hint={t("common.optional")}><input id="industry" name="industry" defaultValue={initial.industry ?? ""} className="input" /></Field>
+        <Field label={t("settings.orgSize")} htmlFor="orgSize" hint={t("common.optional")}><select id="orgSize" name="orgSize" defaultValue={initial.orgSize ?? ""} className="input">
+          <option value="">—</option>{["1", "2_10", "11_50", "51_200", "201_1000", "1000_plus"].map((k) => <option key={k} value={k}>{t(`labels.orgSize.${k}`)}</option>)}</select></Field>
+        <Field label={t("settings.website")} htmlFor="website" error={f.fe.website?.[0]} hint="https://…"><input id="website" name="website" type="url" defaultValue={initial.website ?? ""} className="input" /></Field>
+        <Field label={t("settings.contactPerson")} htmlFor="contactPerson" hint={t("common.optional")}><input id="contactPerson" name="contactPerson" defaultValue={initial.contactPerson ?? ""} className="input" /></Field>
+      </div>
+      <Field label={t("settings.orgDescription")} htmlFor="description" hint={t("common.optional")}><textarea id="description" name="description" rows={3} defaultValue={initial.description ?? ""} className="input" /></Field>
       <Field label={t("settings.hiringNeeds")} htmlFor="hiringNeeds" error={f.fe.hiringNeeds?.[0]}><textarea id="hiringNeeds" name="hiringNeeds" rows={4} defaultValue={initial.hiringNeeds ?? ""} className="input" /></Field>
       <button className="btn-primary" disabled={f.busy}>{f.busy ? t("common.saving") : t("settings.saveClient")}</button>
     </form>
@@ -77,7 +94,9 @@ export function ClientProfileForm({ initial }: { initial: { organization: string
 
 export function FreelancerProfileForm({ initial, categories }: {
   initial: { title: string | null; bio: string | null; experience: string | null; education: string | null; languages: string[];
-    hourlyRate: string | null; rateCurrency: string; availability: string; skills: string[]; categoryIds: number[] };
+    hourlyRate: string | null; rateCurrency: string; availability: string; skills: string[]; categoryIds: number[];
+    yearsExperience?: number | null; employmentStatus?: string | null; workArrangement?: string | null; certifications?: string | null;
+    serviceDescription?: string | null; portfolioUrl?: string | null; linkedinUrl?: string | null; otherLinks?: string[]; searchVisible?: boolean };
   categories: { id: number; name: string }[];
 }) {
   const { t } = useT();
@@ -90,6 +109,11 @@ export function FreelancerProfileForm({ initial, categories }: {
         title: fd.get("title"), bio: fd.get("bio"), experience: fd.get("experience"), education: fd.get("education"),
         languages: split("languages"), hourlyRate: fd.get("hourlyRate") || undefined, rateCurrency: fd.get("rateCurrency"),
         availability: fd.get("availability"), skills: split("skills"), categoryIds: fd.getAll("categoryIds").map(Number),
+        yearsExperience: fd.get("yearsExperience") ?? "", employmentStatus: fd.get("employmentStatus") ?? "", workArrangement: fd.get("workArrangement") ?? "",
+        certifications: fd.get("certifications") ?? "", serviceDescription: fd.get("serviceDescription") ?? "",
+        portfolioUrl: fd.get("portfolioUrl") ?? "", linkedinUrl: fd.get("linkedinUrl") ?? "",
+        otherLinks: String(fd.get("otherLinks") ?? "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean),
+        searchVisible: fd.get("searchVisible") === "on",
       } }); setTimeout(() => location.reload(), 600); });
     }}>
       {f.msg && <Alert kind={f.msg.kind}>{f.msg.text}</Alert>}
@@ -106,6 +130,22 @@ export function FreelancerProfileForm({ initial, categories }: {
       <Field label={t("settings.languages")} htmlFor="languages" hint={t("settings.languagesHint")}><input id="languages" name="languages" defaultValue={initial.languages.join(", ")} className="input" /></Field>
       <Field label={t("settings.experience")} htmlFor="experience"><textarea id="experience" name="experience" rows={4} defaultValue={initial.experience ?? ""} className="input" /></Field>
       <Field label={t("settings.education")} htmlFor="education"><textarea id="education" name="education" rows={3} defaultValue={initial.education ?? ""} className="input" /></Field>
+      <Field label={t("settings.serviceDescription")} htmlFor="serviceDescription" hint={t("settings.serviceDescriptionHint")}><textarea id="serviceDescription" name="serviceDescription" rows={4} defaultValue={initial.serviceDescription ?? ""} className="input" /></Field>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label={t("settings.yearsExperience")} htmlFor="yearsExperience" error={f.fe.yearsExperience?.[0]}><input id="yearsExperience" name="yearsExperience" type="number" min={0} max={60} defaultValue={initial.yearsExperience ?? ""} className="input" /></Field>
+        <Field label={t("settings.employmentStatus")} htmlFor="employmentStatus"><select id="employmentStatus" name="employmentStatus" defaultValue={initial.employmentStatus ?? ""} className="input">
+          <option value="">—</option>{["freelancer", "employed", "self_employed", "student", "unemployed"].map((k) => <option key={k} value={k}>{t(`labels.employment.${k}`)}</option>)}</select></Field>
+        <Field label={t("settings.workArrangement")} htmlFor="workArrangement"><select id="workArrangement" name="workArrangement" defaultValue={initial.workArrangement ?? ""} className="input">
+          <option value="">—</option>{["remote", "onsite", "hybrid"].map((k) => <option key={k} value={k}>{t(`labels.arrangement.${k}`)}</option>)}</select></Field>
+      </div>
+      <Field label={t("settings.certifications")} htmlFor="certifications" hint={t("common.optional")}><textarea id="certifications" name="certifications" rows={3} defaultValue={initial.certifications ?? ""} className="input" /></Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t("settings.portfolioUrl")} htmlFor="portfolioUrl" error={f.fe.portfolioUrl?.[0]} hint="https://…"><input id="portfolioUrl" name="portfolioUrl" type="url" defaultValue={initial.portfolioUrl ?? ""} className="input" /></Field>
+        <Field label={t("settings.linkedinUrl")} htmlFor="linkedinUrl" error={f.fe.linkedinUrl?.[0]} hint="https://linkedin.com/in/…"><input id="linkedinUrl" name="linkedinUrl" type="url" defaultValue={initial.linkedinUrl ?? ""} className="input" /></Field>
+      </div>
+      <Field label={t("settings.otherLinks")} htmlFor="otherLinks" error={f.fe.otherLinks?.[0]} hint={t("settings.otherLinksHint")}><input id="otherLinks" name="otherLinks" defaultValue={(initial.otherLinks ?? []).join(", ")} className="input" /></Field>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="searchVisible" defaultChecked={initial.searchVisible ?? true} className="mt-0.5 h-4 w-4 accent-brand" />
+        <span><span className="font-semibold text-navy">{t("settings.searchVisible")}</span><br /><span className="text-slate-500">{t("settings.searchVisibleHint")}</span></span></label>
       <fieldset><legend className="label">{t("settings.categories")}</legend>
         <div className="grid gap-2 sm:grid-cols-2">{categories.map((c) => (
           <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="categoryIds" value={c.id} defaultChecked={initial.categoryIds.includes(c.id)} className="h-4 w-4 accent-brand" />{c.name}</label>))}</div>
@@ -181,4 +221,20 @@ export function MarkAllRead() {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   return <button type="button" className="btn-secondary" disabled={busy} onClick={async () => { setBusy(true); await api("/api/notifications", { body: {} }); location.reload(); }}>{t("notificationsPage.markAll")}</button>;
+}
+
+export function DeleteAccount() {
+  const { t } = useT();
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null); const [ok, setOk] = useState(false);
+  return (<form className="space-y-3" onSubmit={async (e) => {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setErr(null);
+    try { await api("/api/me/delete", { body: { password: f.get("password"), confirm: f.get("confirm") === "on" } }); location.href = "/?deleted=1"; }
+    catch (e) { setErr(e instanceof ApiError ? e.message : t("common.failed")); setBusy(false); }
+  }}>
+    {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+    <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" required className="mt-1 h-4 w-4 accent-red-700" checked={ok} onChange={(e) => setOk(e.target.checked)} />{t("privacy.deleteCheck")}</label>
+    <label className="block text-sm font-semibold text-navy" htmlFor="del-pw">{t("privacy.deletePassword")}</label>
+    <input id="del-pw" name="password" type="password" required autoComplete="current-password" className="input max-w-sm" />
+    <button className="btn-danger" disabled={busy || !ok}>{t("privacy.deleteButton")}</button>
+  </form>);
 }

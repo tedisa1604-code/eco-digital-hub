@@ -36,7 +36,7 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
             <p className="mt-1 text-sm"><StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} /> · {d.category.name} · {t(`labels.projectType.${job.projectType}`)} · {formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {job.status !== "closed" && <Link href={`/dashboard/client/jobs/${job.id}/edit`} className="btn-secondary no-underline">{t("clientJob.edit")}</Link>}
+            {!["closed", "completed", "cancelled", "in_progress"].includes(job.status) && <Link href={`/dashboard/client/jobs/${job.id}/edit`} className="btn-secondary no-underline">{t("clientJob.edit")}</Link>}
             <Link href={`/jobs/${job.id}`} className="btn-secondary no-underline">{t("clientJob.viewPublic")}</Link>
           </div>
         </div>
@@ -46,7 +46,7 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
         <section className="card p-6" aria-labelledby="pr-h"><h2 id="pr-h" className="mb-4 text-lg">{t("clientJob.proposalsReceived", { n: proposals.length })}</h2>
           <ProposalPipeline proposals={JSON.parse(JSON.stringify(proposals))} questions={job.screeningQuestions} jobId={job.id} hiring={["open", "paused"].includes(job.status) && !job.removedByAdmin} /></section>
         <section className="card h-fit p-6" aria-labelledby="att-h"><h2 id="att-h" className="mb-3 text-lg">{t("clientJob.attachments")}</h2>
-          {job.status === "closed" ? <p className="text-sm">{t("clientJob.filesCount", { n: d.attachments.length })}</p> : <AttachmentManager jobId={job.id} items={d.attachments} />}</section>
+          {["closed", "completed", "cancelled"].includes(job.status) ? <p className="text-sm">{t("clientJob.filesCount", { n: d.attachments.length })}</p> : <AttachmentManager jobId={job.id} items={d.attachments} />}</section>
       </div>
     </div>
   );

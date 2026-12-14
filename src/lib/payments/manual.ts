@@ -32,14 +32,14 @@ export async function submitManualPayment(contractId: string, user: { id: string
   if (!f.mimeType.startsWith("image/") && f.mimeType !== "application/pdf") { await deleteStored(f.storageKey); throw new HttpError(415, "Upload a screenshot or PDF of your receipt"); }
   try {
     const [p] = await db.insert(schema.payments).values({
-      contractId: c.id, milestoneId: input.milestoneId, payerId: user.id, amount: item.amount, currency: c.currency, provider: "manual",
+      contractId: c.id, milestoneId: input.milestoneId, payerId: user.id, amount: item.quote.total, currency: c.currency, feePercent: item.quote.freelancerPct.toFixed(2), feeAmount: item.quote.platformFee, freelancerNet: item.quote.freelancerNet, provider: "manual",
       providerRef: `man-${crypto.randomUUID()}`, status: "pending", paymentAccountId: acc.id, payerReference: reference,
       proofKey: f.storageKey, proofName: f.fileName, proofMime: f.mimeType,
     }).returning();
-    await audit(user.id, "payment.manual_submitted", "payment", p.id, { account: acc.provider, reference, amount: item.amount });
+    await audit(user.id, "payment.manual_submitted", "payment", p.id, { account: acc.provider, reference, amount: item.quote.total });
     const admins = await db.select({ id: schema.userRoles.userId }).from(schema.userRoles).where(eq(schema.userRoles.role, "admin"));
     for (const a of admins) await notify(a.id, "payment.review", { title: ["notif.paymentReviewTitle", { title: c.title }],
-      body: ["notif.paymentReviewBody", { amount: `${c.currency} ${Number(item.amount).toLocaleString("en-US")}`, account: acc.provider, reference }] }, "/admin/payments");
+      body: ["notif.paymentReviewBody", { amount: `${c.currency} ${Number(item.quote.total).toLocaleString("en-US")}`, account: acc.provider, reference }] }, "/admin/payments");
     return { id: p.id };
   } catch (e) {
     await deleteStored(f.storageKey);

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getJob } from "@/lib/jobs";
+import { getJob, applicationsClosed } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
 import { getT } from "@/i18n/server";
 import { Alert, timeAgo } from "@/components/ui";
@@ -27,7 +27,7 @@ export default async function Apply({ params }: { params: Promise<{ id: string }
     db.select({ id: schema.portfolios.id, title: schema.portfolios.title }).from(schema.portfolios).where(eq(schema.portfolios.freelancerId, user.id)),
     db.select({ percent: schema.platformFees.percent }).from(schema.platformFees).where(and(eq(schema.platformFees.appliesTo, "freelancer"), eq(schema.platformFees.isActive, true))).limit(1),
   ]);
-  const blocked = job.status !== "open" || job.removedByAdmin ? t("apply.blockedClosed") : mine && mine.status !== "withdrawn" ? t("apply.blockedAlready")
+  const blocked = job.status !== "open" || job.removedByAdmin || applicationsClosed(job.applicationDeadline) ? t("apply.blockedClosed") : mine && mine.status !== "withdrawn" ? t("apply.blockedAlready")
     : !user.emailVerified ? t("apply.blockedVerify") : !profile?.title ? t("apply.blockedProfile") : null;
 
   return (

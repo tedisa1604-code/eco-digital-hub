@@ -8,7 +8,7 @@ import { Alert, Field } from "@/components/ui";
 export type JobInitial = {
   id?: string; status?: string; title?: string; description?: string; categoryId?: number; skills?: string[];
   projectType?: string; budgetMin?: string; budgetMax?: string; currency?: string; experienceLevel?: string;
-  duration?: string; expectedDeliveryDate?: string | null; freelancersNeeded?: number; screeningQuestions?: string[];
+  duration?: string; expectedDeliveryDate?: string | null; applicationDeadline?: string | null; freelancersNeeded?: number; screeningQuestions?: string[];
 };
 
 export function JobForm({ categories, initial = {} }: { categories: { id: number; name: string }[]; initial?: JobInitial }) {
@@ -25,7 +25,7 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
       title: f.get("title"), description: f.get("description"), categoryId: f.get("categoryId"),
       skills: String(f.get("skills") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
       projectType: f.get("projectType"), budgetMin: f.get("budgetMin"), budgetMax: f.get("budgetMax"), currency: f.get("currency"),
-      experienceLevel: f.get("experienceLevel"), duration: f.get("duration"), expectedDeliveryDate: f.get("expectedDeliveryDate"),
+      experienceLevel: f.get("experienceLevel"), duration: f.get("duration"), expectedDeliveryDate: f.get("expectedDeliveryDate"), applicationDeadline: f.get("applicationDeadline"),
       freelancersNeeded: f.get("freelancersNeeded"), screeningQuestions: questions.map((q) => q.trim()).filter(Boolean), publish,
     };
     setBusy(true); setError(null); setFe({});
@@ -75,6 +75,8 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("jobForm.deliveryDate")} htmlFor="expectedDeliveryDate" error={e("expectedDeliveryDate")}>
           <DateInput id="expectedDeliveryDate" name="expectedDeliveryDate" defaultValue={initial.expectedDeliveryDate ?? ""} /></Field>
+        <Field label={t("jobForm.applicationDeadline")} htmlFor="applicationDeadline" error={e("applicationDeadline")} hint={t("jobForm.applicationDeadlineHint")}>
+          <DateInput id="applicationDeadline" name="applicationDeadline" defaultValue={initial.applicationDeadline ?? ""} /></Field>
         <Field label={t("jobForm.freelancersNeeded")} htmlFor="freelancersNeeded" error={e("freelancersNeeded")}>
           <input id="freelancersNeeded" name="freelancersNeeded" type="number" min="1" max="50" defaultValue={initial.freelancersNeeded ?? 1} className="input" /></Field>
       </div>

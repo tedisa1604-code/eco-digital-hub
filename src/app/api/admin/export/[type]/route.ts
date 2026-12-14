@@ -24,8 +24,11 @@ export const GET = handler<Ctx>(async (_req, { params }) => {
   else if (type === "proposals") rows = await db.select({ id: schema.proposals.id, job: schema.jobs.title, freelancer: schema.users.email,
     bid: schema.proposals.bidAmount, currency: schema.proposals.currency, status: schema.proposals.status, created: schema.proposals.createdAt })
     .from(schema.proposals).innerJoin(schema.jobs, eq(schema.jobs.id, schema.proposals.jobId)).innerJoin(schema.users, eq(schema.users.id, schema.proposals.freelancerId));
-  else if (type === "payments") rows = await db.select({ id: schema.payments.id, amount: schema.payments.amount, currency: schema.payments.currency,
-    provider: schema.payments.provider, status: schema.payments.status, provider_ref: schema.payments.providerRef, created: schema.payments.createdAt }).from(schema.payments);
+  else if (type === "payments") rows = await db.select({ id: schema.payments.id, amount_paid: schema.payments.amount, currency: schema.payments.currency,
+    platform_fee: schema.payments.feeAmount, freelancer_receives: schema.payments.freelancerNet, provider: schema.payments.provider,
+    status: schema.payments.status, transaction_ref: schema.payments.payerReference, provider_ref: schema.payments.providerRef,
+    confirmed: schema.payments.verifiedAt, refunded: schema.payments.refundedAt, refund_ref: schema.payments.refundReference, created: schema.payments.createdAt })
+    .from(schema.payments).orderBy(desc(schema.payments.createdAt));
   else if (type === "contracts") rows = await db.select({ id: schema.contracts.id, title: schema.contracts.title, type: schema.contracts.paymentType,
     amount: schema.contracts.amount, currency: schema.contracts.currency, status: schema.contracts.status, start: schema.contracts.startDate,
     deadline: schema.contracts.deadline, completed: schema.contracts.completedAt, created: schema.contracts.createdAt }).from(schema.contracts).orderBy(desc(schema.contracts.createdAt));

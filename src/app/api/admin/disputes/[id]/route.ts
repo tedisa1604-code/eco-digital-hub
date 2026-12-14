@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { disputeResolveSchema } from "@/lib/validators";
 import { audit, notify } from "@/lib/audit";
+import { refreshJobCompletion } from "@/lib/jobs";
 
 type Ctx = { params: Promise<{ id: string }> };
 /** Admin moves a dispute to review, or resolves/closes it and sets the contract outcome. */
@@ -27,5 +28,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     await notify(uid, "dispute.update", {
       title: input.status === "under_review" ? ["notif.disputeReviewTitle", { title: c.title }] : ["notif.disputeDecisionTitle", { status: `$t:labels.disputeStatus.${input.status}`, title: c.title }],
       body: input.resolution ? undefined : ["notif.disputeReviewBody"], raw: input.resolution }, `/dashboard/contracts/${c.id}`);
+  if (input.contractOutcome) await refreshJobCompletion(c.jobId);
   return ok({ status: input.status });
 });

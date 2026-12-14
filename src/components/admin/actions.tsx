@@ -10,7 +10,7 @@ function useAct() {
   return { busy, err, run };
 }
 
-export function UserActions({ id, status, isFreelancer, verified, isSelf, emailVerified }: { id: string; status: string; isFreelancer: boolean; verified: boolean; isSelf: boolean; emailVerified: boolean }) {
+export function UserActions({ id, status, isFreelancer, verified, isSelf, emailVerified, isAdmin = false, adminIsPrimary = false }: { id: string; status: string; isFreelancer: boolean; verified: boolean; isSelf: boolean; emailVerified: boolean; isAdmin?: boolean; adminIsPrimary?: boolean }) {
   const { t } = useT();
   const a = useAct();
   return (<div className="flex flex-wrap gap-1.5">
@@ -27,6 +27,9 @@ export function UserActions({ id, status, isFreelancer, verified, isSelf, emailV
     {isFreelancer && (verified
       ? <button className="btn-secondary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => { const notes = prompt(t("admin.unverifyReason")); if (notes !== null) a.run(() => api(`/api/admin/users/${id}/verify`, { body: { approve: false, notes } })); }}>{t("admin.unverify")}</button>
       : <button className="btn-primary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => a.run(() => api(`/api/admin/users/${id}/verify`, { body: { approve: true } }))}>{t("admin.verifyProfile")}</button>)}
+    {!isSelf && !adminIsPrimary && status === "active" && <button className="btn-secondary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => {
+      if (confirm(t(isAdmin ? "admin.revokeAdminConfirm" : "admin.grantAdminConfirm"))) a.run(() => api(`/api/admin/users/${id}/role`, { body: { admin: !isAdmin } }));
+    }}>{t(isAdmin ? "admin.revokeAdmin" : "admin.grantAdmin")}</button>}
   </div>);
 }
 
