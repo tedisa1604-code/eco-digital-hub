@@ -32,3 +32,16 @@
   .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
   .field-error { @apply mt-1 text-sm text-red-700; }
 }
+
+/* Brand loader (see components/brand-loader.tsx) */
+@keyframes edh-draw { 0% { stroke-dashoffset: 1; } 45%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@keyframes edh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes edh-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
+.edh-tile { animation: edh-pulse 1.8s ease-in-out infinite; transform-origin: center; }
+.edh-leaf, .edh-stem { stroke-dasharray: 1; animation: edh-draw 1.8s ease-in-out infinite; }
+.edh-stem { animation-delay: .25s; }
+.edh-bar span { animation: edh-sweep 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .edh-tile, .edh-leaf, .edh-stem, .edh-bar span { animation: none; stroke-dashoffset: 0; }
+  .edh-bar span { width: 100%; }
+}

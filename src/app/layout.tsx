@@ -11,6 +11,8 @@ import "@fontsource/noto-sans-ethiopic/700.css";
 import "./globals.css";
 import { getLocale, getMessages, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
+import { Suspense } from "react";
+import { NavLoader } from "@/components/nav-loader";
 import { LOCALES } from "@/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,7 +39,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={`${url}?lang=${l}`} />)}
         <link rel="alternate" hrefLang="x-default" href={url} />
       </head>
-      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}</I18nProvider></body>
+      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}</I18nProvider>
+        <Suspense fallback={null}><NavLoader label={(await getT())("common.loading")} /></Suspense></body>
     </html>
   );
 }
