@@ -29,6 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#087C69" };
 
+async function loaderLabels(): Promise<[string, string, string]> {
+  const t = await getT();
+  return [t("common.loading"), t("common.loadingSlow"), t("common.loadingWaking")];
+}
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, messages, h] = await Promise.all([getLocale(), getMessages(), headers()]);
   const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
@@ -40,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="alternate" hrefLang="x-default" href={url} />
       </head>
       <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}</I18nProvider>
-        <Suspense fallback={null}><NavLoader label={(await getT())("common.loading")} /></Suspense></body>
+        <Suspense fallback={null}><NavLoader labels={await loaderLabels()} /></Suspense></body>
     </html>
   );
 }

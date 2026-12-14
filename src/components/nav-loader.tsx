@@ -7,7 +7,7 @@ import { BrandLoader } from "./brand-loader";
  * Shows the brand animation over the page when a link to another page takes more than a moment to open
  * (for example while the server wakes up). Uses no Suspense boundary, so server redirects keep their real HTTP status.
  */
-export function NavLoader({ label }: { label: string }) {
+export function NavLoader({ labels }: { labels: [string, string, string] }) {
   const pathname = usePathname(), search = useSearchParams();
   const [on, setOn] = useState(false);
   useEffect(() => { setOn(false); }, [pathname, search]);
@@ -32,5 +32,5 @@ export function NavLoader({ label }: { label: string }) {
   }, []);
   useEffect(() => { if (!on) return; const t = setTimeout(() => setOn(false), 90_000); return () => clearTimeout(t); }, [on]);
   if (!on) return null;
-  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-canvas/90 backdrop-blur-sm"><BrandLoader label={label} /></div>;
+  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-canvas/95 backdrop-blur"><BrandLoader labels={labels} /></div>;
 }

@@ -62,7 +62,9 @@
     "perHour": "/hr",
     "noneYet": "None yet",
     "loading": "Loading…",
-    "all": "All"
+    "all": "All",
+    "loadingSlow": "Getting things ready for you…",
+    "loadingWaking": "Waking up the server — this can take up to a minute. Thanks for your patience."
   },
   "time": {
     "justNow": "just now",
