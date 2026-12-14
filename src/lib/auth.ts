@@ -2,6 +2,8 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { cache } from "react";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 
@@ -12,7 +14,13 @@ export type Role = "client" | "freelancer" | "admin";
 export type SessionUser = {
   id: string; email: string; fullName: string; primaryRole: Role; roles: Role[];
   emailVerified: boolean; status: "active" | "suspended" | "deactivated"; avatarUrl: string | null;
+  preferredLanguage: Locale | null;
 };
+
+/** Remembers the chosen language in the browser for a year (not sensitive, so readable by scripts). */
+export async function setLocaleCookie(locale: Locale) {
+  (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", sameSite: "lax", maxAge: 365 * 86400, secure: process.env.NODE_ENV === "production" });
+}
 
 export const hashPassword = (pw: string) => bcrypt.hash(pw, 12);
 export const verifyPassword = (pw: string, hash: string) => bcrypt.compare(pw, hash);
@@ -56,7 +64,8 @@ export async function destroyAllSessions(userId: string) {
   await db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+/** Cached per request, so layouts, pages and the translator share one lookup. */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const rows = await db
@@ -71,9 +80,9 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     .where(eq(schema.userRoles.userId, u.id))).map((r) => r.role);
   return {
     id: u.id, email: u.email, fullName: u.fullName, primaryRole: u.primaryRole, roles,
-    emailVerified: !!u.emailVerifiedAt, status: u.status, avatarUrl: u.avatarUrl,
+    emailVerified: !!u.emailVerifiedAt, status: u.status, avatarUrl: u.avatarUrl, preferredLanguage: u.preferredLanguage,
   };
-}
+});
 
 /** One-time token for email verification / password reset. Returns the raw token (only ever emailed). */
 export async function issueAuthToken(userId: string, type: "email_verification" | "password_reset") {

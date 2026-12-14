@@ -17,15 +17,15 @@ export async function loadFreelancer(userId: string) {
   return { profile: p, skills, categoryIds, portfolioCount: portfolio.length };
 }
 
-/** Weighted completeness of a freelancer profile, 0–100. */
+/** Weighted completeness of a freelancer profile, 0–100. `missing` holds translation keys. */
 export function completion(u: { avatarUrl: string | null; phone: string | null; country: string | null; emailVerifiedAt: Date | null },
   f: Awaited<ReturnType<typeof loadFreelancer>>) {
   const p = f.profile;
   const checks: [boolean, number, string][] = [
-    [!!p?.title, 15, "Professional title"], [!!p?.bio && p.bio.length >= 50, 15, "Biography (50+ characters)"],
-    [f.skills.length >= 3, 15, "At least 3 skills"], [!!p?.hourlyRate, 10, "Hourly rate"], [!!u.avatarUrl, 10, "Profile picture"],
-    [f.portfolioCount > 0, 10, "A portfolio item"], [!!p?.experience, 5, "Experience"], [!!p?.education, 5, "Education"],
-    [(p?.languages.length ?? 0) > 0, 5, "Languages"], [!!u.emailVerifiedAt, 5, "Verified email"], [!!u.phone && !!u.country, 5, "Phone and country"],
+    [!!p?.title, 15, "completion.title"], [!!p?.bio && p.bio.length >= 50, 15, "completion.bio"],
+    [f.skills.length >= 3, 15, "completion.skills"], [!!p?.hourlyRate, 10, "completion.rate"], [!!u.avatarUrl, 10, "completion.photo"],
+    [f.portfolioCount > 0, 10, "completion.portfolio"], [!!p?.experience, 5, "completion.experience"], [!!p?.education, 5, "completion.education"],
+    [(p?.languages.length ?? 0) > 0, 5, "completion.languages"], [!!u.emailVerifiedAt, 5, "completion.email"], [!!u.phone && !!u.country, 5, "completion.contact"],
   ];
   return { pct: checks.reduce((s, [ok, w]) => s + (ok ? w : 0), 0), missing: checks.filter(([ok]) => !ok).map(([, , l]) => l) };
 }

@@ -16,7 +16,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     .innerJoin(schema.jobs, eq(schema.jobs.id, schema.proposals.jobId)).where(eq(schema.proposals.id, id));
   if (!row || row.job.clientId !== user.id) throw new HttpError(404, "Proposal not found");
   const { p, job } = row;
-  if (["withdrawn", "rejected", "accepted"].includes(p.status)) throw new HttpError(409, `This proposal is ${p.status}`);
+  if (["withdrawn", "rejected", "accepted"].includes(p.status)) throw new HttpError(409, `This proposal is ${p.status}`, undefined, [`errors.proposalIs_${p.status}`, {}]);
   if (!["open", "paused"].includes(job.status) || job.removedByAdmin) throw new HttpError(409, "This job is no longer hiring");
   const input = await body(req, hireSchema);
 
@@ -41,7 +41,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   });
   await ensureConversation(user.id, p.freelancerId, job.id);
   await audit(user.id, "contract.offered", "contract", contract.id, { proposalId: p.id, amount: contract.amount, currency: contract.currency });
-  await notify(p.freelancerId, "contract.offer", `Contract offer: "${contract.title}"`,
-    `${user.fullName} wants to hire you. Review and accept the contract to start.`, `/dashboard/contracts/${contract.id}`);
+  await notify(p.freelancerId, "contract.offer", { title: ["notif.offerTitle", { title: contract.title }], body: ["notif.offerBody", { name: user.fullName }] }, `/dashboard/contracts/${contract.id}`);
   return ok({ contract: { id: contract.id, status: contract.status } }, 201);
 });

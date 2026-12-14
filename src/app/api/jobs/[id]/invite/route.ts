@@ -19,6 +19,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     .onConflictDoNothing().returning();
   if (!inv) throw new HttpError(409, "You've already invited this freelancer");
   await audit(user.id, "invitation.sent", "invitation", inv.id);
-  await notify(input.freelancerId, "invitation.new", `You're invited to apply: "${data.job.title}"`, input.message ?? `${user.fullName} invited you to submit a proposal.`, `/jobs/${data.job.id}`);
+  await notify(input.freelancerId, "invitation.new", { title: ["notif.inviteTitle", { title: data.job.title }], body: input.message ? undefined : ["notif.inviteBody", { name: user.fullName }], raw: input.message }, `/jobs/${data.job.id}`);
   return ok({ invitation: { id: inv.id } }, 201);
 });

@@ -5,13 +5,12 @@ import { unreadTotal } from "@/lib/messaging";
 import { DashShell } from "@/components/dash/shell";
 import { TopNav, type MenuGroup } from "@/components/dash/top-nav";
 import { VerifyBanner } from "@/components/dash/verify-banner";
-
-const ADMIN_NAV = [{ href: "/admin", label: "Admin overview" }, { href: "/dashboard/notifications", label: "Notifications" },
-  { href: "/dashboard/security", label: "Account Security" }];
+import { getT } from "@/i18n/server";
 
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
-  const user = await pageUser();
-  if (user.primaryRole === "admin") return <DashShell user={user} nav={ADMIN_NAV} area="Administrator">{children}</DashShell>;
+  const [user, t] = await Promise.all([pageUser(), getT()]);
+  if (user.primaryRole === "admin") return <DashShell user={user} area={t("dashNav.administrator")} nav={[{ href: "/admin", label: t("dashNav.adminOverview") },
+    { href: "/dashboard/notifications", label: t("dashNav.notifications") }, { href: "/dashboard/security", label: t("dashNav.security") }]}>{children}</DashShell>;
 
   const isClient = user.primaryRole === "client";
   const [[{ n: notes }], msgs] = await Promise.all([
@@ -19,38 +18,38 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     unreadTotal(user.id),
   ]);
   const groups: MenuGroup[] = isClient ? [
-    { label: "Hire talent", items: [
-      { href: "/dashboard/client/jobs/new", label: "Post a job", hint: "Get proposals from freelancers" },
-      { href: "/dashboard/client/jobs", label: "Your job posts", hint: "Review proposals and hire" },
-      { href: "/freelancers", label: "Search for talent", hint: "Browse freelancer profiles" },
-      { href: "/dashboard/client/shortlist", label: "Talent you’ve saved" },
+    { label: t("dashNav.hireTalent"), items: [
+      { href: "/dashboard/client/jobs/new", label: t("dashNav.postJob"), hint: t("dashNav.postJobHint") },
+      { href: "/dashboard/client/jobs", label: t("dashNav.yourJobs"), hint: t("dashNav.yourJobsHint") },
+      { href: "/freelancers", label: t("dashNav.searchTalent"), hint: t("dashNav.searchTalentHint") },
+      { href: "/dashboard/client/shortlist", label: t("dashNav.savedTalent") },
     ] },
-    { label: "Manage work", items: [
-      { href: "/dashboard/contracts", label: "Your contracts", hint: "Offers, active and finished work" },
-      { href: "/dashboard/reviews", label: "Reviews" },
+    { label: t("dashNav.manageWork"), items: [
+      { href: "/dashboard/contracts", label: t("dashNav.yourContracts"), hint: t("dashNav.yourContractsHint") },
+      { href: "/dashboard/reviews", label: t("dashNav.reviews") },
     ] },
   ] : [
-    { label: "Find work", items: [
-      { href: "/dashboard/freelancer", label: "Find work", hint: "Jobs that match your skills" },
-      { href: "/dashboard/freelancer/saved", label: "Saved jobs" },
-      { href: "/dashboard/freelancer/proposals", label: "Proposals and offers" },
-      { href: `/freelancers/${user.id}`, label: "Your profile", hint: "See what clients see" },
-      { href: "/dashboard/freelancer/portfolio", label: "Portfolio" },
+    { label: t("dashNav.findWork"), items: [
+      { href: "/dashboard/freelancer", label: t("dashNav.findWorkItem"), hint: t("dashNav.findWorkHint") },
+      { href: "/dashboard/freelancer/saved", label: t("dashNav.savedJobs") },
+      { href: "/dashboard/freelancer/proposals", label: t("dashNav.proposals") },
+      { href: `/freelancers/${user.id}`, label: t("dashNav.yourProfile"), hint: t("dashNav.yourProfileHint") },
+      { href: "/dashboard/freelancer/portfolio", label: t("dashNav.portfolio") },
     ] },
-    { label: "Deliver work", items: [
-      { href: "/dashboard/contracts", label: "Your active contracts" },
-      { href: "/dashboard/contracts?tab=completed", label: "Contract history" },
-      { href: "/dashboard/reviews", label: "Reviews" },
+    { label: t("dashNav.deliverWork"), items: [
+      { href: "/dashboard/contracts", label: t("dashNav.activeContracts") },
+      { href: "/dashboard/contracts?tab=completed", label: t("dashNav.contractHistory") },
+      { href: "/dashboard/reviews", label: t("dashNav.reviews") },
     ] },
   ];
   const accountLinks = [
-    { href: isClient ? "/dashboard/client/profile" : "/dashboard/freelancer/profile", label: isClient ? "Account settings" : "Profile settings" },
-    { href: "/dashboard/security", label: "Password and security" },
-    { href: "/dashboard/support", label: "Help and support" },
+    { href: isClient ? "/dashboard/client/profile" : "/dashboard/freelancer/profile", label: isClient ? t("dashNav.accountSettings") : t("dashNav.profileSettings") },
+    { href: "/dashboard/security", label: t("dashNav.security") },
+    { href: "/dashboard/support", label: t("dashNav.support") },
   ];
   return (
     <div className="min-h-screen bg-canvas">
-      <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: "Messages" }]} user={user} roleLabel={isClient ? "Client" : "Freelancer"}
+      <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
         accountLinks={accountLinks} unreadMessages={msgs} unreadNotifications={notes} homeHref={isClient ? "/dashboard/client" : "/dashboard/freelancer"} />
       <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
         {!user.emailVerified && <VerifyBanner />}

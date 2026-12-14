@@ -37,6 +37,7 @@ set -a; . ./.env; set +a; npm run test:e2e      # needs DATABASE_URL, ADMIN_EMAI
 ```
 
 Use a **separate test database**: the suite creates users and jobs.
+`tests/i18n-keys.test.ts` checks the translation files and needs no server.
 Type checking: `npm run lint` (`tsc --noEmit`).
 
 ## 4. Production deployment
@@ -77,7 +78,17 @@ Edit `src/db/schema.ts`, then run `npm run db:generate` (it writes a new SQL fil
 
 bcrypt (cost 12) password hashing · DB-backed sessions in httpOnly, SameSite=Lax, Secure cookies · role checks on every API route and page · Zod validation on every input · Drizzle parameterised queries · same-origin check on all state-changing requests (CSRF) · Postgres-backed rate limiting (login, registration, reset, uploads, posting) · upload checks by file signature, size limits and private storage served only through permission-checked routes · CSP, HSTS, X-Frame-Options, nosniff headers · CSV-injection-safe exports · audit log · no secrets in client code.
 
-## 8. Project layout
+## 8. Languages (English, Amharic, Tigrinya)
+
+- Translations live in `locales/en.json`, `locales/am.json` and `locales/ti.json`. Every interface string, validation and error message, notification and email is a key in these files; nothing is hard-coded. Missing keys fall back to English.
+- To add or change text: add the key to all three files, then run `npx vitest run tests/i18n-keys.test.ts`. It fails if a language is missing a key, has an empty value, changes a `{placeholder}`, or still has English text.
+- Language choice order: `?lang=` link → the signed-in user's `preferred_language` (saved in the database, follows them across devices) → the `edh_lang` cookie (visitors) → English.
+- Notifications and emails are written in the **recipient's** language. User-written content (job posts, messages, profiles, reviews) is never translated or changed.
+- Fonts: Poppins for English, Noto Sans Ethiopic for Amharic and Tigrinya (self-hosted via `@fontsource`, no external font requests).
+- SEO: `<html lang>`, translated titles and descriptions, and `hreflang` links (`?lang=en|am|ti`, plus `x-default`) on every page.
+- API error messages are translated by looking up the exact English text in the `errors` table; messages with values use `errorsDyn.*` keys passed through `HttpError`'s fourth argument.
+
+## 9. Project layout
 
 ```
 src/app/(public)/   landing, find work/talent, job and profile pages, auth pages
@@ -87,5 +98,7 @@ src/app/api/        REST API (see IMPLEMENTATION_REPORT.md for the endpoint list
 src/db/             schema, client, seed
 src/lib/            auth, validation, search, storage, rate limiting, email, audit
 drizzle/            SQL migrations
-tests/              end-to-end journey tests
+tests/              end-to-end journey, language and translation tests
+locales/            en.json, am.json, ti.json
+src/i18n/           language config, server/client translation helpers
 ```

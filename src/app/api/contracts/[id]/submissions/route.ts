@@ -30,7 +30,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   let hours: string | null = null;
   if (c.paymentType === "hourly") {
     const h = Number(form.get("hours"));
-    if (!Number.isFinite(h) || h <= 0 || h > (c.weeklyHourLimit ?? 168)) throw new HttpError(422, `Enter hours between 0 and ${c.weeklyHourLimit ?? 168}`);
+    if (!Number.isFinite(h) || h <= 0 || h > (c.weeklyHourLimit ?? 168)) throw new HttpError(422, `Enter hours between 0 and ${c.weeklyHourLimit ?? 168}`, undefined, ["errorsDyn.hoursRange", { n: c.weeklyHourLimit ?? 168 }]);
     hours = h.toFixed(2);
   }
   const file = form.get("file");
@@ -44,6 +44,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     return ins;
   });
   await audit(user.id, "contract.work_submitted", "contract", c.id, { submissionId: s.id });
-  await notify(c.clientId, "contract.work_submitted", `Work submitted: "${c.title}"`, `${user.fullName} submitted work for your review.`, `/dashboard/contracts/${c.id}`);
+  await notify(c.clientId, "contract.work_submitted", { title: ["notif.workSubmittedTitle", { title: c.title }], body: ["notif.workSubmittedBody", { name: user.fullName }] }, `/dashboard/contracts/${c.id}`);
   return ok({ submission: { id: s.id } }, 201);
 });

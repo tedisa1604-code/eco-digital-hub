@@ -26,6 +26,6 @@ export const POST = handler(async (req) => {
   const conv = await ensureConversation(user.id, input.freelancerId, input.jobId ?? null);
   await db.insert(schema.messages).values({ conversationId: conv.id, senderId: user.id, body: input.body });
   await db.update(schema.conversations).set({ lastMessageAt: new Date() }).where(eq(schema.conversations.id, conv.id));
-  await notify(input.freelancerId, "message.new", `New message from ${user.fullName}`, input.body.slice(0, 200), `/dashboard/messages/${conv.id}`);
+  await notify(input.freelancerId, "message.new", { title: ["notif.messageNewTitle", { name: user.fullName }], raw: input.body.slice(0, 200) }, `/dashboard/messages/${conv.id}`);
   return ok({ conversation: { id: conv.id } }, 201);
 });

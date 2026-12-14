@@ -15,6 +15,13 @@
       "when": 1797195107415,
       "tag": "0001_stage2_contracts_messaging",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797199389313,
+      "tag": "0002_preferred_language",
+      "breakpoints": true
     }
   ]
 }

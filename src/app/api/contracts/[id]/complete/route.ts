@@ -16,6 +16,6 @@ export const POST = handler<Ctx>(async (_req, { params }) => {
   if (pending) throw new HttpError(409, "Review the pending submission first");
   await db.update(schema.contracts).set({ status: "completed", completedAt: new Date() }).where(eq(schema.contracts.id, c.id));
   await audit(user.id, "contract.completed", "contract", c.id);
-  await notify(c.freelancerId, "contract.completed", `Contract completed: "${c.title}"`, "The client marked this contract complete. Please leave a review.", `/dashboard/contracts/${c.id}`);
+  await notify(c.freelancerId, "contract.completed", { title: ["notif.contractCompletedTitle", { title: c.title }], body: ["notif.completedByClientBody"] }, `/dashboard/contracts/${c.id}`);
   return ok({ status: "completed" });
 });

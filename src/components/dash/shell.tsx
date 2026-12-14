@@ -8,18 +8,20 @@ import { LogoutButton } from "@/components/logout-button";
 import { SideNav } from "./side-nav";
 import { VerifyBanner } from "./verify-banner";
 import { unreadTotal } from "@/lib/messaging";
+import { getT } from "@/i18n/server";
+import { LanguageSelect } from "@/components/language-select";
 
 export type NavItem = { href: string; label: string; badge?: number };
 
 export async function DashShell({ user, nav, children, area }: { user: SessionUser; nav: NavItem[]; children: React.ReactNode; area: string }) {
   const [{ unread }] = await db.select({ unread: count() }).from(schema.notifications)
     .where(and(eq(schema.notifications.userId, user.id), isNull(schema.notifications.readAt)));
-  const msgs = await unreadTotal(user.id);
+  const [msgs, t] = await Promise.all([unreadTotal(user.id), getT()]);
   const items = nav.map((n) => (n.href.endsWith("/notifications") ? { ...n, badge: unread } : n.href === "/dashboard/messages" ? { ...n, badge: msgs } : n));
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
-      <SideNav items={items} header={<Link href="/" aria-label="Eco Digital Hub home"><Logo /></Link>}
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>
+      <SideNav items={items} header={<Link href="/" aria-label={t("nav.homeAria")}><Logo /></Link>} languageSelect={<LanguageSelect />}
         footer={<div className="flex items-center gap-3 border-t border-slate-200 p-4">
           <Avatar name={user.fullName} url={user.avatarUrl} size={36} />
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-navy">{user.fullName}</p><p className="text-xs">{area}</p></div>

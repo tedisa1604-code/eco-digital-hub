@@ -4,14 +4,15 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getJob } from "@/lib/jobs";
-import { formatMoney, LABELS } from "@/lib/validators";
+import { formatMoney } from "@/lib/validators";
+import { getT } from "@/i18n/server";
 import { Alert, StatusBadge, timeAgo } from "@/components/ui";
 import { SaveJobButton, WithdrawButton } from "@/components/market/job-actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await getCurrentUser();
+  const [user, t] = await Promise.all([getCurrentUser(), getT()]);
   const data = await getJob((await params).id, user);
   if (!data) notFound();
   const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires } = data;
@@ -22,63 +23,62 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     saved = !!(await db.select().from(schema.savedJobs).where(and(eq(schema.savedJobs.jobId, job.id), eq(schema.savedJobs.userId, user!.id))))[0];
   }
   const canApply = isFreelancer && job.status === "open" && (!mine || mine.status === "withdrawn");
+  const perHr = job.projectType === "hourly" ? t("common.perHour") : "";
 
   return (
     <div className="container-page py-10">
-      <nav aria-label="Breadcrumb" className="text-sm"><Link href="/jobs" className="text-brand">Find work</Link> / <span>{category.name}</span></nav>
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand">{t("job.findWork")}</Link> / <span>{category.name}</span></nav>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <article className="space-y-6">
+        <article className="min-w-0 space-y-6">
           <div className="card p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h1 className="text-2xl md:text-3xl">{job.title}</h1>
-              {job.status !== "open" && <StatusBadge status={job.status} label={LABELS.jobStatus[job.status]} />}
+              {job.status !== "open" && <StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} />}
             </div>
-            {job.removedByAdmin && <div className="mt-3"><Alert kind="warning">This job was removed by an administrator and is hidden from the public.</Alert></div>}
-            <p className="mt-2 text-sm text-slate-500">{job.publishedAt ? `Posted ${timeAgo(job.publishedAt)}` : "Draft — not yet published"} · {proposals} proposals</p>
+            {job.removedByAdmin && <div className="mt-3"><Alert kind="warning">{t("job.removedByAdmin")}</Alert></div>}
+            <p className="mt-2 text-sm text-slate-500">{job.publishedAt ? t("job.posted", { ago: timeAgo(job.publishedAt, t) }) : t("job.draftNotPublished")} · {t(proposals === 1 ? "job.proposals_one" : "job.proposals_other", { n: proposals })}</p>
             <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-              <div><dt className="text-slate-500">Budget</dt><dd className="font-semibold text-navy">{formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}{job.projectType === "hourly" && "/hr"}</dd></div>
-              <div><dt className="text-slate-500">Type</dt><dd className="font-semibold text-navy">{LABELS.projectType[job.projectType]}</dd></div>
-              <div><dt className="text-slate-500">Experience</dt><dd className="font-semibold text-navy">{LABELS.experience[job.experienceLevel]}</dd></div>
-              <div><dt className="text-slate-500">Duration</dt><dd className="font-semibold text-navy">{LABELS.duration[job.duration]}</dd></div>
-              {job.expectedDeliveryDate && <div><dt className="text-slate-500">Deliver by</dt><dd className="font-semibold text-navy">{job.expectedDeliveryDate}</dd></div>}
-              <div><dt className="text-slate-500">Freelancers needed</dt><dd className="font-semibold text-navy">{job.freelancersNeeded}</dd></div>
+              <div><dt className="text-slate-500">{t("job.budget")}</dt><dd className="font-semibold text-navy">{formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}{perHr}</dd></div>
+              <div><dt className="text-slate-500">{t("job.type")}</dt><dd className="font-semibold text-navy">{t(`labels.projectType.${job.projectType}`)}</dd></div>
+              <div><dt className="text-slate-500">{t("job.experience")}</dt><dd className="font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</dd></div>
+              <div><dt className="text-slate-500">{t("job.duration")}</dt><dd className="font-semibold text-navy">{t(`labels.duration.${job.duration}`)}</dd></div>
+              {job.expectedDeliveryDate && <div><dt className="text-slate-500">{t("job.deliverBy")}</dt><dd className="font-semibold text-navy">{job.expectedDeliveryDate}</dd></div>}
+              <div><dt className="text-slate-500">{t("job.freelancersNeeded")}</dt><dd className="font-semibold text-navy">{job.freelancersNeeded}</dd></div>
             </dl>
-            <h2 className="mt-6 text-lg">Description</h2>
+            <h2 className="mt-6 text-lg">{t("job.description")}</h2>
             <div className="mt-2 whitespace-pre-line text-sm leading-relaxed">{job.description}</div>
-            <h2 className="mt-6 text-lg">Skills</h2>
+            <h2 className="mt-6 text-lg">{t("job.skills")}</h2>
             <ul className="mt-2 flex flex-wrap gap-1.5">{skills.map((s) => <li key={s} className="badge bg-brand-light text-brand-dark">{s}</li>)}</ul>
             {attachments.length > 0 && (<>
-              <h2 className="mt-6 text-lg">Attachments</h2>
+              <h2 className="mt-6 text-lg">{t("job.attachments")}</h2>
               {user ? <ul className="mt-2 space-y-1 text-sm">{attachments.map((a) => <li key={a.id}><a href={`/api/files/job/${a.id}`} className="text-brand">{a.fileName}</a> ({Math.ceil(a.sizeBytes / 1024)} KB)</li>)}</ul>
-                : <p className="mt-2 text-sm">Log in to view attachments.</p>}
+                : <p className="mt-2 text-sm">{t("job.loginForAttachments")}</p>}
             </>)}
           </div>
-
           {isFreelancer && mine && mine.status !== "withdrawn" && (
             <div className="card space-y-3 p-6">
-              <h2 className="text-lg">Your proposal</h2>
-              <p className="text-sm">Status: <StatusBadge status={mine.status} label={LABELS.proposalStatus[mine.status]} /> · {formatMoney(mine.bidAmount, mine.currency)} · {mine.deliveryDays} days</p>
+              <h2 className="text-lg">{t("job.yourProposal")}</h2>
+              <p className="text-sm">{t("job.status")} <StatusBadge status={mine.status} label={t(`labels.proposalStatus.${mine.status}`)} /> · {formatMoney(mine.bidAmount, mine.currency)} · {t("job.days", { n: mine.deliveryDays })}</p>
               {["submitted", "viewed", "shortlisted", "interviewing"].includes(mine.status) && <WithdrawButton proposalId={mine.id} />}
             </div>
           )}
         </article>
-
         <aside className="space-y-4">
           <div className="card space-y-3 p-5">
-            {!user && <><Link href={`/login?next=/jobs/${job.id}`} className="btn-primary w-full no-underline">Log in to apply</Link>
-              <Link href="/register?role=freelancer" className="btn-secondary w-full no-underline">Join as a freelancer</Link></>}
-            {canApply && <Link href={`/jobs/${job.id}/apply`} className="btn-primary w-full no-underline">Apply now</Link>}
+            {!user && <><Link href={`/login?next=/jobs/${job.id}`} className="btn-primary w-full no-underline">{t("job.loginToApply")}</Link>
+              <Link href="/register?role=freelancer" className="btn-secondary w-full no-underline">{t("job.joinAsFreelancer")}</Link></>}
+            {canApply && <Link href={`/jobs/${job.id}/apply`} className="btn-primary w-full no-underline">{t("job.applyNow")}</Link>}
             {isFreelancer && job.status === "open" && <SaveJobButton jobId={job.id} saved={saved} />}
-            {isOwner && <Link href={`/dashboard/client/jobs/${job.id}`} className="btn-primary w-full no-underline">Manage this job</Link>}
-            {user && !isFreelancer && !isOwner && <p className="text-sm">Only freelancer accounts can submit proposals.</p>}
+            {isOwner && <Link href={`/dashboard/client/jobs/${job.id}`} className="btn-primary w-full no-underline">{t("job.manageJob")}</Link>}
+            {user && !isFreelancer && !isOwner && <p className="text-sm">{t("job.onlyFreelancers")}</p>}
           </div>
           <div className="card p-5 text-sm">
-            <h2 className="text-base">About the client</h2>
+            <h2 className="text-base">{t("job.aboutClient")}</h2>
             <p className="mt-2 font-semibold text-navy">{client.fullName}</p>
-            <p>{[client.city, client.country].filter(Boolean).join(", ") || "Location not shared"}</p>
-            <p className="mt-1">{client.emailVerifiedAt ? "✓ Email verified" : "Email not verified"}</p>
-            <p className="mt-1">{clientRating.avg ? `★ ${clientRating.avg} from ${clientRating.n} reviews` : "No reviews yet"}</p>
-            <p className="mt-1">{clientJobs} jobs posted · {clientHires} hires · Member since {new Date(client.createdAt).getFullYear()}</p>
+            <p>{[client.city, client.country].filter(Boolean).join(", ") || t("job.locationHidden")}</p>
+            <p className="mt-1">{client.emailVerifiedAt ? t("job.emailVerified") : t("job.emailNotVerified")}</p>
+            <p className="mt-1">{clientRating.avg ? t("job.clientRating", { r: clientRating.avg, n: clientRating.n }) : t("job.noReviews")}</p>
+            <p className="mt-1">{t("job.clientStats", { jobs: clientJobs, hires: clientHires, year: new Date(client.createdAt).getFullYear() })}</p>
           </div>
         </aside>
       </div>

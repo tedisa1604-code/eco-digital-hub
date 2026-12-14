@@ -56,7 +56,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   await db.update(schema.invitations).set({ status: "accepted" })
     .where(and(eq(schema.invitations.jobId, data.job.id), eq(schema.invitations.freelancerId, user.id)));
   await audit(user.id, "proposal.submitted", "proposal", proposal.id, { jobId: data.job.id });
-  await notify(data.job.clientId, "proposal.new", `New proposal on "${data.job.title}"`,
-    `${user.fullName} submitted a proposal.`, `/dashboard/client/jobs/${data.job.id}`);
+  await notify(data.job.clientId, "proposal.new", { title: ["notif.proposalNewTitle", { title: data.job.title }], body: ["notif.proposalNewBody", { name: user.fullName }] }, `/dashboard/client/jobs/${data.job.id}`);
   return ok({ proposal: { id: proposal.id, status: proposal.status } }, 201);
 });

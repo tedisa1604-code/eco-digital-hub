@@ -1,13 +1,11 @@
 import { pageUser } from "@/lib/session-guard";
-import { DashShell, type NavItem } from "@/components/dash/shell";
-const NAV: NavItem[] = [
-  { href: "/admin", label: "Overview" }, { href: "/admin/users", label: "User Management" }, { href: "/admin/jobs", label: "Job Management" },
-  { href: "/admin/contracts", label: "Contracts" }, { href: "/admin/disputes", label: "Disputes" },
-  { href: "/admin/reviews", label: "Reported Reviews" }, { href: "/admin/support", label: "Support Requests" },
-  { href: "/admin/categories", label: "Categories" }, { href: "/admin/fees", label: "Platform Fees" }, { href: "/admin/reports", label: "Reports & Exports" },
-  { href: "/admin/audit", label: "Security & Audit Logs" }, { href: "/dashboard/notifications", label: "Notifications" }, { href: "/dashboard/security", label: "Account Security" },
-];
+import { DashShell } from "@/components/dash/shell";
+import { getT } from "@/i18n/server";
+
+const NAV = [["/admin", "overview"], ["/admin/users", "users"], ["/admin/jobs", "jobs"], ["/admin/contracts", "contracts"], ["/admin/disputes", "disputes"],
+  ["/admin/reviews", "reviews"], ["/admin/support", "support"], ["/admin/categories", "categories"], ["/admin/fees", "fees"], ["/admin/reports", "reports"],
+  ["/admin/audit", "audit"], ["/dashboard/notifications", "notifications"], ["/dashboard/security", "security"]] as const;
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await pageUser("admin");
-  return <DashShell user={user} nav={NAV} area="Administrator">{children}</DashShell>;
+  const [user, t] = await Promise.all([pageUser("admin"), getT()]);
+  return <DashShell user={user} nav={NAV.map(([href, k]) => ({ href, label: t(`admin.nav.${k}`) }))} area={t("dashNav.administrator")}>{children}</DashShell>;
 }

@@ -17,6 +17,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   await db.update(schema.contracts).set({ status: "cancelled", cancelledBy: user.id, cancelReason: reason }).where(eq(schema.contracts.id, c.id));
   await audit(user.id, "contract.cancelled", "contract", c.id, { reason });
   const other = role === "client" ? c.freelancerId : c.clientId;
-  await notify(other, "contract.cancelled", `Contract cancelled: "${c.title}"`, `${user.fullName} ended the contract. Reason: ${reason}`, `/dashboard/contracts/${c.id}`);
+  await notify(other, "contract.cancelled", { title: ["notif.cancelledTitle", { title: c.title }], body: ["notif.cancelledBody", { name: user.fullName, reason }] }, `/dashboard/contracts/${c.id}`);
   return ok({ status: "cancelled" });
 });

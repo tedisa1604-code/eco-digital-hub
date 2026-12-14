@@ -20,8 +20,8 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   });
   await audit(user.id, "dispute.opened", "dispute", d.id, { contractId: c.id });
   const other = role === "client" ? c.freelancerId : c.clientId;
-  await notify(other, "dispute.opened", `Dispute opened: "${c.title}"`, "An administrator will review the contract and contact both of you.", `/dashboard/contracts/${c.id}`);
+  await notify(other, "dispute.opened", { title: ["notif.disputeOpenedTitle", { title: c.title }], body: ["notif.disputeOpenedBody"] }, `/dashboard/contracts/${c.id}`);
   const admins = await db.select({ id: schema.userRoles.userId }).from(schema.userRoles).where(eq(schema.userRoles.role, "admin"));
-  for (const a of admins) await notify(a.id, "dispute.opened", `New dispute: "${c.title}"`, reason.slice(0, 300), "/admin/disputes", false);
+  for (const a of admins) await notify(a.id, "dispute.opened", { title: ["notif.disputeNewTitle", { title: c.title }], raw: reason.slice(0, 300) }, "/admin/disputes", false);
   return ok({ dispute: { id: d.id } }, 201);
 });

@@ -17,7 +17,8 @@ export async function loadContract(id: string, user: Pick<SessionUser, "id" | "r
 }
 
 export function assertStatus(c: Contract, allowed: Contract["status"][], action: string) {
-  if (!allowed.includes(c.status)) throw new HttpError(409, `You can't ${action} while the contract is ${c.status.replace(/_/g, " ")}`);
+  if (!allowed.includes(c.status)) throw new HttpError(409, `You can't ${action} while the contract is ${c.status.replace(/_/g, " ")}`, undefined,
+    ["errorsDyn.contractStatus", { action: `$t:errorsDyn.action_${action.replace(/ /g, "_")}`, status: `$t:labels.contractStatus.${c.status}` }]);
 }
 
 export async function contractDetail(id: string, user: Pick<SessionUser, "id" | "roles">) {

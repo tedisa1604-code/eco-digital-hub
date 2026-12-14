@@ -1,4 +1,5 @@
 import { Suspense } from "react";
 import { ForgotForm } from "@/components/auth/forms";
-export const metadata = { title: "Reset password" };
+import { getT } from "@/i18n/server";
+export async function generateMetadata() { return { title: (await getT())("auth.metaForgot") }; }
 export default function Page() { return <Suspense><ForgotForm /></Suspense>; }

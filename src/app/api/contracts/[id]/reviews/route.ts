@@ -17,6 +17,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     .onConflictDoNothing().returning();
   if (!r) throw new HttpError(409, "You've already reviewed this contract");
   await audit(user.id, "review.created", "review", r.id, { contractId: c.id });
-  await notify(revieweeId, "review.received", `New ${input.rating}-star review`, `${user.fullName} reviewed "${c.title}".`, `/dashboard/contracts/${c.id}`);
+  await notify(revieweeId, "review.received", { title: ["notif.reviewTitle", { n: input.rating }], body: ["notif.reviewBody", { name: user.fullName, title: c.title }] }, `/dashboard/contracts/${c.id}`);
   return ok({ review: { id: r.id } }, 201);
 });

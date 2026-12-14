@@ -17,7 +17,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     await tx.insert(schema.verificationRecords).values({ userId: id, type: "profile", status: approve ? "approved" : "rejected", notes, reviewedBy: admin.id });
   });
   await audit(admin.id, approve ? "admin.freelancer_verified" : "admin.freelancer_verification_rejected", "user", id);
-  await notify(id, "account.verification", approve ? "Your profile is verified" : "Profile verification not approved",
-    notes ?? (approve ? "A verified badge now shows on your profile." : "Please update your profile and contact support."), "/dashboard/freelancer/profile");
+  await notify(id, "account.verification", { title: [approve ? "notif.profileVerifiedTitle" : "notif.profileRejectedTitle"],
+    body: notes ? undefined : [approve ? "notif.profileVerifiedBody" : "notif.profileRejectedBody"], raw: notes }, "/dashboard/freelancer/profile");
   return ok({ verified: approve });
 });

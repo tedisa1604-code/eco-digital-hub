@@ -1,12 +1,43 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/poppins/700.css";
+import "@fontsource/noto-sans-ethiopic/400.css";
+import "@fontsource/noto-sans-ethiopic/500.css";
+import "@fontsource/noto-sans-ethiopic/600.css";
+import "@fontsource/noto-sans-ethiopic/700.css";
 import "./globals.css";
+import { getLocale, getMessages, getT } from "@/i18n/server";
+import { I18nProvider } from "@/i18n/client";
+import { LOCALES } from "@/i18n/config";
 
-export const metadata: Metadata = {
-  title: { default: "Eco Digital Hub — Connecting African Talent with Global Opportunities", template: "%s · Eco Digital Hub" },
-  description: "Discover skilled professionals, find meaningful projects, and grow your business through one trusted digital marketplace.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  const path = (await headers()).get("x-pathname") ?? "/";
+  const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
+  return {
+    metadataBase: new URL(base),
+    title: { default: t("meta.title"), template: `%s · ${t("brand.name")}` },
+    description: t("meta.description"),
+    alternates: { canonical: path }, // hreflang links are rendered in <head> below (Next drops their ?lang= query)
+    openGraph: { title: t("meta.title"), description: t("meta.description"), siteName: t("brand.name") },
+  };
+}
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#087C69" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body className="min-h-screen">{children}</body></html>;
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [locale, messages, h] = await Promise.all([getLocale(), getMessages(), headers()]);
+  const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
+  const url = `${base.replace(/\/$/, "")}${h.get("x-pathname") ?? "/"}`;
+  return (
+    <html lang={locale} dir="ltr">
+      <head>
+        {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={`${url}?lang=${l}`} />)}
+        <link rel="alternate" hrefLang="x-default" href={url} />
+      </head>
+      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}</I18nProvider></body>
+    </html>
+  );
 }

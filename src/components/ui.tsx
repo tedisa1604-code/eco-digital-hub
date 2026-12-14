@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TFn } from "@/i18n/core";
 
 export function Field({ label, htmlFor, error, hint, children, required }: {
   label: string; htmlFor: string; error?: string; hint?: string; children: ReactNode; required?: boolean;
@@ -58,23 +59,23 @@ export function Avatar({ name, url, size = 40 }: { name: string; url?: string | 
         style={{ width: size, height: size, fontSize: size * 0.38 }}>{initials}</span>;
 }
 
-export function Pagination({ page, pages, href }: { page: number; pages: number; href: (p: number) => string }) {
+export function Pagination({ page, pages, href, t }: { page: number; pages: number; href: (p: number) => string; t: TFn }) {
   if (pages <= 1) return null;
   return (
-    <nav aria-label="Pagination" className="mt-6 flex items-center justify-between gap-2">
-      {page > 1 ? <a className="btn-secondary" href={href(page - 1)}>← Previous</a> : <span />}
-      <span className="text-sm">Page {page} of {pages}</span>
-      {page < pages ? <a className="btn-secondary" href={href(page + 1)}>Next →</a> : <span />}
+    <nav aria-label={t("common.pagination")} className="mt-6 flex items-center justify-between gap-2">
+      {page > 1 ? <a className="btn-secondary" href={href(page - 1)}>{t("common.previous")}</a> : <span />}
+      <span className="text-sm">{t("common.pageOf", { page, pages })}</span>
+      {page < pages ? <a className="btn-secondary" href={href(page + 1)}>{t("common.nextPage")}</a> : <span />}
     </nav>
   );
 }
 
-export const timeAgo = (d: Date | string | null) => {
+/** Relative time in the active language, e.g. "3 hours ago". */
+export const timeAgo = (d: Date | string | null, t: TFn) => {
   if (!d) return "";
   const s = (Date.now() - new Date(d).getTime()) / 1000;
-  if (s < 60) return "just now";
-  const units: [number, string][] = [[60, "minute"], [3600, "hour"], [86400, "day"], [604800, "week"], [2592000, "month"], [31536000, "year"]];
-  let out = "";
-  for (let i = units.length - 1; i >= 0; i--) if (s >= units[i][0]) { const n = Math.floor(s / units[i][0]); out = `${n} ${units[i][1]}${n > 1 ? "s" : ""} ago`; break; }
-  return out;
+  if (s < 60) return t("time.justNow");
+  const units: [number, string][] = [[31536000, "year"], [2592000, "month"], [604800, "week"], [86400, "day"], [3600, "hour"], [60, "minute"]];
+  for (const [secs, unit] of units) if (s >= secs) { const n = Math.floor(s / secs); return t(`time.${unit}_${n === 1 ? "one" : "other"}`, { n }); }
+  return "";
 };

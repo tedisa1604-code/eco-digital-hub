@@ -95,7 +95,7 @@ Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/adm
 
 ## 6. Security and testing results
 
-- **Automated end-to-end suite: 38 of 38 passing**, run over HTTP against the production build and a real PostgreSQL database (`tests/journeys.test.ts`, `tests/stage2.test.ts`). The suite also runs on GitHub on every push.
+- **Automated suite: 61 of 61 passing** (38 journey tests + 23 language tests), run over HTTP against the production build and a real PostgreSQL database (`tests/journeys.test.ts`, `tests/stage2.test.ts`). The suite also runs on GitHub on every push.
   - Stage 2 journey: hire with milestones (bad totals rejected) → job closes automatically → accept → submit with a file → revision (feedback required) → approve → last milestone completes the contract → two-way reviews (duplicates and outsiders blocked) → report → admin hides. Plus: hourly hours within the weekly limit, decline and withdraw offers, dispute → admin resolution, messaging with attachments, read receipts, search and outsider blocking, support replies, cron secret, and every new page by role.
   - Client journey: register → verify → complete profile → post job (validation rejects bad input) → attach file → receive proposal → view → shortlist → interview → invite → shortlist freelancer.
   - Freelancer journey: register → profile, skills, portfolio → search with filters → save job → proposal (screening answers enforced, duplicates blocked) → edit → withdraw → notifications.
@@ -105,6 +105,27 @@ Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/adm
 - Production build (`next build`) and TypeScript strict typecheck pass.
 - I checked desktop and mobile layouts in a headless browser, and fixed two layout issues found during the check.
 - **Not done:** a formal WCAG 2.2 AA audit with assistive technology, load testing, and a third-party penetration test. All three are recommended before launch.
+
+## 6a. Multilingual support (English, አማርኛ, ትግርኛ)
+
+**Completed**
+- Language selector (English / አማርኛ / ትግርኛ) in the public header, mobile menu, sign-in and sign-up screens, dashboard top bar (desktop and mobile drawer), footer, and account settings.
+- Choice saved to the user's profile (`users.preferred_language`) when signed in, and in a cookie for visitors. It loads automatically on every device after login, a visitor's choice carries over when they sign up, and switching keeps any typed text on the page.
+- Every screen translated: public pages, sign in/up/reset/verify, onboarding wizard, job-post wizard, client and freelancer dashboards, proposals, contracts, messaging, reviews, support, notifications, security, settings, and the full admin area. 1,353 strings per language.
+- Server messages translated: all API errors, form validation messages (including messages that contain values), in-app notifications and emails (verify, reset, and all notification emails), each in the recipient's language.
+- Fonts: Poppins (English) and Noto Sans Ethiopic (Amharic, Tigrinya), self-hosted, with larger size and line height for Ge'ez script.
+- SEO: `<html lang>`, translated page titles and descriptions, and `hreflang` alternates on every page.
+- Database: safe additive migration `0002_preferred_language` (new enum and a nullable column; no existing data changed).
+- Tests: 23 new tests (translation-file checks, pages in each language, saved preference and login sync, translated errors and validation, notifications in the recipient's language, user content unchanged across languages). **61 of 61 passing.** 84 page checks in a headless browser (desktop 1280px and mobile 390px, all three languages, public and signed-in pages): no horizontal overflow, correct font per language.
+- Six local test accounts (English, Amharic, Tigrinya × client and freelancer) were created on the local test database only, not on the live site, so that no fake public profiles appear there.
+
+**Limitations**
+- Translations were written by me (an AI), not by a professional translator. A native Amharic and a native Tigrinya speaker should review them before launch, especially legal, payment and marketing text.
+- Content written by users (job posts, profiles, messages, reviews) and category names stored in the database stay in the language they were written in.
+- Notifications created before this update stay in English.
+- Emails are written in the right language but are not sent until an email service (SMTP) is configured.
+- Dates use the Gregorian calendar in every language; the Ethiopian calendar is not used.
+- Terms of Service and Privacy Policy are still placeholders in all three languages.
 
 ## 7. Remaining configuration requirements
 

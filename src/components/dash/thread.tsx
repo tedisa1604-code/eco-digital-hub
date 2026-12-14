@@ -2,13 +2,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { Alert } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { INTL_TAG } from "@/i18n/config";
 
 type Msg = { id: string; senderId: string; body: string; attachmentName: string | null; attachmentMime: string | null; hasAttachment: boolean; readAt: string | null; createdAt: string };
 
-const fmt = (d: string) => new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmt = (d: string, tag: string) => new Date(d).toLocaleString(tag, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Chat thread: loads history, then polls for new messages and read receipts every 3s while the tab is visible. */
 export function Thread({ conversationId, me, otherName }: { conversationId: string; me: string; otherName: string }) {
+  const { t, locale } = useT();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [read, setRead] = useState<Set<string>>(new Set());
   const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
@@ -43,22 +46,22 @@ export function Thread({ conversationId, me, otherName }: { conversationId: stri
       const r = await api<{ message: Msg }>(`/api/conversations/${conversationId}/messages`, { form: fd });
       setMsgs((p) => [...p, r.message]); last.current = r.message.createdAt as unknown as string;
       setText(""); setFileName(null); if (fileRef.current) fileRef.current.value = "";
-    } catch (er) { setErr(er instanceof Error ? er.message : "Failed to send"); } finally { setBusy(false); }
+    } catch (er) { setErr(er instanceof Error ? er.message : t("messages.failedSend")); } finally { setBusy(false); }
   }
 
   return (
     <div className="card flex h-[70vh] min-h-[420px] flex-col">
-      <div role="log" aria-live="polite" aria-label={`Conversation with ${otherName}`} className="flex-1 space-y-3 overflow-y-auto p-4">
-        {msgs.length === 0 && <p className="text-center text-sm text-slate-500">No messages yet. Say hello!</p>}
+      <div role="log" aria-live="polite" aria-label={t("messages.conversationWith", { name: otherName })} className="flex-1 space-y-3 overflow-y-auto p-4">
+        {msgs.length === 0 && <p className="text-center text-sm text-slate-500">{t("messages.sayHello")}</p>}
         {msgs.map((m) => {
           const mine = m.senderId === me;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm sm:max-w-[70%] ${mine ? "bg-brand text-white" : "bg-canvas text-navy"}`}>
-                <p className="sr-only">{mine ? "You" : otherName}:</p>
+                <p className="sr-only">{mine ? t("messages.you") : otherName}:</p>
                 {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
                 {m.hasAttachment && <a href={`/api/files/message/${m.id}`} className={`mt-1 block underline ${mine ? "text-white" : "text-brand"}`}>📎 {m.attachmentName}</a>}
-                <p className={`mt-1 text-[11px] ${mine ? "text-brand-light" : "text-slate-500"}`}>{fmt(m.createdAt)}{mine && (read.has(m.id) || m.readAt ? " · Read ✓✓" : " · Sent ✓")}</p>
+                <p className={`mt-1 text-[11px] ${mine ? "text-brand-light" : "text-slate-500"}`}>{fmt(m.createdAt, INTL_TAG[locale])}{mine && ` · ${read.has(m.id) || m.readAt ? t("messages.read") : t("messages.sent")}`}</p>
               </div>
             </div>);
         })}
@@ -67,16 +70,16 @@ export function Thread({ conversationId, me, otherName }: { conversationId: stri
       <form onSubmit={send} className="space-y-2 border-t border-slate-200 p-3">
         {err && <Alert>{err}</Alert>}
         <div className="flex items-end gap-2">
-          <label htmlFor="msg-body" className="sr-only">Write a message</label>
+          <label htmlFor="msg-body" className="sr-only">{t("messages.write")}</label>
           <textarea id="msg-body" rows={2} value={text} maxLength={5000} onChange={(e) => setText(e.target.value)} className="input resize-none"
-            placeholder="Write a message…" onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); (e.currentTarget.form as HTMLFormElement).requestSubmit(); } }} />
-          <label className="btn-secondary shrink-0 cursor-pointer px-3" title="Attach a file">
-            <span aria-hidden>📎</span><span className="sr-only">Attach a file</span>
+            placeholder={t("messages.writePlaceholder")} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); (e.currentTarget.form as HTMLFormElement).requestSubmit(); } }} />
+          <label className="btn-secondary shrink-0 cursor-pointer px-3" title={t("messages.attach")}>
+            <span aria-hidden>📎</span><span className="sr-only">{t("messages.attach")}</span>
             <input ref={fileRef} type="file" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} />
           </label>
-          <button className="btn-primary shrink-0" disabled={busy}>{busy ? "…" : "Send"}</button>
+          <button className="btn-primary shrink-0" disabled={busy}>{busy ? "…" : t("common.send")}</button>
         </div>
-        {fileName && <p className="text-xs">Attaching: {fileName}</p>}
+        {fileName && <p className="text-xs">{t("messages.attaching", { name: fileName })}</p>}
       </form>
     </div>
   );

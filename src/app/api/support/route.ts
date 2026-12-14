@@ -15,6 +15,6 @@ export const POST = handler(async (req) => {
   const [t] = await db.insert(schema.supportTickets).values({ userId: user.id, ...input }).returning();
   await audit(user.id, "support.ticket_opened", "support_ticket", t.id);
   const admins = await db.select({ id: schema.userRoles.userId }).from(schema.userRoles).where(eq(schema.userRoles.role, "admin"));
-  for (const a of admins) await notify(a.id, "support.new", `Support request: ${input.subject}`, input.body.slice(0, 200), "/admin/support", false);
+  for (const a of admins) await notify(a.id, "support.new", { title: ["notif.supportNewTitle", { subject: input.subject }], raw: input.body.slice(0, 200) }, "/admin/support", false);
   return ok({ ticket: { id: t.id } }, 201);
 });

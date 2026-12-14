@@ -12,6 +12,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   const [j] = await db.update(schema.jobs).set({ removedByAdmin: removed }).where(eq(schema.jobs.id, (await params).id)).returning();
   if (!j) throw new HttpError(404, "Job not found");
   await audit(admin.id, removed ? "admin.job_removed" : "admin.job_restored", "job", j.id, { reason });
-  await notify(j.clientId, "job.moderation", removed ? `Your job "${j.title}" was removed` : `Your job "${j.title}" was restored`, reason, `/dashboard/client/jobs/${j.id}`);
+  await notify(j.clientId, "job.moderation", { title: [removed ? "notif.jobRemovedTitle" : "notif.jobRestoredTitle", { title: j.title }], raw: reason }, `/dashboard/client/jobs/${j.id}`);
   return ok({ removed });
 });

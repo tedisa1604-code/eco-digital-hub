@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
-import { proposalEditSchema, clientProposalActionSchema, LABELS } from "@/lib/validators";
+import { proposalEditSchema, clientProposalActionSchema } from "@/lib/validators";
 import { audit, notify } from "@/lib/audit";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -51,13 +51,11 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
 
   if (job.clientId === user.id) {
     const { status } = await body(req, clientProposalActionSchema);
-    if (["withdrawn", "accepted", "rejected"].includes(p.status)) throw new HttpError(409, `This proposal is already ${p.status}`);
+    if (["withdrawn", "accepted", "rejected"].includes(p.status)) throw new HttpError(409, `This proposal is already ${p.status}`, undefined, [`errors.proposalIs_${p.status}`, {}]);
     await db.update(schema.proposals).set({ status, viewedAt: p.viewedAt ?? new Date() }).where(eq(schema.proposals.id, p.id));
     await audit(user.id, `proposal.${status}`, "proposal", p.id);
-    const msg = status === "rejected" ? `Your proposal for "${job.title}" was not selected.`
-      : status === "interviewing" ? `${user.fullName} would like to interview you for "${job.title}".`
-      : `Your proposal for "${job.title}" was shortlisted.`;
-    await notify(p.freelancerId, `proposal.${status}`, `Proposal ${LABELS.proposalStatus[status].toLowerCase()}`, msg, `/dashboard/freelancer/proposals`);
+    const bodyKey = status === "rejected" ? "notif.proposalRejectedBody" : status === "interviewing" ? "notif.proposalInterviewBody" : "notif.proposalShortlistedBody";
+    await notify(p.freelancerId, `proposal.${status}`, { title: ["notif.proposalStatusTitle", { status: `$t:labels.proposalStatus.${status}` }], body: [bodyKey, { name: user.fullName, title: job.title }] }, `/dashboard/freelancer/proposals`);
     return ok({ status });
   }
   throw new HttpError(404, "Proposal not found");

@@ -24,7 +24,8 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   });
   await audit(admin.id, `admin.dispute_${input.status}`, "dispute", d.id, { outcome: input.contractOutcome });
   for (const uid of [c.clientId, c.freelancerId])
-    await notify(uid, "dispute.update", input.status === "under_review" ? `Dispute under review: "${c.title}"` : `Dispute ${input.status}: "${c.title}"`,
-      input.resolution ?? "An administrator is reviewing the contract.", `/dashboard/contracts/${c.id}`);
+    await notify(uid, "dispute.update", {
+      title: input.status === "under_review" ? ["notif.disputeReviewTitle", { title: c.title }] : ["notif.disputeDecisionTitle", { status: `$t:labels.disputeStatus.${input.status}`, title: c.title }],
+      body: input.resolution ? undefined : ["notif.disputeReviewBody"], raw: input.resolution }, `/dashboard/contracts/${c.id}`);
   return ok({ status: input.status });
 });

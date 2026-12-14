@@ -25,7 +25,7 @@ export type Stored = { storageKey: string; fileName: string; mimeType: string; s
 
 export async function saveUpload(file: File, folder: string, opts: { imagesOnly?: boolean } = {}): Promise<Stored> {
   if (!(file instanceof File) || file.size === 0) throw new HttpError(400, "No file received");
-  if (file.size > MAX) throw new HttpError(413, `File is larger than ${MAX / 1024 / 1024} MB`);
+  if (file.size > MAX) throw new HttpError(413, `File is larger than ${MAX / 1024 / 1024} MB`, undefined, ["errorsDyn.fileTooLarge", { n: MAX / 1024 / 1024 }]);
   const buf = Buffer.from(await file.arrayBuffer());
   const sig = SIGNATURES.find((s) => s.test(buf));
   if (!sig) throw new HttpError(415, "Unsupported file type. Use PNG, JPG, WEBP, PDF, ZIP, DOCX, XLSX or PPTX.");

@@ -9,13 +9,15 @@ export const PW = "Str0ngPassw0rd!";
 
 export class Agent {
   cookie = "";
+  /** Visitor language cookie (edh_lang), sent with every request when set. */
+  lang = "";
   ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
   constructor(public origin = BASE) {}
   async req(method: string, path: string, body?: unknown, extra: RequestInit = {}) {
     const isForm = body instanceof FormData;
     const res = await fetch(BASE + path, {
       method, redirect: "manual",
-      headers: { ...(isForm || body === undefined ? {} : { "Content-Type": "application/json" }), Origin: this.origin, "X-Forwarded-For": this.ip, ...(this.cookie ? { Cookie: this.cookie } : {}) },
+      headers: { ...(isForm || body === undefined ? {} : { "Content-Type": "application/json" }), Origin: this.origin, "X-Forwarded-For": this.ip, ...(this.cookie || this.lang ? { Cookie: [this.cookie, this.lang && `edh_lang=${this.lang}`].filter(Boolean).join("; ") } : {}) },
       body: isForm ? body : body === undefined ? undefined : JSON.stringify(body), ...extra,
     });
     const set = res.headers.get("set-cookie");

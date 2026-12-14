@@ -32,9 +32,9 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     return status;
   });
   await audit(user.id, approve ? "contract.work_approved" : "contract.revision_requested", "contract", c.id, { submissionId: s.id });
-  await notify(c.freelancerId, approve ? "contract.work_approved" : "contract.revision_requested",
-    approve ? (next === "completed" ? `Contract completed: "${c.title}"` : `Work approved: "${c.title}"`) : `Revision requested: "${c.title}"`,
-    feedback ?? (approve ? "The client approved your work." : "The client asked for changes."), `/dashboard/contracts/${c.id}`);
-  if (next === "completed") await notify(c.clientId, "contract.completed", `Contract completed: "${c.title}"`, "Please leave a review for your freelancer.", `/dashboard/contracts/${c.id}`, false);
+  await notify(c.freelancerId, approve ? "contract.work_approved" : "contract.revision_requested", {
+    title: [approve ? (next === "completed" ? "notif.contractCompletedTitle" : "notif.workApprovedTitle") : "notif.revisionTitle", { title: c.title }],
+    body: feedback ? undefined : [approve ? "notif.workApprovedBody" : "notif.revisionBody"], raw: feedback }, `/dashboard/contracts/${c.id}`);
+  if (next === "completed") await notify(c.clientId, "contract.completed", { title: ["notif.contractCompletedTitle", { title: c.title }], body: ["notif.leaveReviewBody"] }, `/dashboard/contracts/${c.id}`, false);
   return ok({ contractStatus: next });
 });

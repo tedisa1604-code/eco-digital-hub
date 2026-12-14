@@ -1,12 +1,15 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { ZodError, type ZodTypeAny, type z } from "zod";
+import { ZodError, ZodIssueCode, type ZodErrorMap, type ZodTypeAny, type z } from "zod";
+import { getLocale } from "@/i18n/server";
+import { tFor, translateError, type Vars } from "@/i18n/translate";
 import { getCurrentUser, type Role, type SessionUser } from "./auth";
 import { rateLimit } from "./rate-limit";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string, public details?: unknown) { super(message); }
+  /** `i18n` gives a translation key + vars for messages that contain dynamic values; vars written "$t:key" are translated too. */
+  constructor(public status: number, message: string, public details?: unknown, public i18n?: [string, Vars]) { super(message); }
 }
 
 export const ok = (data: unknown, status = 200) => NextResponse.json(data, { status });
@@ -18,12 +21,23 @@ export function handler<C = unknown>(fn: (req: Request, ctx: C) => Promise<Respo
       if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) await assertSameOrigin(req);
       return await fn(req, ctx);
     } catch (e) {
-      if (e instanceof HttpError) return NextResponse.json({ error: e.message, details: e.details }, { status: e.status });
+      const locale = await getLocale().catch(() => "en" as const);
+      const tr = (m: string) => translateError(locale, m);
+      if (e instanceof HttpError) {
+        let msg = tr(e.message);
+        if (e.i18n) {
+          const t = tFor(locale); const [key, vars] = e.i18n;
+          msg = t(key, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, typeof v === "string" && v.startsWith("$t:") ? t(v.slice(3)) : v])));
+        }
+        return NextResponse.json({ error: msg, details: e.details }, { status: e.status });
+      }
       if (e instanceof ZodError) {
-        return NextResponse.json({ error: "Validation failed", details: e.flatten().fieldErrors }, { status: 422 });
+        const fields: Record<string, string[]> = {};
+        for (const [k, msgs] of Object.entries(e.flatten().fieldErrors)) fields[k] = (msgs as string[] | undefined ?? []).map(tr);
+        return NextResponse.json({ error: tr("Validation failed"), details: fields }, { status: 422 });
       }
       console.error("[api] unhandled", req.method, new URL(req.url).pathname, e);
-      return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
+      return NextResponse.json({ error: tr("Something went wrong") }, { status: 500 });
     }
   };
 }
@@ -38,10 +52,33 @@ async function assertSameOrigin(req: Request) {
   if (new URL(origin).host !== host) throw new HttpError(403, "Cross-site request blocked");
 }
 
+/** Zod messages in the user's language (custom messages in schemas are translated via the errors table). */
+export function localizedErrorMap(locale: Parameters<typeof tFor>[0]): ZodErrorMap {
+  const t = tFor(locale);
+  return (issue, ctx) => {
+    switch (issue.code) {
+      case ZodIssueCode.invalid_type:
+        return { message: issue.received === "undefined" || issue.received === "null" ? t("validation.required") : t("validation.invalid") };
+      case ZodIssueCode.too_small:
+        return { message: issue.type === "string" ? (Number(issue.minimum) <= 1 ? t("validation.required") : t("validation.minChars", { n: Number(issue.minimum) }))
+          : issue.type === "array" ? t("validation.minItems", { n: Number(issue.minimum) }) : t("validation.minNumber", { n: Number(issue.minimum) }) };
+      case ZodIssueCode.too_big:
+        return { message: issue.type === "string" ? t("validation.maxChars", { n: Number(issue.maximum) })
+          : issue.type === "array" ? t("validation.maxItems", { n: Number(issue.maximum) }) : t("validation.maxNumber", { n: Number(issue.maximum) }) };
+      case ZodIssueCode.invalid_string:
+        return { message: issue.validation === "email" ? t("validation.email") : issue.validation === "url" ? t("validation.url") : t("validation.invalid") };
+      case ZodIssueCode.invalid_enum_value: case ZodIssueCode.invalid_literal:
+        return { message: t("validation.invalidChoice") };
+      default:
+        return { message: ctx.defaultError };
+    }
+  };
+}
+
 export async function body<T extends ZodTypeAny>(req: Request, schema: T): Promise<z.infer<T>> {
   let json: unknown;
   try { json = await req.json(); } catch { throw new HttpError(400, "Invalid JSON body"); }
-  return schema.parse(json);
+  return schema.parse(json, { errorMap: localizedErrorMap(await getLocale()) });
 }
 
 export async function requireUser(opts: { roles?: Role[]; verified?: boolean } = {}): Promise<SessionUser> {

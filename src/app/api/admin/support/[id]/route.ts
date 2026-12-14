@@ -12,6 +12,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     .where(eq(schema.supportTickets.id, (await params).id)).returning();
   if (!t) throw new HttpError(404, "Ticket not found");
   await audit(admin.id, "admin.ticket_updated", "support_ticket", t.id, { status });
-  if (reply) await notify(t.userId, "support.reply", `Reply to: ${t.subject}`, reply.slice(0, 300), "/dashboard/support");
+  if (reply) await notify(t.userId, "support.reply", { title: ["notif.supportReplyTitle", { subject: t.subject }], raw: reply.slice(0, 300) }, "/dashboard/support");
   return ok({ status });
 });

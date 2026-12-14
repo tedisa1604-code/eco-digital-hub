@@ -13,7 +13,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   const data = await getJob((await params).id, { id: user.id, roles: [] });
   if (!data?.isOwner) throw new HttpError(404, "Job not found");
   const { status } = await body(req, jobStatusSchema);
-  if (!ALLOWED[data.job.status].includes(status)) throw new HttpError(409, `Can't change a ${data.job.status} job to ${status}`);
+  if (!ALLOWED[data.job.status].includes(status)) throw new HttpError(409, `Can't change a ${data.job.status} job to ${status}`, undefined, ["errorsDyn.jobStatus", { from: `$t:labels.jobStatus.${data.job.status}`, to: `$t:labels.jobStatus.${status}` }]);
   await db.update(schema.jobs).set({ status, ...(data.job.status === "draft" ? { publishedAt: new Date() } : {}) })
     .where(eq(schema.jobs.id, data.job.id));
   await audit(user.id, `job.${status}`, "job", data.job.id);

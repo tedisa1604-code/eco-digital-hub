@@ -4,7 +4,8 @@ import { pageUser } from "@/lib/session-guard";
 import { loadAccount, loadFreelancer } from "@/lib/profile";
 import { activeCategories } from "@/lib/categories";
 import { FreelancerWizard } from "@/components/onboarding/freelancer-wizard";
-export const metadata = { title: "Set up your profile" };
+import { getT } from "@/i18n/server";
+export async function generateMetadata() { return { title: (await getT())("onboarding.metaTitle") }; }
 export const dynamic = "force-dynamic";
 export default async function Onboarding() {
   const user = await pageUser("freelancer");

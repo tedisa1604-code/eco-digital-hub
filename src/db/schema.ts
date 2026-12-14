@@ -31,6 +31,7 @@ export const withdrawalStatusEnum = pgEnum("withdrawal_status", ["requested", "a
 export const disputeStatusEnum = pgEnum("dispute_status", ["open", "under_review", "resolved", "closed"]);
 export const verificationStatusEnum = pgEnum("verification_status", ["pending", "approved", "rejected"]);
 export const ticketStatusEnum = pgEnum("ticket_status", ["open", "in_progress", "resolved", "closed"]);
+export const languageEnum = pgEnum("language", ["en", "am", "ti"]);
 export const authTokenTypeEnum = pgEnum("auth_token_type", ["email_verification", "password_reset"]);
 
 const ts = {
@@ -54,6 +55,7 @@ export const users = pgTable("users", {
   status: userStatusEnum("status").notNull().default("active"),
   emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
   marketingConsent: boolean("marketing_consent").notNull().default(false),
+  preferredLanguage: languageEnum("preferred_language"),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   ...ts,

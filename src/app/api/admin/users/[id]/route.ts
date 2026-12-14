@@ -15,6 +15,6 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
   if (!u) throw new HttpError(404, "User not found");
   if (status !== "active") await destroyAllSessions(id);
   await audit(admin.id, `admin.user_${status}`, "user", id, { reason });
-  if (status === "active") await notify(id, "account.reactivated", "Your account is active again", reason);
+  if (status === "active") await notify(id, "account.reactivated", { title: ["notif.accountReactivatedTitle"], raw: reason });
   return ok({ status });
 });

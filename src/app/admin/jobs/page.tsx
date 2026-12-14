@@ -3,12 +3,14 @@ import { and, desc, eq, ilike, count, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { flat, qs, type SP } from "@/lib/params";
-import { formatMoney, LABELS } from "@/lib/validators";
+import { formatMoney } from "@/lib/validators";
+import { getT } from "@/i18n/server";
+
 import { Pagination, StatusBadge, timeAgo } from "@/components/ui";
 import { JobModeration } from "@/components/admin/actions";
 export const dynamic = "force-dynamic";
 export default async function AdminJobs({ searchParams }: { searchParams: SP }) {
-  await pageUser("admin");
+  const [, t] = await Promise.all([pageUser("admin"), getT()]);
   const raw = await flat(searchParams); const page = Math.max(1, Number(raw.page) || 1);
   const j = schema.jobs; const where: SQL[] = [];
   if (raw.q) where.push(ilike(j.title, `%${raw.q.replace(/[%_]/g, "")}%`));
@@ -20,20 +22,20 @@ export default async function AdminJobs({ searchParams }: { searchParams: SP }) 
     db.select({ total: count() }).from(j).where(and(...where)),
   ]);
   return (<div className="space-y-4">
-    <h1 className="text-2xl">Job management</h1>
+    <h1 className="text-2xl">{t("admin.jobsTitle")}</h1>
     <form className="card grid gap-3 p-4 sm:grid-cols-[1fr_160px_180px_auto]" role="search">
-      <label className="sr-only" htmlFor="jq">Search jobs</label><input id="jq" name="q" defaultValue={raw.q} placeholder="Job title" className="input" />
-      <label className="sr-only" htmlFor="js">Status</label><select id="js" name="status" defaultValue={raw.status ?? ""} className="input"><option value="">Any status</option>{Object.entries(LABELS.jobStatus).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="removed" value="1" defaultChecked={raw.removed === "1"} className="h-4 w-4 accent-brand" />Removed only</label>
-      <button className="btn-primary">Filter</button>
+      <label className="sr-only" htmlFor="jq">{t("admin.searchJobs")}</label><input id="jq" name="q" defaultValue={raw.q} placeholder={t("admin.jobTitle")} className="input" />
+      <label className="sr-only" htmlFor="js">{t("admin.status")}</label><select id="js" name="status" defaultValue={raw.status ?? ""} className="input"><option value="">{t("admin.anyStatus")}</option>{["draft", "open", "paused", "closed"].map((k) => <option key={k} value={k}>{t(`labels.jobStatus.${k}`)}</option>)}</select>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="removed" value="1" defaultChecked={raw.removed === "1"} className="h-4 w-4 accent-brand" />{t("admin.removedOnly")}</label>
+      <button className="btn-primary">{t("common.filter")}</button>
     </form>
     <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
-      <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">Job</th><th scope="col" className="p-3">Client</th><th scope="col" className="p-3">Status</th><th scope="col" className="p-3">Budget</th><th scope="col" className="p-3">Posted</th><th scope="col" className="p-3">Moderation</th></tr></thead>
+      <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("admin.job")}</th><th scope="col" className="p-3">{t("admin.client")}</th><th scope="col" className="p-3">{t("admin.status")}</th><th scope="col" className="p-3">{t("admin.budget")}</th><th scope="col" className="p-3">{t("admin.posted")}</th><th scope="col" className="p-3">{t("admin.moderation")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((r) => (
-        <tr key={r.id}><td className="p-3"><Link href={`/jobs/${r.id}`} className="font-semibold text-navy">{r.title}</Link>{r.removed && <span className="badge ml-2 bg-red-100 text-red-800">Removed</span>}</td>
-          <td className="p-3">{r.client}</td><td className="p-3"><StatusBadge status={r.status} /></td><td className="p-3">up to {formatMoney(r.max, r.cur)}</td><td className="p-3">{timeAgo(r.at)}</td>
+        <tr key={r.id}><td className="p-3"><Link href={`/jobs/${r.id}`} className="font-semibold text-navy">{r.title}</Link>{r.removed && <span className="badge ml-2 bg-red-100 text-red-800">{t("admin.removed")}</span>}</td>
+          <td className="p-3">{r.client}</td><td className="p-3"><StatusBadge status={r.status} label={t(`labels.jobStatus.${r.status}`)} /></td><td className="p-3">{t("admin.upTo", { amount: formatMoney(r.max, r.cur) })}</td><td className="p-3">{timeAgo(r.at, t)}</td>
           <td className="p-3"><JobModeration id={r.id} removed={r.removed} /></td></tr>))}</tbody>
     </table></div>
-    <Pagination page={page} pages={Math.max(1, Math.ceil(total / 25))} href={(p) => "/admin/jobs" + qs(raw, { page: p })} />
+    <Pagination page={page} pages={Math.max(1, Math.ceil(total / 25))} href={(p) => "/admin/jobs" + qs(raw, { page: p })} t={t} />
   </div>);
 }

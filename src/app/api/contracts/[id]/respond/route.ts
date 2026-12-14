@@ -18,8 +18,8 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     : { status: "cancelled", cancelledBy: user.id, cancelReason: reason ?? "Declined by freelancer" })
     .where(eq(schema.contracts.id, c.id));
   await audit(user.id, accept ? "contract.accepted" : "contract.declined", "contract", c.id);
-  await notify(c.clientId, accept ? "contract.accepted" : "contract.declined",
-    accept ? `Contract started: "${c.title}"` : `Offer declined: "${c.title}"`,
-    accept ? `${user.fullName} accepted your contract.` : `${user.fullName} declined.${reason ? " Reason: " + reason : ""}`, `/dashboard/contracts/${c.id}`);
+  await notify(c.clientId, accept ? "contract.accepted" : "contract.declined", {
+    title: [accept ? "notif.acceptedTitle" : "notif.declinedTitle", { title: c.title }],
+    body: [accept ? "notif.acceptedBody" : "notif.declinedBody", { name: user.fullName }], raw: !accept && reason ? reason : null }, `/dashboard/contracts/${c.id}`);
   return ok({ status: accept ? "active" : "cancelled" });
 });

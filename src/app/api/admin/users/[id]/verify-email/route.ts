@@ -12,6 +12,6 @@ export const POST = handler<Ctx>(async (_req, { params }) => {
     .where(and(eq(schema.users.id, id), isNull(schema.users.emailVerifiedAt))).returning({ id: schema.users.id });
   if (!u) throw new HttpError(409, "User not found or already verified");
   await audit(admin.id, "admin.email_verified", "user", id);
-  await notify(id, "account.verified", "Your email is verified", "You can now post jobs and submit proposals.", "/dashboard", false);
+  await notify(id, "account.verified", { title: ["notif.emailVerifiedTitle"], body: ["notif.emailVerifiedBody"] }, "/dashboard", false);
   return ok({ verified: true });
 });
