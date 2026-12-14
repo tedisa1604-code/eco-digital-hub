@@ -207,7 +207,8 @@
     "join": "Join Eco Digital Hub",
     "main": "Main",
     "mobile": "Mobile",
-    "homeAria": "Eco Digital Hub home"
+    "homeAria": "Eco Digital Hub home",
+    "pricing": "Pricing"
   },
   "footer": {
     "forClients": "For clients",
@@ -222,7 +223,9 @@
     "aboutUs": "About us",
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "pricing": "Pricing",
+    "contact": "Contact us"
   },
   "preview": {
     "banner": "Preview version — try it out and send feedback from Help & Support after signing up. Payments aren’t active."
@@ -1315,7 +1318,15 @@
     "replySent": "Reply sent:",
     "replyLabel": "Reply to user",
     "ticketStatus": "Ticket status",
-    "noSupport": "No support requests"
+    "noSupport": "No support requests",
+    "replyByEmail": "Reply by email",
+    "contactMessages": "Contact form messages",
+    "writtenIn": "written in {language}",
+    "member": "member",
+    "noContact": "No contact messages",
+    "memberRequests": "Member support requests",
+    "chapaTest": "Chapa test mode",
+    "chapaLive": "Confirmed by Chapa"
   },
   "notif": {
     "openCta": "Open Eco Digital Hub",
@@ -1366,7 +1377,12 @@
     "acceptedBody": "{name} accepted your contract.",
     "declinedTitle": "Offer declined: “{title}”",
     "declinedBody": "{name} declined.",
-    "reasonSuffix": "Reason: {reason}"
+    "reasonSuffix": "Reason: {reason}",
+    "contactNewTitle": "Contact form: {subject}",
+    "paymentFundedTitle": "Payment received: “{title}”",
+    "paymentFundedBody": "The client paid {amount} through Chapa. You can start or continue the work.",
+    "paymentConfirmedTitle": "Payment confirmed: “{title}”",
+    "paymentConfirmedBody": "Chapa confirmed your payment of {amount}."
   },
   "email": {
     "verifySubject": "Verify your Eco Digital Hub email",
@@ -1469,7 +1485,10 @@
     "Your previous submission is still waiting for the client's review": "Your previous submission is still waiting for the client's review",
     "proposalIs_withdrawn": "This proposal was withdrawn",
     "proposalIs_rejected": "This proposal was declined",
-    "proposalIs_accepted": "This proposal was already accepted"
+    "proposalIs_accepted": "This proposal was already accepted",
+    "Online payments aren't switched on yet": "Online payments aren't switched on yet",
+    "There is nothing to pay for this item": "There is nothing to pay for this item",
+    "The payment provider didn't respond. Please try again.": "The payment provider didn't respond. Please try again."
   },
   "errorsDyn": {
     "contractStatus": "You can’t {action} while the contract is {status}.",
@@ -1483,5 +1502,63 @@
     "action_respond": "respond to this offer",
     "action_review_work": "review work",
     "action_submit_work": "submit work"
+  },
+  "contactPage": {
+    "title": "Contact us",
+    "intro": "Questions about Eco Digital Hub, partnerships or press? Send us a message and our team will reply by email.",
+    "formTitle": "Send a message",
+    "name": "Your name",
+    "email": "Your email",
+    "subject": "Subject",
+    "message": "Message",
+    "messageHint": "At least 10 characters.",
+    "privacyNote": "We use your name and email only to answer this message.",
+    "send": "Send message",
+    "sent": "Thank you. Your message was sent, and we’ll reply by email.",
+    "membersTitle": "Already a member?",
+    "membersBody": "For help with a job, proposal or contract, use Help and support in your dashboard so we can see the details.",
+    "membersLink": "Go to Help and support",
+    "responseTitle": "When we reply",
+    "responseBody": "We usually reply within two working days, in the language you wrote in.",
+    "faqTitle": "Useful pages"
+  },
+  "pricingPage": {
+    "title": "Pricing",
+    "intro": "Joining Eco Digital Hub is free for clients and freelancers. These are the only fees, and they are always shown before you agree to a contract.",
+    "clientsTitle": "For clients",
+    "freelancersTitle": "For freelancers",
+    "free": "Free",
+    "clientFeeHint": "service fee added to each payment",
+    "freelancerFeeHint": "service fee taken from each payment you receive",
+    "noFee": "no service fee",
+    "client1": "Post as many jobs as you need",
+    "client2": "Receive and compare proposals",
+    "client3": "Message and interview freelancers",
+    "client4": "Contracts, milestones and reviews included",
+    "freelancer1": "Create a profile and portfolio",
+    "freelancer2": "Send proposals without paying for bids",
+    "freelancer3": "Get a verified badge after review",
+    "freelancer4": "Build your reputation with reviews",
+    "howTitle": "How payments work",
+    "howBody": "Clients pay for each milestone, or for a fixed-price contract, through Chapa (cards, Telebirr, CBE Birr and other Ethiopian methods). A payment only counts once Chapa confirms it.",
+    "currencies": "Prices can be set in Ethiopian Birr (ETB) or US Dollars (USD).",
+    "notLive": "Online payments are not switched on yet. Until they are, agree directly how payment will be made.",
+    "changes": "Fees can change; the fee shown when you agree to a contract is the one that applies.",
+    "questions": "Questions? Contact us."
+  },
+  "payments": {
+    "title": "Payments",
+    "notLive": "Online payments aren’t switched on yet. Agree directly how payment will be made.",
+    "testMode": "Test mode — no real money moves",
+    "clientIntro": "Pay securely through Chapa with a card, Telebirr, CBE Birr or another Ethiopian method. The freelancer is told as soon as Chapa confirms the payment.",
+    "freelancerIntro": "Payments made by the client appear here once Chapa confirms them.",
+    "payWithChapa": "Pay {amount} with Chapa",
+    "history": "Confirmed payments",
+    "paidOn": "Paid {date}",
+    "payoutNote": "Payments are received by Eco Digital Hub through Chapa. Transfers to freelancers are made by our team after the work is approved; automatic payouts are not available yet.",
+    "redirecting": "Opening Chapa…",
+    "confirmed": "Payment confirmed by Chapa. Thank you!",
+    "pending": "We haven’t received confirmation from Chapa yet. This page will show the payment once it’s confirmed — refresh in a minute.",
+    "failed": "The payment didn’t go through. No money was taken; you can try again."
   }
 }

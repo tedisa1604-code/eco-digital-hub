@@ -88,7 +88,12 @@ bcrypt (cost 12) password hashing · DB-backed sessions in httpOnly, SameSite=La
 - SEO: `<html lang>`, translated titles and descriptions, and `hreflang` links (`?lang=en|am|ti`, plus `x-default`) on every page.
 - API error messages are translated by looking up the exact English text in the `errors` table; messages with values use `errorsDyn.*` keys passed through `HttpError`'s fourth argument.
 
-## 9. Project layout
+## 9. Payments (Chapa)
+
+Off until `CHAPA_SECRET_KEY` is set. Optional: `CHAPA_WEBHOOK_SECRET` (needed for webhooks), `CHAPA_API_BASE` (tests point it at a fake server).
+Run the payment tests: start the app with `CHAPA_API_BASE=http://localhost:3199/v1 CHAPA_SECRET_KEY=CHASECK_TEST-fake CHAPA_WEBHOOK_SECRET=whsec-test`, then `TEST_CHAPA=1 npm test`.
+
+## 10. Project layout
 
 ```
 src/app/(public)/   landing, find work/talent, job and profile pages, auth pages

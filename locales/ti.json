@@ -207,7 +207,8 @@
     "join": "ናብ Eco Digital Hub ተጸንበሩ",
     "main": "ቀንዲ",
     "mobile": "ሞባይል",
-    "homeAria": "መበገሲ ገጽ Eco Digital Hub"
+    "homeAria": "መበገሲ ገጽ Eco Digital Hub",
+    "pricing": "ዋጋታት"
   },
   "footer": {
     "forClients": "ንዓማዊል",
@@ -222,7 +223,9 @@
     "aboutUs": "ብዛዕባና",
     "terms": "ውዕላት ኣገልግሎት",
     "privacy": "ፖሊሲ ብሕትውና",
-    "rights": "መሰል ብሕጊ ዝተሓለወ እዩ።"
+    "rights": "መሰል ብሕጊ ዝተሓለወ እዩ።",
+    "pricing": "ዋጋታት",
+    "contact": "ርኸቡና"
   },
   "preview": {
     "banner": "ናይ ፈተነ ሕታም — ፈትንዎ፤ ድሕሪ ምምዝጋብ ብ«ሓገዝን ደገፍን» ርእይቶኹም ስደዱ። ክፍሊታት ገና ኣይጀመሩን።"
@@ -1315,7 +1318,15 @@
     "replySent": "ዝተሰደደ መልሲ፦",
     "replyLabel": "ንተጠቃሚ መልሱ",
     "ticketStatus": "ኩነታት ሕቶ",
-    "noSupport": "ሕቶ ደገፍ የለን"
+    "noSupport": "ሕቶ ደገፍ የለን",
+    "replyByEmail": "ብኢመይል መልስ",
+    "contactMessages": "ካብ ቅጥዒ ርክብ ዝመጹ መልእኽትታት",
+    "writtenIn": "ብ{language} ዝተጻሕፈ",
+    "member": "ኣባል",
+    "noContact": "መልእኽቲ ርክብ የለን",
+    "memberRequests": "ሕቶታት ደገፍ ኣባላት",
+    "chapaTest": "ናይ Chapa ፈተነ ኩነታት",
+    "chapaLive": "ብChapa ዝተረጋገጹ"
   },
   "notif": {
     "openCta": "Eco Digital Hub ክፈት",
@@ -1366,7 +1377,12 @@
     "acceptedBody": "{name} ውዕልኩም ተቐቢሉ።",
     "declinedTitle": "ቅናሽ ኣይተቐበለን፦ «{title}»",
     "declinedBody": "{name} ኣይተቐበለን።",
-    "reasonSuffix": "ምኽንያት፦ {reason}"
+    "reasonSuffix": "ምኽንያት፦ {reason}",
+    "contactNewTitle": "ቅጥዒ ርክብ፦ {subject}",
+    "paymentFundedTitle": "ክፍሊት በጺሑ፦ «{title}»",
+    "paymentFundedBody": "እቲ ዓሚል {amount} ብChapa ከፊሉ። ስራሕ ክትጅምሩ ወይ ክትቕጽሉ ትኽእሉ ኢኹም።",
+    "paymentConfirmedTitle": "ክፍሊት ተረጋጊጹ፦ «{title}»",
+    "paymentConfirmedBody": "Chapa ክፍሊትኩም {amount} ኣረጋጊጹ።"
   },
   "email": {
     "verifySubject": "ኢመይል Eco Digital Hub ኣረጋግጹ",
@@ -1469,7 +1485,10 @@
     "Your previous submission is still waiting for the client's review": "ዘቕረብኩምዎ ቅድሚኡ ዝነበረ ስራሕ ገና ገምጋም ዓሚል ይጽበ ኣሎ",
     "proposalIs_withdrawn": "እዚ ፕሮፖዛል ተሰሒቡ",
     "proposalIs_rejected": "እዚ ፕሮፖዛል ተነጺጉ",
-    "proposalIs_accepted": "እዚ ፕሮፖዛል ኣቐዲሙ ተቐባልነት ረኺቡ"
+    "proposalIs_accepted": "እዚ ፕሮፖዛል ኣቐዲሙ ተቐባልነት ረኺቡ",
+    "Online payments aren't switched on yet": "ናይ ኦንላይን ክፍሊት ገና ኣይጀመረን",
+    "There is nothing to pay for this item": "ነዚ ዝኽፈል ነገር የለን",
+    "The payment provider didn't respond. Please try again.": "ኣቕራቢ ክፍሊት ኣይመለሰን። በጃኹም እንደገና ፈትኑ።"
   },
   "errorsDyn": {
     "contractStatus": "እቲ ውዕል ኣብ «{status}» ኩነታት ስለ ዘሎ {action} ኣይትኽእሉን።",
@@ -1483,5 +1502,63 @@
     "action_respond": "ነዚ ቅናሽ ክትምልሱ",
     "action_review_work": "ስራሕ ክትግምግሙ",
     "action_submit_work": "ስራሕ ከተቕርቡ"
+  },
+  "contactPage": {
+    "title": "ርኸቡና",
+    "intro": "ብዛዕባ Eco Digital Hub፣ ሽርክነት ወይ ሚድያ ሕቶ ኣለኩም? መልእኽቲ ስደዱልና፤ ጉጅለና ብኢመይል ክምልሰልኩም እዩ።",
+    "formTitle": "መልእኽቲ ስደዱ",
+    "name": "ሽምኩም",
+    "email": "ኢመይልኩም",
+    "subject": "ኣርእስቲ",
+    "message": "መልእኽቲ",
+    "messageHint": "እንተወሓደ 10 ፊደላት።",
+    "privacyNote": "ሽምኩምን ኢመይልኩምን ንዚ መልእኽቲ ንምምላስ ጥራይ ኢና እንጥቀመሉ።",
+    "send": "መልእኽቲ ስደድ",
+    "sent": "የቐንየልና። መልእኽትኹም ተሰዲዱ፤ ብኢመይል ክንምልሰልኩም ኢና።",
+    "membersTitle": "ኣባል ዲኹም?",
+    "membersBody": "ብዛዕባ ስራሕ፣ ፕሮፖዛል ወይ ውዕል ሓገዝ ንምርካብ ዝርዝሩ ክንርኢ ኣብ ዳሽቦርድኩም ዘሎ «ሓገዝን ደገፍን» ተጠቐሙ።",
+    "membersLink": "ናብ ሓገዝን ደገፍን ኪዱ",
+    "responseTitle": "መዓስ ንምልስ",
+    "responseBody": "መብዛሕትኡ ግዜ ኣብ ውሽጢ ክልተ መዓልታት ስራሕ፣ በቲ ዝጸሓፍኩምሉ ቋንቋ ንምልስ።",
+    "faqTitle": "ጠቐምቲ ገጻት"
+  },
+  "pricingPage": {
+    "title": "ዋጋታት",
+    "intro": "ናብ Eco Digital Hub ምጽንባር ንዓማዊልን ንፍሪላንሰራትን ብናጻ እዩ። ዘለዉ ክፍሊታት እዚኦም ጥራይ እዮም፤ ኣብ ውዕል ቅድሚ ምስምማዕኩም ድማ ኩሉ ግዜ ይርኣዩ።",
+    "clientsTitle": "ንዓማዊል",
+    "freelancersTitle": "ንፍሪላንሰራት",
+    "free": "ናጻ",
+    "clientFeeHint": "ኣብ ነፍሲ ወከፍ ክፍሊት ዝውሰኽ ክፍሊት ኣገልግሎት",
+    "freelancerFeeHint": "ካብ እትቕበልዎ ነፍሲ ወከፍ ክፍሊት ዝጎድል ክፍሊት ኣገልግሎት",
+    "noFee": "ክፍሊት ኣገልግሎት የለን",
+    "client1": "ዘድልየኩም ክንደይ ስራሓት ልጠፉ",
+    "client2": "ፕሮፖዛላት ተቐበሉን ኣነጻጽሩን",
+    "client3": "ንፍሪላንሰራት መልእኽቲ ስደዱን ቃለ መሕተት ግበሩን",
+    "client4": "ውዕላት፣ ደረጃታትን ገምጋማትን ተሓዊሶም ኣለዉ",
+    "freelancer1": "ፕሮፋይልን ናሙናታት ስራሕን ፍጠሩ",
+    "freelancer2": "ንምምልካት ከይከፈልኩም ፕሮፖዛላት ስደዱ",
+    "freelancer3": "ድሕሪ ገምጋም ምልክት ምርግጋጽ ርኸቡ",
+    "freelancer4": "ብገምጋማት ስምኩም ሃንጹ",
+    "howTitle": "ክፍሊታት ከመይ ይሰርሑ",
+    "howBody": "ዓማዊል ንነፍሲ ወከፍ ደረጃ ወይ ንውዕል ዝተወሰነ ዋጋ ብChapa (ካርድ፣ ቴሌብር፣ ሲቢኢ ብርን ካልኦት መንገድታት ክፍሊት ኢትዮጵያን) ይኸፍሉ። ሓደ ክፍሊት ዝቑጸር Chapa ምስ ኣረጋገጸ ጥራይ እዩ።",
+    "currencies": "ዋጋታት ብቅርሺ ኢትዮጵያ (ETB) ወይ ብዶላር ኣሜሪካ (USD) ክውሰኑ ይኽእሉ።",
+    "notLive": "ናይ ኦንላይን ክፍሊት ገና ኣይጀመረን። ክሳብ ዝጅምር ክፍሊት ብኸመይ ከም ዝፍጸም ብቐጥታ ተሰማምዑ።",
+    "changes": "ክፍሊታት ክቕየሩ ይኽእሉ፤ ዝትግበር ኣብ ውዕል ምስ ተሰማማዕኩም ዝተራእየ ክፍሊት እዩ።",
+    "questions": "ሕቶ ኣለኩም? ርኸቡና።"
+  },
+  "payments": {
+    "title": "ክፍሊታት",
+    "notLive": "ናይ ኦንላይን ክፍሊት ገና ኣይጀመረን። ክፍሊት ብኸመይ ከም ዝፍጸም ብቐጥታ ተሰማምዑ።",
+    "testMode": "ናይ ፈተነ ኩነታት — ሓቀኛ ገንዘብ ኣይንቀሳቐስን",
+    "clientIntro": "ብካርድ፣ ብቴሌብር፣ ብሲቢኢ ብር ወይ ብካልእ መንገዲ ክፍሊት ኢትዮጵያ ብChapa ብውሑስ መንገዲ ክፈሉ። Chapa ነቲ ክፍሊት ምስ ኣረጋገጸ እቲ ፍሪላንሰር ይሕበሮ።",
+    "freelancerIntro": "እቲ ዓሚል ዝፈጸሞም ክፍሊታት Chapa ምስ ኣረጋገጾም ኣብዚ ይርኣዩ።",
+    "payWithChapa": "{amount} ብChapa ክፈሉ",
+    "history": "ዝተረጋገጹ ክፍሊታት",
+    "paidOn": "ዝተኸፍለ {date}",
+    "payoutNote": "ክፍሊታት ብChapa ናብ Eco Digital Hub ይበጽሑ። ናብ ፍሪላንሰራት ዝግበሩ ምስግጋራት ድሕሪ ስራሕ ምጽዳቑ ብጉጅለና ይፍጸሙ፤ ኣውቶማቲክ ክፍሊት ገና ኣይጀመረን።",
+    "redirecting": "Chapa ይኽፈት ኣሎ…",
+    "confirmed": "ክፍሊት ብChapa ተረጋጊጹ። የቐንየልና!",
+    "pending": "ካብ Chapa ገና ምርግጋጽ ኣይበጽሓናን። ክፍሊት ምስ ተረጋገጸ ኣብዚ ክርአ እዩ — ድሕሪ ሓደ ደቒቕ ገጽ ኣሐድሱ።",
+    "failed": "ክፍሊት ኣይተዓወተን። ዝኾነ ገንዘብ ኣይተወስደን፤ እንደገና ክትፍትኑ ትኽእሉ ኢኹም።"
   }
 }

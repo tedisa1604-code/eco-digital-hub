@@ -16,7 +16,7 @@ export const GET = handler(async (req) => {
     gte(schema.contracts.deadline, today), lte(schema.contracts.deadline, soon)));
   for (const c of due) {
     for (const uid of [c.clientId, c.freelancerId])
-      await notify(uid, "contract.deadline", { title: ["notif.deadlineTitle", { title: c.title }], body: ["notif.deadlineBody", { date: c.deadline }] }, `/dashboard/contracts/${c.id}`);
+      await notify(uid, "contract.deadline", { title: ["notif.deadlineTitle", { title: c.title }], body: ["notif.deadlineBody", { date: `$d:${c.deadline}` }] }, `/dashboard/contracts/${c.id}`);
     await db.update(schema.contracts).set({ deadlineReminderSentAt: new Date() }).where(eq(schema.contracts.id, c.id));
   }
   return ok({ reminded: due.length });

@@ -4,6 +4,7 @@ import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { submissionReviewSchema } from "@/lib/validators";
 import { loadContract, assertStatus } from "@/lib/contracts";
 import { audit, notify } from "@/lib/audit";
+import { milestoneIsFunded } from "@/lib/payments/service";
 
 type Ctx = { params: Promise<{ id: string; sid: string }> };
 /** Client approves submitted work or requests a revision. */
@@ -17,10 +18,11 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   if (!s || s.status !== "submitted") throw new HttpError(404, "Submission not found or already reviewed");
   const { approve, feedback } = await body(req, submissionReviewSchema);
 
+  const funded = s.milestoneId ? await milestoneIsFunded(s.milestoneId) : false;
   const next = await db.transaction(async (tx) => {
     await tx.update(schema.workSubmissions).set({ status: approve ? "approved" : "revision_requested", clientFeedback: feedback ?? null })
       .where(eq(schema.workSubmissions.id, s.id));
-    if (s.milestoneId) await tx.update(schema.milestones).set({ status: approve ? "approved" : "pending" }).where(eq(schema.milestones.id, s.milestoneId));
+    if (s.milestoneId) await tx.update(schema.milestones).set({ status: approve ? "approved" : funded ? "funded" : "pending" }).where(eq(schema.milestones.id, s.milestoneId));
     let status: typeof c.status = approve ? "active" : "revision_requested";
     if (approve && c.paymentType === "fixed") status = "completed";
     if (approve && c.paymentType === "milestone") {

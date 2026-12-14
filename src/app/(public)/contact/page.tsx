@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { getT } from "@/i18n/server";
+import { getCurrentUser } from "@/lib/auth";
+import { ContactForm } from "@/components/contact-form";
+
+export async function generateMetadata() { return { title: (await getT())("contactPage.title") }; }
+
+export default async function Page() {
+  const [t, user] = await Promise.all([getT(), getCurrentUser()]);
+  return (
+    <div className="container-page max-w-4xl py-12">
+      <h1 className="text-3xl">{t("contactPage.title")}</h1>
+      <p className="mt-3 max-w-2xl leading-relaxed">{t("contactPage.intro")}</p>
+      <div className="mt-8 grid gap-8 md:grid-cols-[1fr_280px]">
+        <ContactForm name={user?.fullName ?? ""} email={user?.email ?? ""} />
+        <aside className="space-y-4 text-sm">
+          <div className="card p-5"><h2 className="text-base">{t("contactPage.membersTitle")}</h2><p className="mt-2">{t("contactPage.membersBody")}</p>
+            <Link href={user ? "/dashboard/support" : "/login"} className="mt-3 inline-block font-semibold text-brand">{t("contactPage.membersLink")} →</Link></div>
+          <div className="card p-5"><h2 className="text-base">{t("contactPage.responseTitle")}</h2><p className="mt-2">{t("contactPage.responseBody")}</p></div>
+          <div className="card p-5"><h2 className="text-base">{t("contactPage.faqTitle")}</h2>
+            <ul className="mt-2 space-y-1"><li><Link href="/how-it-works" className="text-brand">{t("nav.howItWorks")}</Link></li><li><Link href="/pricing" className="text-brand">{t("nav.pricing")}</Link></li></ul></div>
+        </aside>
+      </div>
+    </div>
+  );
+}

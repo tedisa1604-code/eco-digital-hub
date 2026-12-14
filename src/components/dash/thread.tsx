@@ -3,11 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { Alert } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import { INTL_TAG } from "@/i18n/config";
+import { formatDateTime } from "@/i18n/dates";
 
 type Msg = { id: string; senderId: string; body: string; attachmentName: string | null; attachmentMime: string | null; hasAttachment: boolean; readAt: string | null; createdAt: string };
 
-const fmt = (d: string, tag: string) => new Date(d).toLocaleString(tag, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Chat thread: loads history, then polls for new messages and read receipts every 3s while the tab is visible. */
 export function Thread({ conversationId, me, otherName }: { conversationId: string; me: string; otherName: string }) {
@@ -61,7 +60,7 @@ export function Thread({ conversationId, me, otherName }: { conversationId: stri
                 <p className="sr-only">{mine ? t("messages.you") : otherName}:</p>
                 {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
                 {m.hasAttachment && <a href={`/api/files/message/${m.id}`} className={`mt-1 block underline ${mine ? "text-white" : "text-brand"}`}>📎 {m.attachmentName}</a>}
-                <p className={`mt-1 text-[11px] ${mine ? "text-brand-light" : "text-slate-500"}`}>{fmt(m.createdAt, INTL_TAG[locale])}{mine && ` · ${read.has(m.id) || m.readAt ? t("messages.read") : t("messages.sent")}`}</p>
+                <p className={`mt-1 text-[11px] ${mine ? "text-brand-light" : "text-slate-500"}`}>{formatDateTime(m.createdAt, locale)}{mine && ` · ${read.has(m.id) || m.readAt ? t("messages.read") : t("messages.sent")}`}</p>
               </div>
             </div>);
         })}

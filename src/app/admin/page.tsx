@@ -4,13 +4,15 @@ import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { Stat, StatusBadge, timeAgo } from "@/components/ui";
 import { getT } from "@/i18n/server";
+import { chapaEnabled, chapaTestMode } from "@/lib/payments/chapa";
 
 export const dynamic = "force-dynamic";
 export default async function AdminOverview() {
   const [, t] = await Promise.all([pageUser("admin"), getT()]);
   const u = schema.users, j = schema.jobs;
   const week = new Date(Date.now() - 7 * 864e5);
-  const [[openDisputes]] = await Promise.all([db.select({ n: count() }).from(schema.disputes).where(sql`${schema.disputes.status} in ('open','under_review')`)]);
+  const [[openDisputes], [paid]] = await Promise.all([db.select({ n: count() }).from(schema.disputes).where(sql`${schema.disputes.status} in ('open','under_review')`),
+    db.select({ n: count() }).from(schema.payments).where(eq(schema.payments.status, "completed"))]);
   const [[users], [clients], [fls], [newUsers], [openJobs], [proposals], [contracts], [pendingVerify], recentUsers, activity] = await Promise.all([
     db.select({ n: count() }).from(u), db.select({ n: count() }).from(u).where(eq(u.primaryRole, "client")),
     db.select({ n: count() }).from(u).where(eq(u.primaryRole, "freelancer")), db.select({ n: count() }).from(u).where(gte(u.createdAt, week)),
@@ -26,7 +28,8 @@ export default async function AdminOverview() {
       <Stat label={t("admin.totalUsers")} value={users.n} hint={t("admin.newThisWeek", { n: newUsers.n })} /><Stat label={t("admin.clients")} value={clients.n} /><Stat label={t("admin.freelancers")} value={fls.n} />
       <Stat label={t("admin.awaitingVerification")} value={pendingVerify.n} hint={t("admin.withProfile")} />
       <Stat label={t("admin.openJobs")} value={openJobs.n} /><Stat label={t("admin.proposals")} value={proposals.n} /><Stat label={t("admin.contracts")} value={contracts.n} hint={t("admin.openDisputes", { n: openDisputes.n })} />
-      <Stat label={t("admin.payments")} value={t("admin.notLive")} hint={t("admin.noProvider")} />
+      {chapaEnabled() ? <Stat label={t("admin.payments")} value={paid.n} hint={t(chapaTestMode() ? "admin.chapaTest" : "admin.chapaLive")} />
+        : <Stat label={t("admin.payments")} value={t("admin.notLive")} hint={t("admin.noProvider")} />}
     </div>
     <div className="grid gap-6 xl:grid-cols-2">
       <section className="card p-5" aria-labelledby="nu-h"><div className="mb-3 flex justify-between"><h2 id="nu-h" className="text-lg">{t("admin.newestUsers")}</h2><Link href="/admin/users" className="text-sm text-brand">{t("admin.allUsers")}</Link></div>

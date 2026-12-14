@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { DateInput } from "@/components/date-input";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/client";
 import { formatMoney } from "@/lib/validators";
@@ -128,7 +129,7 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
         <textarea id="desc" rows={10} value={v.description} onChange={(e) => set("description", e.target.value)} maxLength={20000} className="input" placeholder={t("jobWizard.descPlaceholder")} />
         <p className="mt-1 text-xs text-slate-500">{v.description.trim().length < 30 ? t("jobWizard.descMin", { n: v.description.trim().length }) : t("jobWizard.descCount", { n: v.description.length })}</p>
         <label htmlFor="due" className="label mt-6">{t("jobWizard.due")}</label>
-        <input id="due" type="date" value={v.expectedDeliveryDate} onChange={(e) => set("expectedDeliveryDate", e.target.value)} className="input h-12 w-60" />
+        <DateInput id="due" value={v.expectedDeliveryDate} onValueChange={(val) => set("expectedDeliveryDate", val)} className="input h-12 w-60" />
         <fieldset className="mt-6"><legend className="label">{t("jobWizard.questions")}</legend>
           <div className="space-y-2">{v.screeningQuestions.map((q, n) => (
             <div key={n} className="flex gap-2"><label htmlFor={`sq${n}`} className="sr-only">{t("jobWizard.question", { n: n + 1 })}</label>

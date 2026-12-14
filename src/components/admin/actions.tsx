@@ -108,3 +108,18 @@ export function TicketReply({ id, status }: { id: string; status: string }) {
       <button className="btn-primary min-h-[36px] py-1" disabled={a.busy}>{t("common.save")}</button></div>
   </form>);
 }
+
+/** Status for a public contact-form message. Replies go by email from the admin's own mailbox. */
+export function ContactStatus({ id, status, email, subject }: { id: string; status: string; email: string; subject: string }) {
+  const { t } = useT();
+  const a = useAct();
+  return (<div className="flex flex-wrap items-center gap-2">
+    {a.err && <p role="alert" className="w-full text-xs text-red-700">{a.err}</p>}
+    <a className="btn-secondary min-h-[32px] px-2 py-1 text-xs no-underline" href={`mailto:${email}?subject=${encodeURIComponent(`Re: ${subject}`)}`}>{t("admin.replyByEmail")}</a>
+    <label className="sr-only" htmlFor={`cs-${id}`}>{t("admin.ticketStatus")}</label>
+    <select id={`cs-${id}`} className="input w-auto py-1 text-xs" defaultValue={status} disabled={a.busy}
+      onChange={(e) => { const v = e.target.value; a.run(() => api(`/api/admin/contact/${id}`, { method: "PATCH", body: { status: v } })); }}>
+      {["open", "in_progress", "resolved", "closed"].map((s) => <option key={s} value={s}>{t(`labels.ticketStatus.${s}`)}</option>)}
+    </select>
+  </div>);
+}

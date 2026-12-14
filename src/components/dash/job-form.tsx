@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { DateInput } from "@/components/date-input";
 import { api, ApiError } from "@/lib/client";
 import { useT } from "@/i18n/client";
 import { Alert, Field } from "@/components/ui";
@@ -73,7 +74,7 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("jobForm.deliveryDate")} htmlFor="expectedDeliveryDate" error={e("expectedDeliveryDate")}>
-          <input id="expectedDeliveryDate" name="expectedDeliveryDate" type="date" defaultValue={initial.expectedDeliveryDate ?? ""} className="input" /></Field>
+          <DateInput id="expectedDeliveryDate" name="expectedDeliveryDate" defaultValue={initial.expectedDeliveryDate ?? ""} /></Field>
         <Field label={t("jobForm.freelancersNeeded")} htmlFor="freelancersNeeded" error={e("freelancersNeeded")}>
           <input id="freelancersNeeded" name="freelancersNeeded" type="number" min="1" max="50" defaultValue={initial.freelancersNeeded ?? 1} className="input" /></Field>
       </div>

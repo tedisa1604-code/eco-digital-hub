@@ -5,12 +5,14 @@ import { clientIp } from "./auth";
 import { sendEmail, appUrl } from "./email";
 import { tFor, type Vars } from "@/i18n/translate";
 import { DEFAULT_LOCALE } from "@/i18n/config";
+import { formatDate } from "@/i18n/dates";
 
 export async function audit(actorId: string | null, action: string, entityType?: string, entityId?: string, meta?: unknown) {
   await db.insert(schema.auditLogs).values({ actorId, action, entityType, entityId, meta: meta ?? null, ip: await clientIp() });
 }
 
-/** A translatable piece of text: [key, vars]. Var values written as "$t:some.key" are translated too (e.g. status labels). */
+/** A translatable piece of text: [key, vars]. Var values written as "$t:some.key" are translated too (e.g. status labels);
+ *  "$d:2026-12-21" is shown as a date in the recipient's calendar. */
 export type Msg = [string, Vars?];
 export type NotifyContent = { title: Msg; body?: Msg; raw?: string | null };
 
@@ -21,9 +23,10 @@ export type NotifyContent = { title: Msg; body?: Msg; raw?: string | null };
 export async function notify(userId: string, type: string, content: NotifyContent, link?: string, email = true) {
   const [u] = await db.select({ email: schema.users.email, lang: schema.users.preferredLanguage }).from(schema.users).where(eq(schema.users.id, userId));
   if (!u) return;
-  const t = tFor(u.lang ?? DEFAULT_LOCALE);
+  const locale = u.lang ?? DEFAULT_LOCALE;
+  const t = tFor(locale);
   const render = ([key, vars]: Msg) => t(key, vars && Object.fromEntries(Object.entries(vars).map(([k, v]) =>
-    [k, typeof v === "string" && v.startsWith("$t:") ? t(v.slice(3)) : v])));
+    [k, typeof v === "string" && v.startsWith("$t:") ? t(v.slice(3)) : typeof v === "string" && v.startsWith("$d:") ? formatDate(v.slice(3), locale) : v])));
   const title = render(content.title);
   const body = [content.body ? render(content.body) : null, content.raw?.trim() || null].filter(Boolean).join("\n") || null;
   await db.insert(schema.notifications).values({ userId, type, title, body, link });

@@ -186,7 +186,7 @@ describe("Client, freelancer and admin journeys", () => {
   });
 
   it("freelancer search: finds the freelancer by skill and rate", async () => {
-    const r = await new Agent().get(`/api/freelancers?skill=WordPress&currency=USD&maxRate=25`);
+    const r = await new Agent().get(`/api/freelancers?skill=WordPress&currency=USD&maxRate=25&sort=newest`);
     expect(r.data.items.map((f: any) => f.id)).toContain(fl.id);
     expect((await new Agent().get(`/api/freelancers/${fl.id}`)).data.portfolio).toHaveLength(1);
   });

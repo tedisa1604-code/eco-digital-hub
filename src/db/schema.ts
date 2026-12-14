@@ -373,8 +373,11 @@ export const payments = pgTable("payments", {
   currency: currencyEnum("currency").notNull(),
   provider: varchar("provider", { length: 40 }).notNull(),
   providerRef: varchar("provider_ref", { length: 200 }).unique(),
-  // Only set to completed by a verified provider webhook — never by the client.
+  // Only set to completed after the provider's own verify API confirms it — never by the client.
   status: paymentStatusEnum("status").notNull().default("pending"),
+  checkoutUrl: text("checkout_url"),
+  providerReference: varchar("provider_reference", { length: 200 }),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
   ...ts,
 }, (t) => [index("payments_contract_idx").on(t.contractId)]);
 
@@ -460,6 +463,20 @@ export const supportTickets = pgTable("support_tickets", {
   repliedBy: uuid("replied_by").references(() => users.id),
   ...ts,
 });
+
+/** Messages from the public Contact page (visitors don't need an account). */
+export const contactMessages = pgTable("contact_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  name: varchar("name", { length: 120 }).notNull(),
+  email: varchar("email", { length: 254 }).notNull(),
+  subject: varchar("subject", { length: 200 }).notNull(),
+  body: text("body").notNull(),
+  language: languageEnum("language").notNull().default("en"),
+  status: ticketStatusEnum("status").notNull().default("open"),
+  ip: varchar("ip", { length: 64 }),
+  ...ts,
+}, (t) => [index("contact_messages_created_idx").on(t.createdAt)]);
 
 export const auditLogs = pgTable("audit_logs", {
   id: uuid("id").primaryKey().defaultRandom(),

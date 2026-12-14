@@ -5,14 +5,15 @@ import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getJob } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
+import { formatDate, formatYear } from "@/i18n/dates";
 import { Alert, StatusBadge, timeAgo } from "@/components/ui";
 import { SaveJobButton, WithdrawButton } from "@/components/market/job-actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
-  const [user, t] = await Promise.all([getCurrentUser(), getT()]);
+  const [user, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
   const data = await getJob((await params).id, user);
   if (!data) notFound();
   const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires } = data;
@@ -42,7 +43,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               <div><dt className="text-slate-500">{t("job.type")}</dt><dd className="font-semibold text-navy">{t(`labels.projectType.${job.projectType}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.experience")}</dt><dd className="font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.duration")}</dt><dd className="font-semibold text-navy">{t(`labels.duration.${job.duration}`)}</dd></div>
-              {job.expectedDeliveryDate && <div><dt className="text-slate-500">{t("job.deliverBy")}</dt><dd className="font-semibold text-navy">{job.expectedDeliveryDate}</dd></div>}
+              {job.expectedDeliveryDate && <div><dt className="text-slate-500">{t("job.deliverBy")}</dt><dd className="font-semibold text-navy">{formatDate(job.expectedDeliveryDate, locale)}</dd></div>}
               <div><dt className="text-slate-500">{t("job.freelancersNeeded")}</dt><dd className="font-semibold text-navy">{job.freelancersNeeded}</dd></div>
             </dl>
             <h2 className="mt-6 text-lg">{t("job.description")}</h2>
@@ -78,7 +79,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <p>{[client.city, client.country].filter(Boolean).join(", ") || t("job.locationHidden")}</p>
             <p className="mt-1">{client.emailVerifiedAt ? t("job.emailVerified") : t("job.emailNotVerified")}</p>
             <p className="mt-1">{clientRating.avg ? t("job.clientRating", { r: clientRating.avg, n: clientRating.n }) : t("job.noReviews")}</p>
-            <p className="mt-1">{t("job.clientStats", { jobs: clientJobs, hires: clientHires, year: new Date(client.createdAt).getFullYear() })}</p>
+            <p className="mt-1">{t("job.clientStats", { jobs: clientJobs, hires: clientHires, year: formatYear(client.createdAt, locale) })}</p>
           </div>
         </aside>
       </div>

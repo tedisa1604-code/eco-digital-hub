@@ -1,0 +1,96 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { and, eq, inArray } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { HttpError } from "@/lib/api";
+import { appUrl } from "@/lib/email";
+import { audit, notify } from "@/lib/audit";
+import * as chapa from "./chapa";
+
+const FUNDABLE = ["active", "submitted_for_review", "revision_requested"] as const;
+
+/** What the client can pay for right now: each unpaid milestone, or the whole amount of a fixed-price contract. */
+export async function payableItems(contractId: string) {
+  const [c] = await db.select().from(schema.contracts).where(eq(schema.contracts.id, contractId));
+  if (!c || !FUNDABLE.includes(c.status as (typeof FUNDABLE)[number]) || c.paymentType === "hourly") return [];
+  const done = await db.select({ milestoneId: schema.payments.milestoneId }).from(schema.payments)
+    .where(and(eq(schema.payments.contractId, c.id), eq(schema.payments.status, "completed")));
+  if (c.paymentType === "milestone") {
+    const paid = new Set(done.map((d) => d.milestoneId));
+    const ms = await db.select().from(schema.milestones).where(and(eq(schema.milestones.contractId, c.id), inArray(schema.milestones.status, ["pending", "submitted"])));
+    return ms.filter((m) => !paid.has(m.id)).map((m) => ({ milestoneId: m.id as string | null, amount: m.amount, title: m.title }));
+  }
+  return done.length ? [] : [{ milestoneId: null as string | null, amount: c.amount, title: c.title }];
+}
+
+export async function startCheckout(contractId: string, milestoneId: string | null, user: { id: string; email: string; fullName: string }) {
+  if (!chapa.chapaEnabled()) throw new HttpError(503, "Online payments aren't switched on yet");
+  const [c] = await db.select().from(schema.contracts).where(eq(schema.contracts.id, contractId));
+  if (!c || c.clientId !== user.id) throw new HttpError(404, "Contract not found");
+  const item = (await payableItems(c.id)).find((i) => i.milestoneId === milestoneId);
+  if (!item) throw new HttpError(409, "There is nothing to pay for this item");
+
+  const txRef = `edh-${randomBytes(9).toString("base64url")}`;
+  const [p] = await db.insert(schema.payments).values({
+    contractId: c.id, milestoneId, payerId: user.id, amount: item.amount, currency: c.currency, provider: "chapa", providerRef: txRef, status: "pending",
+  }).returning();
+  const [first, ...rest] = user.fullName.trim().split(/\s+/);
+  try {
+    const { checkoutUrl } = await chapa.initialize({
+      txRef, amount: Number(item.amount).toFixed(2), currency: c.currency, email: user.email, firstName: first || "Client", lastName: rest.join(" ") || "-",
+      title: "Eco Digital Hub", description: `Contract payment ${txRef}`,
+      callbackUrl: appUrl("/api/webhooks/chapa/callback"), returnUrl: appUrl(`/dashboard/contracts/${c.id}?payment=${txRef}`),
+    });
+    await db.update(schema.payments).set({ checkoutUrl }).where(eq(schema.payments.id, p.id));
+    await audit(user.id, "payment.checkout_started", "payment", p.id, { contractId: c.id, milestoneId, amount: item.amount, currency: c.currency });
+    return { checkoutUrl, txRef };
+  } catch {
+    await db.update(schema.payments).set({ status: "failed" }).where(eq(schema.payments.id, p.id));
+    throw new HttpError(502, "The payment provider didn't respond. Please try again.");
+  }
+}
+
+/**
+ * Asks Chapa whether a payment went through. Only a "success" with the exact amount and currency
+ * marks it completed. Safe to call many times (return page, callback, webhook retries).
+ */
+export async function confirmPayment(txRef: string): Promise<"completed" | "failed" | "pending" | "unknown"> {
+  const [p] = await db.select().from(schema.payments).where(eq(schema.payments.providerRef, txRef));
+  if (!p) return "unknown";
+  if (p.status === "completed" || p.status === "refunded") return "completed";
+  if (!chapa.chapaEnabled()) return "pending";
+  const v = await chapa.verify(txRef);
+  if (v.status === "failed") { await db.update(schema.payments).set({ status: "failed" }).where(and(eq(schema.payments.id, p.id), eq(schema.payments.status, "pending"))); return "failed"; }
+  if (v.status !== "success") return "pending";
+  if (!chapa.sameAmount(v.amount, p.amount) || v.currency !== p.currency) {
+    console.error("[payments] amount/currency mismatch", txRef, v.amount, v.currency);
+    await audit(null, "payment.mismatch", "payment", p.id, { expected: [p.amount, p.currency], got: [v.amount, v.currency] });
+    return "pending";
+  }
+  const changed = await db.transaction(async (tx) => {
+    const upd = await tx.update(schema.payments).set({ status: "completed", verifiedAt: new Date(), providerReference: v.reference })
+      .where(and(eq(schema.payments.id, p.id), eq(schema.payments.status, "pending"))).returning({ id: schema.payments.id });
+    if (!upd.length) return false; // already handled by another request
+    await tx.insert(schema.paymentTransactions).values({ paymentId: p.id, type: "charge", amount: p.amount, currency: p.currency, provider: "chapa",
+      providerEventId: `chapa:${v.reference ?? txRef}`, rawPayload: v.raw as object, verifiedAt: new Date() }).onConflictDoNothing();
+    if (p.milestoneId) await tx.update(schema.milestones).set({ status: "funded" }).where(and(eq(schema.milestones.id, p.milestoneId), eq(schema.milestones.status, "pending")));
+    return true;
+  });
+  if (changed && p.contractId) {
+    const [c] = await db.select().from(schema.contracts).where(eq(schema.contracts.id, p.contractId));
+    const amount = `${p.currency} ${Number(p.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+    await audit(p.payerId, "payment.completed", "payment", p.id, { reference: v.reference });
+    if (c) {
+      await notify(c.freelancerId, "payment.received", { title: ["notif.paymentFundedTitle", { title: c.title }], body: ["notif.paymentFundedBody", { amount }] }, `/dashboard/contracts/${c.id}`);
+      await notify(c.clientId, "payment.confirmed", { title: ["notif.paymentConfirmedTitle", { title: c.title }], body: ["notif.paymentConfirmedBody", { amount }] }, `/dashboard/contracts/${c.id}`, false);
+    }
+  }
+  return "completed";
+}
+
+/** A milestone that was paid for stays "funded" when the client asks for changes. */
+export async function milestoneIsFunded(milestoneId: string) {
+  const r = await db.select({ id: schema.payments.id }).from(schema.payments)
+    .where(and(eq(schema.payments.milestoneId, milestoneId), eq(schema.payments.status, "completed"))).limit(1);
+  return r.length > 0;
+}

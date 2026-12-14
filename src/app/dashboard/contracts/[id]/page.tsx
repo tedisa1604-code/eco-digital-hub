@@ -4,19 +4,31 @@ import { pageUser } from "@/lib/session-guard";
 import { contractDetail } from "@/lib/contracts";
 import { HttpError } from "@/lib/api";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
+import { formatDate, formatYear } from "@/i18n/dates";
 import type { TFn } from "@/i18n/core";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { chapaEnabled, chapaTestMode } from "@/lib/payments/chapa";
+import { confirmPayment, payableItems } from "@/lib/payments/service";
 import { Alert, Avatar, StatusBadge, timeAgo } from "@/components/ui";
-import { ContractControls, RespondPanel, ReportReviewButton, ReviewForm, ReviewSubmission, SubmitWorkForm } from "@/components/dash/contract-actions";
+import { PayButton, ContractControls, RespondPanel, ReportReviewButton, ReviewForm, ReviewSubmission, SubmitWorkForm } from "@/components/dash/contract-actions";
 
 export const dynamic = "force-dynamic";
 
 const Stars = ({ n, t }: { n: number; t: TFn }) => <span className="text-gold" aria-label={t("home.starsLabel", { n })}>{"★".repeat(n)}<span className="text-slate-300">{"★".repeat(5 - n)}</span></span>;
 
-export default async function ContractPage({ params }: { params: Promise<{ id: string }> }) {
-  const [user, t] = await Promise.all([pageUser(), getT()]);
+export default async function ContractPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ payment?: string }> }) {
+  const [user, t, locale, sp] = await Promise.all([pageUser(), getT(), getLocale(), searchParams]);
+  const contractId = (await params).id;
+  // Back from Chapa: check the result with Chapa before showing anything (and before loading the contract, so a funded milestone shows as funded).
+  let paymentResult: string | null = null;
+  if (sp.payment && /^edh-[A-Za-z0-9_-]{6,40}$/.test(sp.payment)) {
+    const [p] = await db.select({ contractId: schema.payments.contractId }).from(schema.payments).where(eq(schema.payments.providerRef, sp.payment));
+    if (p?.contractId === contractId) paymentResult = await confirmPayment(sp.payment).catch(() => "pending");
+  }
   let d;
-  try { d = await contractDetail((await params).id, user); } catch (e) { if (e instanceof HttpError) notFound(); throw e; }
+  try { d = await contractDetail(contractId, user); } catch (e) { if (e instanceof HttpError) notFound(); throw e; }
   const { contract: c, role, client, freelancer, milestones, submissions, reviews, disputes, conversationId, otherReviewed } = d;
   const ongoing = ["active", "submitted_for_review", "revision_requested"].includes(c.status);
   const myReview = reviews.find((r) => r.reviewerId === user.id);
@@ -26,6 +38,9 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const pendingSubmission = submissions.find((s) => s.status === "submitted");
   const approvedHours = submissions.filter((s) => s.status === "approved" && s.hours).reduce((t, s) => t + Number(s.hours), 0);
   const openDispute = disputes.find((x) => ["open", "under_review"].includes(x.status));
+  const payments = await db.select().from(schema.payments).where(and(eq(schema.payments.contractId, c.id), inArray(schema.payments.status, ["completed", "refunded"]))).orderBy(desc(schema.payments.createdAt));
+  const toPay = role === "client" && !openDispute ? await payableItems(c.id) : [];
+  const payOn = chapaEnabled();
 
   return (
     <div className="space-y-6">
@@ -45,8 +60,8 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
           <div><dt className="text-slate-500">{c.paymentType === "hourly" ? t("contracts.rate") : t("contracts.agreed")}</dt><dd className="font-semibold text-navy">{formatMoney(c.amount, c.currency)}{c.paymentType === "hourly" && t("common.perHour")}</dd></div>
           {c.paymentType === "hourly" && <div><dt className="text-slate-500">{t("contracts.weeklyLimit")}</dt><dd className="font-semibold text-navy">{t("contracts.hours", { n: c.weeklyHourLimit })}</dd></div>}
           {c.paymentType === "hourly" && <div><dt className="text-slate-500">{t("contracts.approvedHours")}</dt><dd className="font-semibold text-navy">{t("contracts.hours", { n: approvedHours })} · {formatMoney(approvedHours * Number(c.amount), c.currency)}</dd></div>}
-          <div><dt className="text-slate-500">{t("contracts.startDate")}</dt><dd className="font-semibold text-navy">{c.startDate ?? t("contracts.onAcceptance")}</dd></div>
-          <div><dt className="text-slate-500">{t("contracts.deadline")}</dt><dd className="font-semibold text-navy">{c.deadline ?? t("contracts.noDeadline")}</dd></div>
+          <div><dt className="text-slate-500">{t("contracts.startDate")}</dt><dd className="font-semibold text-navy">{c.startDate ? formatDate(c.startDate, locale) : t("contracts.onAcceptance")}</dd></div>
+          <div><dt className="text-slate-500">{t("contracts.deadline")}</dt><dd className="font-semibold text-navy">{c.deadline ? formatDate(c.deadline, locale) : t("contracts.noDeadline")}</dd></div>
         </dl>
         <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
           {([["client", client], ["freelancer", freelancer]] as const).map(([label, p]) => p && (
@@ -66,11 +81,36 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
       {c.status === "pending_acceptance" && role === "freelancer" && <RespondPanel contractId={c.id} />}
       {c.status === "pending_acceptance" && role === "client" && <Alert kind="info">{t("contracts.waitingAccept", { name: freelancer?.fullName })}</Alert>}
 
+      {paymentResult === "completed" && <Alert kind="success">{t("payments.confirmed")}</Alert>}
+      {paymentResult === "pending" && <Alert kind="info">{t("payments.pending")}</Alert>}
+      {paymentResult === "failed" && <Alert kind="error">{t("payments.failed")}</Alert>}
+
+      {c.paymentType !== "hourly" && (role !== "client" || ["active", "submitted_for_review", "revision_requested", "completed"].includes(c.status)) && (
+        <section className="card p-6" aria-labelledby="pay-h">
+          <h2 id="pay-h" className="text-lg">{t("payments.title")}</h2>
+          {!payOn ? <p className="mt-2 text-sm">{t("payments.notLive")}</p> : <>
+            {chapaTestMode() && <p className="mt-2"><span className="badge bg-gold/20 text-navy">{t("payments.testMode")}</span></p>}
+            <p className="mt-2 text-sm">{t(role === "client" ? "payments.clientIntro" : "payments.freelancerIntro")}</p>
+            {toPay.length > 0 && <ul className="mt-3 divide-y divide-slate-100">{toPay.map((i) => (
+              <li key={i.milestoneId ?? "all"} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm"><span className="font-semibold text-navy">{i.title}</span> · {formatMoney(i.amount, c.currency)}</span>
+                <PayButton contractId={c.id} milestoneId={i.milestoneId} label={t("payments.payWithChapa", { amount: formatMoney(i.amount, c.currency) })} />
+              </li>))}</ul>}
+          </>}
+          {payments.length > 0 && <>
+            <h3 className="mt-4 text-sm font-semibold text-navy">{t("payments.history")}</h3>
+            <ul className="mt-2 space-y-1 text-sm">{payments.map((p) => (
+              <li key={p.id} className="flex flex-wrap justify-between gap-2"><span>{p.milestoneId ? milestones.find((m) => m.id === p.milestoneId)?.title : c.title} · {formatMoney(p.amount, p.currency)}</span>
+                <span className="text-slate-500">{t("payments.paidOn", { date: formatDate(p.verifiedAt ?? p.createdAt, locale) })} · Chapa</span></li>))}</ul>
+          </>}
+          <p className="mt-4 text-xs text-slate-500">{t("payments.payoutNote")}</p>
+        </section>)}
+
       {milestones.length > 0 && (
         <section className="card p-6" aria-labelledby="ms-h"><h2 id="ms-h" className="mb-3 text-lg">{t("contracts.milestones")}</h2>
           <ol className="divide-y divide-slate-100">{milestones.map((m, i) => (
             <li key={m.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-sm"><span className="font-semibold text-navy">{i + 1}. {m.title}</span>{m.dueDate && ` · ${t("contracts.dueOn", { date: m.dueDate })}`}</span>
+              <span className="text-sm"><span className="font-semibold text-navy">{i + 1}. {m.title}</span>{m.dueDate && ` · ${t("contracts.dueOn", { date: formatDate(m.dueDate, locale) })}`}</span>
               <span className="flex items-center gap-3 text-sm">{formatMoney(m.amount, c.currency)}<StatusBadge status={m.status === "approved" ? "accepted" : m.status} label={t(`labels.milestoneStatus.${m.status}`)} /></span>
             </li>))}</ol></section>)}
 

@@ -207,7 +207,8 @@
     "join": "Eco Digital Hubን ይቀላቀሉ",
     "main": "ዋና",
     "mobile": "ሞባይል",
-    "homeAria": "የEco Digital Hub መነሻ ገጽ"
+    "homeAria": "የEco Digital Hub መነሻ ገጽ",
+    "pricing": "ዋጋዎች"
   },
   "footer": {
     "forClients": "ለደንበኞች",
@@ -222,7 +223,9 @@
     "aboutUs": "ስለ እኛ",
     "terms": "የአገልግሎት ውሎች",
     "privacy": "የግላዊነት ፖሊሲ",
-    "rights": "መብቱ በሕግ የተጠበቀ ነው።"
+    "rights": "መብቱ በሕግ የተጠበቀ ነው።",
+    "pricing": "ዋጋዎች",
+    "contact": "ያግኙን"
   },
   "preview": {
     "banner": "የሙከራ ስሪት — ይሞክሩት፤ ከተመዘገቡ በኋላ በ«እገዛና ድጋፍ» አስተያየትዎን ይላኩ። ክፍያዎች ገና አልጀመሩም።"
@@ -1315,7 +1318,15 @@
     "replySent": "የተላከው ምላሽ፦",
     "replyLabel": "ለተጠቃሚው ምላሽ ይስጡ",
     "ticketStatus": "የጥያቄው ሁኔታ",
-    "noSupport": "የድጋፍ ጥያቄ የለም"
+    "noSupport": "የድጋፍ ጥያቄ የለም",
+    "replyByEmail": "በኢሜይል መልስ",
+    "contactMessages": "ከመገናኛ ቅጹ የመጡ መልዕክቶች",
+    "writtenIn": "በ{language} የተጻፈ",
+    "member": "አባል",
+    "noContact": "የመገናኛ መልዕክት የለም",
+    "memberRequests": "የአባላት የድጋፍ ጥያቄዎች",
+    "chapaTest": "የChapa የሙከራ ሁኔታ",
+    "chapaLive": "በChapa የተረጋገጡ"
   },
   "notif": {
     "openCta": "Eco Digital Hubን ክፈት",
@@ -1366,7 +1377,12 @@
     "acceptedBody": "{name} ውልዎን ተቀብሏል።",
     "declinedTitle": "ቅናሹ ተቀባይነት አላገኘም፦ «{title}»",
     "declinedBody": "{name} አልተቀበለም።",
-    "reasonSuffix": "ምክንያት፦ {reason}"
+    "reasonSuffix": "ምክንያት፦ {reason}",
+    "contactNewTitle": "የመገናኛ ቅጽ፦ {subject}",
+    "paymentFundedTitle": "ክፍያ ደርሷል፦ «{title}»",
+    "paymentFundedBody": "ደንበኛው {amount} በChapa ከፍሏል። ሥራውን መጀመር ወይም መቀጠል ይችላሉ።",
+    "paymentConfirmedTitle": "ክፍያው ተረጋግጧል፦ «{title}»",
+    "paymentConfirmedBody": "Chapa የ{amount} ክፍያዎን አረጋግጧል።"
   },
   "email": {
     "verifySubject": "የEco Digital Hub ኢሜይልዎን ያረጋግጡ",
@@ -1469,7 +1485,10 @@
     "Your previous submission is still waiting for the client's review": "ያቀረቡት የቀድሞ ሥራ አሁንም የደንበኛውን ግምገማ እየጠበቀ ነው",
     "proposalIs_withdrawn": "ይህ ፕሮፖዛል ተመልሷል",
     "proposalIs_rejected": "ይህ ፕሮፖዛል ውድቅ ተደርጓል",
-    "proposalIs_accepted": "ይህ ፕሮፖዛል አስቀድሞ ተቀባይነት አግኝቷል"
+    "proposalIs_accepted": "ይህ ፕሮፖዛል አስቀድሞ ተቀባይነት አግኝቷል",
+    "Online payments aren't switched on yet": "የኦንላይን ክፍያ ገና አልተጀመረም",
+    "There is nothing to pay for this item": "ለዚህ የሚከፈል ነገር የለም",
+    "The payment provider didn't respond. Please try again.": "የክፍያ አቅራቢው ምላሽ አልሰጠም። እባክዎ እንደገና ይሞክሩ።"
   },
   "errorsDyn": {
     "contractStatus": "ውሉ «{status}» ሁኔታ ላይ ስላለ {action} አይችሉም።",
@@ -1483,5 +1502,63 @@
     "action_respond": "ለዚህ ቅናሽ ምላሽ መስጠት",
     "action_review_work": "ሥራን መገምገም",
     "action_submit_work": "ሥራ ማቅረብ"
+  },
+  "contactPage": {
+    "title": "ያግኙን",
+    "intro": "ስለ Eco Digital Hub፣ ስለ አጋርነት ወይም ስለ ሚዲያ ጥያቄ አለዎት? መልዕክት ይላኩልን፤ ቡድናችን በኢሜይል ምላሽ ይሰጣል።",
+    "formTitle": "መልዕክት ይላኩ",
+    "name": "ስምዎ",
+    "email": "ኢሜይልዎ",
+    "subject": "ርዕስ",
+    "message": "መልዕክት",
+    "messageHint": "ቢያንስ 10 ፊደላት።",
+    "privacyNote": "ስምዎንና ኢሜይልዎን የምንጠቀመው ለዚህ መልዕክት ምላሽ ለመስጠት ብቻ ነው።",
+    "send": "መልዕክቱን ላክ",
+    "sent": "እናመሰግናለን። መልዕክትዎ ተልኳል፤ በኢሜይል ምላሽ እንሰጣለን።",
+    "membersTitle": "አባል ነዎት?",
+    "membersBody": "ስለ ሥራ፣ ፕሮፖዛል ወይም ውል እገዛ ለማግኘት ዝርዝሩን እንድናይ በዳሽቦርድዎ ያለውን «እገዛና ድጋፍ» ይጠቀሙ።",
+    "membersLink": "ወደ እገዛና ድጋፍ ይሂዱ",
+    "responseTitle": "መቼ እንመልሳለን",
+    "responseBody": "ብዙውን ጊዜ በሁለት የሥራ ቀናት ውስጥ፣ በጻፉበት ቋንቋ ምላሽ እንሰጣለን።",
+    "faqTitle": "ጠቃሚ ገጾች"
+  },
+  "pricingPage": {
+    "title": "ዋጋዎች",
+    "intro": "Eco Digital Hubን መቀላቀል ለደንበኞችም ለፍሪላንሰሮችም ነጻ ነው። ያሉት ክፍያዎች እነዚህ ብቻ ናቸው፤ በውል ከመስማማትዎ በፊትም ሁልጊዜ ይታያሉ።",
+    "clientsTitle": "ለደንበኞች",
+    "freelancersTitle": "ለፍሪላንሰሮች",
+    "free": "ነጻ",
+    "clientFeeHint": "በእያንዳንዱ ክፍያ ላይ የሚጨመር የአገልግሎት ክፍያ",
+    "freelancerFeeHint": "ከሚቀበሉት እያንዳንዱ ክፍያ የሚቀነስ የአገልግሎት ክፍያ",
+    "noFee": "የአገልግሎት ክፍያ የለም",
+    "client1": "የሚፈልጉትን ያህል ሥራዎች ይለጥፉ",
+    "client2": "ፕሮፖዛሎችን ይቀበሉና ያወዳድሩ",
+    "client3": "ለፍሪላንሰሮች መልዕክት ይላኩና ቃለ መጠይቅ ያድርጉ",
+    "client4": "ውሎች፣ ደረጃዎችና ግምገማዎች ተካትተዋል",
+    "freelancer1": "መገለጫና የሥራ ናሙናዎች ይፍጠሩ",
+    "freelancer2": "ለማመልከት ሳይከፍሉ ፕሮፖዛሎችን ይላኩ",
+    "freelancer3": "ከግምገማ በኋላ የማረጋገጫ ምልክት ያግኙ",
+    "freelancer4": "በግምገማዎች ስምዎን ይገንቡ",
+    "howTitle": "ክፍያዎች እንዴት ይሠራሉ",
+    "howBody": "ደንበኞች ለእያንዳንዱ ደረጃ ወይም ለቋሚ ዋጋ ውል በChapa (ካርድ፣ ቴሌብር፣ ሲቢኢ ብር እና ሌሎች የኢትዮጵያ የክፍያ መንገዶች) ይከፍላሉ። አንድ ክፍያ የሚቆጠረው Chapa ሲያረጋግጠው ብቻ ነው።",
+    "currencies": "ዋጋዎች በኢትዮጵያ ብር (ETB) ወይም በአሜሪካ ዶላር (USD) ሊወሰኑ ይችላሉ።",
+    "notLive": "የኦንላይን ክፍያ ገና አልተጀመረም። እስኪጀመር ድረስ ክፍያው እንዴት እንደሚፈጸም በቀጥታ ይስማሙ።",
+    "changes": "ክፍያዎች ሊቀየሩ ይችላሉ፤ የሚተገበረው በውል ሲስማሙ የታየው ክፍያ ነው።",
+    "questions": "ጥያቄ አለዎት? ያግኙን።"
+  },
+  "payments": {
+    "title": "ክፍያዎች",
+    "notLive": "የኦንላይን ክፍያ ገና አልተጀመረም። ክፍያው እንዴት እንደሚፈጸም በቀጥታ ይስማሙ።",
+    "testMode": "የሙከራ ሁኔታ — እውነተኛ ገንዘብ አይንቀሳቀስም",
+    "clientIntro": "በካርድ፣ በቴሌብር፣ በሲቢኢ ብር ወይም በሌላ የኢትዮጵያ የክፍያ መንገድ በChapa በኩል ደኅንነቱ በተጠበቀ ሁኔታ ይክፈሉ። Chapa ክፍያውን እንዳረጋገጠ ፍሪላንሰሩ ይነገረዋል።",
+    "freelancerIntro": "ደንበኛው የፈጸማቸው ክፍያዎች Chapa ሲያረጋግጣቸው እዚህ ይታያሉ።",
+    "payWithChapa": "{amount} በChapa ይክፈሉ",
+    "history": "የተረጋገጡ ክፍያዎች",
+    "paidOn": "የተከፈለው {date}",
+    "payoutNote": "ክፍያዎች በChapa በኩል ለEco Digital Hub ይደርሳሉ። ለፍሪላንሰሮች የሚደረጉ ዝውውሮች ሥራው ከጸደቀ በኋላ በቡድናችን ይፈጸማሉ፤ አውቶማቲክ ክፍያ ገና አልተጀመረም።",
+    "redirecting": "Chapa በመክፈት ላይ…",
+    "confirmed": "ክፍያው በChapa ተረጋግጧል። እናመሰግናለን!",
+    "pending": "ከChapa ገና ማረጋገጫ አልደረሰንም። ክፍያው ሲረጋገጥ እዚህ ይታያል — ከአንድ ደቂቃ በኋላ ገጹን ያድሱ።",
+    "failed": "ክፍያው አልተሳካም። ምንም ገንዘብ አልተወሰደም፤ እንደገና መሞከር ይችላሉ።"
   }
 }

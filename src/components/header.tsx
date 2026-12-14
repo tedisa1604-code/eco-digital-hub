@@ -11,7 +11,7 @@ export async function Header() {
   const dash = user ? (user.roles.includes("admin") ? "/admin" : "/dashboard") : null;
   const nav = [
     { href: "/", label: t("nav.home") }, { href: "/freelancers", label: t("nav.findTalent") }, { href: "/jobs", label: t("nav.findWork") },
-    { href: "/categories", label: t("nav.categories") }, { href: "/how-it-works", label: t("nav.howItWorks") }, { href: "/about", label: t("nav.aboutUs") },
+    { href: "/categories", label: t("nav.categories") }, { href: "/how-it-works", label: t("nav.howItWorks") }, { href: "/pricing", label: t("nav.pricing") }, { href: "/about", label: t("nav.aboutUs") },
   ];
   return (
     <>

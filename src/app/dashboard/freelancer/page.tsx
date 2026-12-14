@@ -9,7 +9,7 @@ import { Avatar, timeAgo } from "@/components/ui";
 import { JobTile } from "@/components/market/job-tile";
 import type { SP } from "@/lib/params";
 import { getLocale, getT } from "@/i18n/server";
-import { INTL_TAG } from "@/i18n/config";
+import { formatWeekday } from "@/i18n/dates";
 
 export const dynamic = "force-dynamic";
 const TABS = ["best", "recent", "saved"] as const;
@@ -36,7 +36,7 @@ export default async function FreelancerHome({ searchParams }: { searchParams: S
   ]);
   const c = completion(u, f);
   const first = user.fullName.split(" ")[0];
-  const today = new Intl.DateTimeFormat(INTL_TAG[locale], { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const today = formatWeekday(new Date(), locale);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

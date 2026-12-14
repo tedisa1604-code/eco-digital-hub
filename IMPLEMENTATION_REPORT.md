@@ -127,6 +127,22 @@ Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/adm
 - Dates use the Gregorian calendar in every language; the Ethiopian calendar is not used.
 - Terms of Service and Privacy Policy are still placeholders in all three languages.
 
+## 6b. Stage 3: Ethiopian calendar, Contact, Pricing, Chapa payments
+
+**Completed**
+- Ethiopian calendar: Amharic and Tigrinya users see every date in the Ethiopian calendar (e.g. ታኅሣሥ 5፣ 2019 ዓ.ም.), including contract deadlines, milestone due dates, delivery dates, "member since", message times, deadline notifications, and the chosen day under every date picker. English stays Gregorian. Times use the 24-hour clock in Addis Ababa time.
+- Contact page (`/contact`): visitors can write without an account; spam protection (hidden honeypot field, 5 messages per hour per address); messages are stored with the writer's language and shown to admins under Support Requests, where admins can reply by email and set a status; admins get an in-app notification.
+- Pricing page (`/pricing`): reads the live fees from the admin's Platform Fees settings, so it never shows a fee that isn't applied.
+- Chapa payments (code complete, **switched off until keys are added**):
+  - The client pays per milestone, or the full amount of a fixed-price contract, through Chapa checkout (cards, Telebirr, CBE Birr and other methods Chapa offers).
+  - A payment only counts after the server asks Chapa's verify API and the amount and currency match exactly. The return page, Chapa's callback and the webhook all trigger the same check, and repeats are harmless.
+  - Webhooks need a valid Chapa signature, and even then the payload isn't trusted.
+  - A paid milestone becomes "Funded", stays funded through revisions, and both sides are notified in their own language. Every confirmed payment is recorded with Chapa's reference.
+  - Hourly contracts and automatic payouts to freelancers are not included; transfers to freelancers are done manually by the team.
+- Tests: 13 new (74 in total, all passing), including the full payment flow against a fake Chapa server: wrong amounts, bad signatures, double confirmations, and unknown references.
+
+**To switch payments on:** add `CHAPA_SECRET_KEY` (test key first: `CHASECK_TEST-…`) and `CHAPA_WEBHOOK_SECRET` in Render's Environment settings, and set the webhook URL in the Chapa dashboard to `https://eco-digital-hub.onrender.com/api/webhooks/chapa`. Before taking real money, get legal advice on holding client funds; Telebirr and SantimPay direct integrations still need merchant contracts.
+
 ## 7. Remaining configuration requirements
 
 1. Repository access to the existing site, for the merge.

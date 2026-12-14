@@ -5,7 +5,8 @@ import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getFreelancer } from "@/lib/freelancers";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
+import { formatDate, formatYear } from "@/i18n/dates";
 import { Avatar } from "@/components/ui";
 import { InviteForm, ShortlistButton } from "@/components/market/client-actions";
 import { MessageButton } from "@/components/dash/contract-actions";
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function FreelancerPage({ params }: { params: Promise<{ id: string }> }) {
   const f = await getFreelancer((await params).id);
   if (!f) notFound();
-  const [viewer, t] = await Promise.all([getCurrentUser(), getT()]);
+  const [viewer, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
   const isClient = !!viewer?.roles.includes("client");
   let shortlisted = false, jobs: { id: string; title: string }[] = [];
   if (isClient) {
@@ -34,7 +35,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
               <div>
                 <h1 className="text-2xl">{f.user.fullName} {p.verifiedAt && <span className="badge ml-1 align-middle bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h1>
                 <p className="text-lg text-navy">{p.title}</p>
-                <p className="text-sm">{[f.user.city, f.user.country].filter(Boolean).join(", ")} · {t("talent.memberSince", { year: new Date(f.user.createdAt).getFullYear() })}</p>
+                <p className="text-sm">{[f.user.city, f.user.country].filter(Boolean).join(", ")} · {t("talent.memberSince", { year: formatYear(f.user.createdAt, locale) })}</p>
               </div>
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">

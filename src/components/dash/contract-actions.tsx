@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { DateInput } from "@/components/date-input";
 import { api, ApiError } from "@/lib/client";
 import { Alert, Field } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -65,7 +66,7 @@ export function HireForm({ proposalId, currency, defaultAmount, defaultTitle, jo
             <div key={i} className="grid gap-2 sm:grid-cols-[1fr_140px_160px_auto]">
               <input aria-label={t("hire.milestoneN", { n: i + 1 })} placeholder={t("hire.milestonePlaceholder")} value={m.title} className="input" onChange={(ev) => setMs(ms.map((x, j) => j === i ? { ...x, title: ev.target.value } : x))} />
               <input aria-label={t("hire.milestoneAmount", { n: i + 1 })} type="number" min="1" step="0.01" placeholder={t("hire.amount")} value={m.amount} className="input" onChange={(ev) => setMs(ms.map((x, j) => j === i ? { ...x, amount: ev.target.value } : x))} />
-              <input aria-label={t("hire.milestoneDue", { n: i + 1 })} type="date" value={m.dueDate} className="input" onChange={(ev) => setMs(ms.map((x, j) => j === i ? { ...x, dueDate: ev.target.value } : x))} />
+              <span><DateInput aria-label={t("hire.milestoneDue", { n: i + 1 })} value={m.dueDate} onValueChange={(val) => setMs(ms.map((x, j) => j === i ? { ...x, dueDate: val } : x))} /></span>
               <button type="button" className="btn-secondary" disabled={ms.length === 1} onClick={() => setMs(ms.filter((_, j) => j !== i))}>{t("common.remove")}</button>
             </div>))}
             {ms.length < 20 && <button type="button" className="btn-secondary" onClick={() => setMs([...ms, { title: "", amount: "", dueDate: "" }])}>{t("hire.addMilestone")}</button>}
@@ -73,8 +74,8 @@ export function HireForm({ proposalId, currency, defaultAmount, defaultTitle, jo
           </div></fieldset>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("hire.startDate")} htmlFor="startDate"><input id="startDate" name="startDate" type="date" className="input" /></Field>
-        <Field label={t("hire.deadline")} htmlFor="deadline" error={e("deadline")}><input id="deadline" name="deadline" type="date" className="input" /></Field>
+        <Field label={t("hire.startDate")} htmlFor="startDate"><DateInput id="startDate" name="startDate" /></Field>
+        <Field label={t("hire.deadline")} htmlFor="deadline" error={e("deadline")}><DateInput id="deadline" name="deadline" /></Field>
       </div>
       <Field label={t("hire.scope")} htmlFor="description" hint={t("hire.scopeHint")}><textarea id="description" name="description" rows={4} className="input" /></Field>
       <Field label={t("hire.deliverables")} htmlFor="deliverables"><textarea id="deliverables" name="deliverables" rows={3} className="input" placeholder={t("hire.deliverablesPlaceholder")} /></Field>
@@ -224,4 +225,18 @@ export function MessageButton({ freelancerId, jobId, label }: { freelancerId: st
       <div className="flex gap-2"><button className="btn-primary min-h-[36px] py-1" disabled={a.busy}>{t("common.send")}</button><button type="button" className="btn-secondary min-h-[36px] py-1" onClick={() => setOpen(false)}>{t("common.cancel")}</button></div>
     </form>
   );
+}
+
+/** Client pays one item through Chapa: we ask our server for a Chapa checkout link and send the browser there. */
+export function PayButton({ contractId, milestoneId, label }: { contractId: string; milestoneId: string | null; label: string }) {
+  const { t } = useT();
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  return (<span className="inline-flex flex-col items-end gap-1">
+    <button type="button" className="btn-primary min-h-[36px] px-3 py-1.5 text-sm" disabled={busy} onClick={async () => {
+      setBusy(true); setErr(null);
+      try { const r = await api<{ checkoutUrl: string }>(`/api/contracts/${contractId}/payments`, { body: { milestoneId } }); window.location.href = r.checkoutUrl; }
+      catch (e) { setErr(e instanceof ApiError ? e.message : t("common.failed")); setBusy(false); }
+    }}>{busy ? t("payments.redirecting") : label}</button>
+    {err && <span role="alert" className="text-xs text-red-700">{err}</span>}
+  </span>);
 }
