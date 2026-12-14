@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, pool, schema } from "./index";
+import { importPaymentAccounts } from "./payment-accounts-import";
 
 const CATEGORIES = [
   "Web Development", "Mobile App Development", "Graphic Design", "UI/UX Design", "Digital Marketing",
@@ -72,6 +73,7 @@ async function main() {
     await db.insert(schema.freelancerSkills).values(pick.map((s) => ({ userId: fl.id, skillId: s.id }))).onConflictDoNothing();
     console.log(`Demo accounts: client@demo.test / freelancer@demo.test (password ${pw})`);
   }
+  await importPaymentAccounts();
   console.log("Seed complete.");
 }
 
