@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer, type Server } from "node:http";
 import { createHmac } from "node:crypto";
-import { Agent, BASE, pool, registerVerified, run } from "./helpers";
+import { Agent, BASE, PNG, pool, registerVerified, run } from "./helpers";
 import am from "../locales/am.json";
 import ti from "../locales/ti.json";
 
@@ -190,5 +190,79 @@ describe.runIf(PAYMENTS_ON)("Chapa payments (fake Chapa API)", () => {
     const s = await pool.query("select id from work_submissions where milestone_id=$1", [c.m1]);
     expect((await client.a.post(`/api/contracts/${c.id}/submissions/${s.rows[0].id}`, { approve: false, feedback: "Please change the colours" })).status).toBe(200);
     expect((await pool.query("select status from milestones where id=$1", [c.m1])).rows[0].status).toBe("funded");
+  });
+});
+
+describe("Manual payments: bank / telebirr transfer with receipt, checked by an admin", () => {
+  let c: Awaited<ReturnType<typeof activeMilestoneContract>>; let accId = 0; let usdAcc = 0; let first = ""; let second = "";
+  const receipt = (name = "receipt.png") => new File([PNG], name, { type: "image/png" });
+  const submit = (u: U, body: Record<string, string>, file: File = receipt()) => {
+    const f = new FormData(); for (const [k, v] of Object.entries(body)) f.append(k, v); f.append("file", file);
+    return u.a.req("POST", `/api/contracts/${c.id}/payments/manual`, f);
+  };
+  beforeAll(async () => { c = await activeMilestoneContract(); });
+
+  it("only admins can add receiving accounts; logos are served publicly", async () => {
+    const f = () => { const x = new FormData(); x.append("provider", "telebirr"); x.append("kind", "wallet"); x.append("accountName", "Eco Digital Hub PLC");
+      x.append("accountNumber", "0911000000"); x.append("currency", "ETB"); x.append("sortOrder", "1"); x.append("logo", receipt("telebirr.png")); return x; };
+    expect((await client.a.req("POST", "/api/admin/payment-accounts", f())).status).toBe(403);
+    const bad = f(); bad.set("accountNumber", "<script>"); expect((await admin.req("POST", "/api/admin/payment-accounts", bad)).status).toBe(422);
+    const r = await admin.req("POST", "/api/admin/payment-accounts", f()); expect(r.status).toBe(201); accId = r.data.id;
+    const logo = await fetch(`${BASE}/api/payment-accounts/${accId}/logo`); expect(logo.status).toBe(200); expect(logo.headers.get("content-type")).toBe("image/png");
+    const u = new FormData(); u.append("provider", "Commercial Bank of Ethiopia"); u.append("kind", "bank"); u.append("accountName", "Eco Digital Hub PLC"); u.append("accountNumber", "1000123456789"); u.append("currency", "USD");
+    usdAcc = (await admin.req("POST", "/api/admin/payment-accounts", u)).data.id;
+  });
+  it("shows the client the accounts in the contract's currency, with the transfer form", async () => {
+    const page = await client.a.get(`/dashboard/contracts/${c.id}`);
+    expect(page.data).toContain("0911000000");
+    expect(page.data).not.toContain("1000123456789"); // USD account isn't offered for an ETB contract
+    expect((await fl.a.get(`/dashboard/contracts/${c.id}`)).data).not.toContain('name="reference"');
+  });
+  it("validates the submission", async () => {
+    expect((await submit(fl, { milestoneId: c.m1, accountId: String(accId), reference: "FT123456" })).status).toBe(403);
+    expect((await submit(client, { milestoneId: c.m1, accountId: String(usdAcc), reference: "FT123456" })).status).toBe(422);
+    expect((await submit(client, { milestoneId: c.m1, accountId: String(accId), reference: "<>" })).status).toBe(422);
+    expect((await submit(client, { milestoneId: c.m1, accountId: String(accId), reference: "FT123456" }, new File([Buffer.from("PK\x03\x04zipzip")], "a.zip"))).status).toBe(415);
+  });
+  it("records the receipt as waiting; nothing counts as paid yet; it can't be paid twice meanwhile", async () => {
+    const r = await submit(client, { milestoneId: c.m1, accountId: String(accId), reference: "ft-9988776655" });
+    expect(r.status).toBe(201); first = r.data.id;
+    const row = (await pool.query("select status, payer_reference, provider from payments where id=$1", [first])).rows[0];
+    expect(row).toMatchObject({ status: "pending", payer_reference: "FT-9988776655", provider: "manual" });
+    expect((await pool.query("select status from milestones where id=$1", [c.m1])).rows[0].status).toBe("pending");
+    expect((await submit(client, { milestoneId: c.m1, accountId: String(accId), reference: "FT-OTHER-1" })).status).toBe(409);
+    expect((await submit(client, { milestoneId: c.m2, accountId: String(accId), reference: "FT-9988776655" })).status).toBe(409); // same receipt reused
+    expect((await pool.query("select count(*)::int n from notifications where type='payment.review'")).rows[0].n).toBeGreaterThan(0);
+    if (process.env.TEST_STORAGE_DB === "1") expect((await pool.query("select count(*)::int n from stored_files where key like 'payment-proofs/%'")).rows[0].n).toBeGreaterThan(0);
+  });
+  it("keeps the receipt private to the client and admins", async () => {
+    expect((await client.a.get(`/api/payments/${first}/proof`)).status).toBe(200);
+    expect((await admin.get(`/api/payments/${first}/proof`)).status).toBe(200);
+    expect((await fl.a.get(`/api/payments/${first}/proof`)).status).toBe(404);
+    expect((await admin.get("/admin/payments")).data).toContain("FT-9988776655");
+  });
+  it("admin can reject with a reason; the client is told and can submit again", async () => {
+    expect((await client.a.post(`/api/admin/payments/${first}/review`, { approve: true })).status).toBe(403);
+    expect((await admin.post(`/api/admin/payments/${first}/review`, { approve: false })).status).toBe(422);
+    expect((await admin.post(`/api/admin/payments/${first}/review`, { approve: false, note: "No transfer with this number arrived." })).status).toBe(200);
+    expect((await pool.query("select status, review_note from payments where id=$1", [first])).rows[0].status).toBe("failed");
+    expect((await client.a.get(`/dashboard/contracts/${c.id}`)).data).toContain("No transfer with this number arrived.");
+    const r = await submit(client, { milestoneId: c.m1, accountId: String(accId), reference: "FT-1122334455" });
+    expect(r.status).toBe(201); second = r.data.id;
+  });
+  it("admin approval funds the milestone once and tells both sides", async () => {
+    expect((await admin.post(`/api/admin/payments/${second}/review`, { approve: true })).status).toBe(200);
+    expect((await pool.query("select status, reviewed_by from payments where id=$1", [second])).rows[0].status).toBe("completed");
+    expect((await pool.query("select status from milestones where id=$1", [c.m1])).rows[0].status).toBe("funded");
+    expect((await admin.post(`/api/admin/payments/${second}/review`, { approve: true })).status).toBe(409);
+    expect((await pool.query("select count(*)::int n from payment_transactions where payment_id=$1", [second])).rows[0].n).toBe(1);
+    expect((await pool.query("select count(*)::int n from notifications where user_id=$1 and type='payment.received'", [fl.id])).rows[0].n).toBeGreaterThan(0);
+    expect((await fl.a.get(`/dashboard/contracts/${c.id}`)).data).toContain("telebirr");
+  });
+  it("hidden accounts are no longer offered", async () => {
+    const f = new FormData(); f.append("isActive", "false");
+    expect((await admin.req("PATCH", `/api/admin/payment-accounts/${accId}`, f)).status).toBe(200);
+    expect((await submit(client, { milestoneId: c.m2, accountId: String(accId), reference: "FT-5566778899" })).status).toBe(422);
+    const on = new FormData(); on.append("isActive", "true"); await admin.req("PATCH", `/api/admin/payment-accounts/${accId}`, on);
   });
 });

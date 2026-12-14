@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { HttpError } from "@/lib/api";
 import { appUrl } from "@/lib/email";
@@ -13,8 +13,10 @@ const FUNDABLE = ["active", "submitted_for_review", "revision_requested"] as con
 export async function payableItems(contractId: string) {
   const [c] = await db.select().from(schema.contracts).where(eq(schema.contracts.id, contractId));
   if (!c || !FUNDABLE.includes(c.status as (typeof FUNDABLE)[number]) || c.paymentType === "hourly") return [];
+  // Paid items, and items with a receipt waiting for an admin, can't be paid again.
   const done = await db.select({ milestoneId: schema.payments.milestoneId }).from(schema.payments)
-    .where(and(eq(schema.payments.contractId, c.id), eq(schema.payments.status, "completed")));
+    .where(and(eq(schema.payments.contractId, c.id), or(eq(schema.payments.status, "completed"),
+      and(eq(schema.payments.status, "pending"), eq(schema.payments.provider, "manual")))));
   if (c.paymentType === "milestone") {
     const paid = new Set(done.map((d) => d.milestoneId));
     const ms = await db.select().from(schema.milestones).where(and(eq(schema.milestones.contractId, c.id), inArray(schema.milestones.status, ["pending", "submitted"])));
@@ -67,25 +69,33 @@ export async function confirmPayment(txRef: string): Promise<"completed" | "fail
     await audit(null, "payment.mismatch", "payment", p.id, { expected: [p.amount, p.currency], got: [v.amount, v.currency] });
     return "pending";
   }
+  await markCompleted(p, { eventId: `chapa:${v.reference ?? txRef}`, reference: v.reference, raw: v.raw, actorId: p.payerId });
+  return "completed";
+}
+
+type PaymentRow = typeof schema.payments.$inferSelect;
+
+/** Marks a payment completed exactly once (safe against repeats), funds its milestone, records the transaction and tells both sides. */
+export async function markCompleted(p: PaymentRow, o: { eventId: string; reference?: string | null; raw?: unknown; actorId: string | null; reviewedBy?: string; note?: string | null }) {
   const changed = await db.transaction(async (tx) => {
-    const upd = await tx.update(schema.payments).set({ status: "completed", verifiedAt: new Date(), providerReference: v.reference })
+    const upd = await tx.update(schema.payments).set({ status: "completed", verifiedAt: new Date(), providerReference: o.reference ?? null,
+      ...(o.reviewedBy ? { reviewedBy: o.reviewedBy, reviewedAt: new Date(), reviewNote: o.note ?? null } : {}) })
       .where(and(eq(schema.payments.id, p.id), eq(schema.payments.status, "pending"))).returning({ id: schema.payments.id });
     if (!upd.length) return false; // already handled by another request
-    await tx.insert(schema.paymentTransactions).values({ paymentId: p.id, type: "charge", amount: p.amount, currency: p.currency, provider: "chapa",
-      providerEventId: `chapa:${v.reference ?? txRef}`, rawPayload: v.raw as object, verifiedAt: new Date() }).onConflictDoNothing();
+    await tx.insert(schema.paymentTransactions).values({ paymentId: p.id, type: "charge", amount: p.amount, currency: p.currency, provider: p.provider,
+      providerEventId: o.eventId, rawPayload: (o.raw ?? null) as object, verifiedAt: new Date() }).onConflictDoNothing();
     if (p.milestoneId) await tx.update(schema.milestones).set({ status: "funded" }).where(and(eq(schema.milestones.id, p.milestoneId), eq(schema.milestones.status, "pending")));
     return true;
   });
-  if (changed && p.contractId) {
-    const [c] = await db.select().from(schema.contracts).where(eq(schema.contracts.id, p.contractId));
-    const amount = `${p.currency} ${Number(p.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-    await audit(p.payerId, "payment.completed", "payment", p.id, { reference: v.reference });
-    if (c) {
-      await notify(c.freelancerId, "payment.received", { title: ["notif.paymentFundedTitle", { title: c.title }], body: ["notif.paymentFundedBody", { amount }] }, `/dashboard/contracts/${c.id}`);
-      await notify(c.clientId, "payment.confirmed", { title: ["notif.paymentConfirmedTitle", { title: c.title }], body: ["notif.paymentConfirmedBody", { amount }] }, `/dashboard/contracts/${c.id}`, false);
-    }
+  if (!changed || !p.contractId) return changed;
+  const [c] = await db.select().from(schema.contracts).where(eq(schema.contracts.id, p.contractId));
+  const amount = `${p.currency} ${Number(p.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  await audit(o.actorId, "payment.completed", "payment", p.id, { reference: o.reference, provider: p.provider });
+  if (c) {
+    await notify(c.freelancerId, "payment.received", { title: ["notif.paymentFundedTitle", { title: c.title }], body: [p.provider === "manual" ? "notif.paymentFundedManualBody" : "notif.paymentFundedBody", { amount }] }, `/dashboard/contracts/${c.id}`);
+    await notify(c.clientId, "payment.confirmed", { title: ["notif.paymentConfirmedTitle", { title: c.title }], body: [p.provider === "manual" ? "notif.paymentApprovedBody" : "notif.paymentConfirmedBody", { amount }] }, `/dashboard/contracts/${c.id}`, p.provider === "manual");
   }
-  return "completed";
+  return changed;
 }
 
 /** A milestone that was paid for stays "funded" when the client asks for changes. */

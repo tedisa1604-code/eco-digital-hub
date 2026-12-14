@@ -11,6 +11,8 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { chapaEnabled, chapaTestMode } from "@/lib/payments/chapa";
 import { confirmPayment, payableItems } from "@/lib/payments/service";
+import { activeAccounts } from "@/lib/payments/manual";
+import { ManualPay } from "@/components/dash/manual-pay";
 import { Alert, Avatar, StatusBadge, timeAgo } from "@/components/ui";
 import { PayButton, ContractControls, RespondPanel, ReportReviewButton, ReviewForm, ReviewSubmission, SubmitWorkForm } from "@/components/dash/contract-actions";
 
@@ -18,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 const Stars = ({ n, t }: { n: number; t: TFn }) => <span className="text-gold" aria-label={t("home.starsLabel", { n })}>{"★".repeat(n)}<span className="text-slate-300">{"★".repeat(5 - n)}</span></span>;
 
-export default async function ContractPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ payment?: string }> }) {
+export default async function ContractPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ payment?: string; submitted?: string }> }) {
   const [user, t, locale, sp] = await Promise.all([pageUser(), getT(), getLocale(), searchParams]);
   const contractId = (await params).id;
   // Back from Chapa: check the result with Chapa before showing anything (and before loading the contract, so a funded milestone shows as funded).
@@ -38,9 +40,17 @@ export default async function ContractPage({ params, searchParams }: { params: P
   const pendingSubmission = submissions.find((s) => s.status === "submitted");
   const approvedHours = submissions.filter((s) => s.status === "approved" && s.hours).reduce((t, s) => t + Number(s.hours), 0);
   const openDispute = disputes.find((x) => ["open", "under_review"].includes(x.status));
-  const payments = await db.select().from(schema.payments).where(and(eq(schema.payments.contractId, c.id), inArray(schema.payments.status, ["completed", "refunded"]))).orderBy(desc(schema.payments.createdAt));
+  const allPayments = await db.select({ p: schema.payments, provider: schema.paymentAccounts.provider }).from(schema.payments)
+    .leftJoin(schema.paymentAccounts, eq(schema.paymentAccounts.id, schema.payments.paymentAccountId))
+    .where(eq(schema.payments.contractId, c.id)).orderBy(desc(schema.payments.createdAt));
+  const payments = allPayments.filter((x) => ["completed", "refunded"].includes(x.p.status)).map((x) => ({ ...x.p, via: x.p.provider === "manual" ? x.provider ?? "" : "Chapa" }));
+  const awaiting = allPayments.filter((x) => x.p.provider === "manual" && x.p.status === "pending");
+  const rejected = role === "client" ? allPayments.filter((x) => x.p.provider === "manual" && x.p.status === "failed").slice(0, 3) : [];
   const toPay = role === "client" && !openDispute ? await payableItems(c.id) : [];
   const payOn = chapaEnabled();
+  const accounts = await activeAccounts(c.currency);
+  const anyMethod = payOn || accounts.length > 0;
+  const itemTitle = (mid: string | null) => (mid ? milestones.find((m) => m.id === mid)?.title : c.title) ?? c.title;
 
   return (
     <div className="space-y-6">
@@ -88,20 +98,32 @@ export default async function ContractPage({ params, searchParams }: { params: P
       {c.paymentType !== "hourly" && (role !== "client" || ["active", "submitted_for_review", "revision_requested", "completed"].includes(c.status)) && (
         <section className="card p-6" aria-labelledby="pay-h">
           <h2 id="pay-h" className="text-lg">{t("payments.title")}</h2>
-          {!payOn ? <p className="mt-2 text-sm">{t("payments.notLive")}</p> : <>
-            {chapaTestMode() && <p className="mt-2"><span className="badge bg-gold/20 text-navy">{t("payments.testMode")}</span></p>}
-            <p className="mt-2 text-sm">{t(role === "client" ? "payments.clientIntro" : "payments.freelancerIntro")}</p>
-            {toPay.length > 0 && <ul className="mt-3 divide-y divide-slate-100">{toPay.map((i) => (
+          {sp.submitted && role === "client" && <div className="mt-3"><Alert kind="success">{t("manualPay.submitted")}</Alert></div>}
+          {!anyMethod ? <p className="mt-2 text-sm">{t("payments.notLive")}</p> : <>
+            <p className="mt-2 text-sm">{t(role === "client" ? "payments.clientIntroAny" : "payments.freelancerIntro")}</p>
+            {payOn && chapaTestMode() && <p className="mt-2"><span className="badge bg-gold/20 text-navy">{t("payments.testMode")}</span></p>}
+            {payOn && toPay.length > 0 && <ul className="mt-3 divide-y divide-slate-100">{toPay.map((i) => (
               <li key={i.milestoneId ?? "all"} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-sm"><span className="font-semibold text-navy">{i.title}</span> · {formatMoney(i.amount, c.currency)}</span>
                 <PayButton contractId={c.id} milestoneId={i.milestoneId} label={t("payments.payWithChapa", { amount: formatMoney(i.amount, c.currency) })} />
               </li>))}</ul>}
+            {accounts.length > 0 && toPay.length > 0 && <ManualPay contractId={c.id}
+              items={toPay.map((i) => ({ milestoneId: i.milestoneId, title: i.title, amountLabel: formatMoney(i.amount, c.currency) }))}
+              accounts={accounts.map((a) => ({ id: a.id, provider: a.provider, kind: a.kind, accountName: a.accountName, accountNumber: a.accountNumber, instructions: a.instructions, hasLogo: !!a.logoKey }))} />}
           </>}
+          {awaiting.length > 0 && <>
+            <h3 className="mt-4 text-sm font-semibold text-navy">{t("manualPay.awaitingTitle")}</h3>
+            <ul className="mt-2 space-y-1 text-sm">{awaiting.map(({ p, provider }) => (
+              <li key={p.id} className="flex flex-wrap justify-between gap-2"><span>{itemTitle(p.milestoneId)} · {formatMoney(p.amount, p.currency)} · {provider}</span>
+                <span className="flex items-center gap-2"><StatusBadge status="submitted" label={t("manualPay.awaiting")} />
+                  {role === "client" && <a href={`/api/payments/${p.id}/proof`} target="_blank" rel="noopener" className="text-xs text-brand">{t("manualPay.viewReceipt")}</a>}</span></li>))}</ul>
+          </>}
+          {rejected.map(({ p }) => <div key={p.id} className="mt-3"><Alert kind="warning">{t("manualPay.rejected", { title: itemTitle(p.milestoneId), reason: p.reviewNote ?? "" })}</Alert></div>)}
           {payments.length > 0 && <>
             <h3 className="mt-4 text-sm font-semibold text-navy">{t("payments.history")}</h3>
             <ul className="mt-2 space-y-1 text-sm">{payments.map((p) => (
-              <li key={p.id} className="flex flex-wrap justify-between gap-2"><span>{p.milestoneId ? milestones.find((m) => m.id === p.milestoneId)?.title : c.title} · {formatMoney(p.amount, p.currency)}</span>
-                <span className="text-slate-500">{t("payments.paidOn", { date: formatDate(p.verifiedAt ?? p.createdAt, locale) })} · Chapa</span></li>))}</ul>
+              <li key={p.id} className="flex flex-wrap justify-between gap-2"><span>{itemTitle(p.milestoneId)} · {formatMoney(p.amount, p.currency)}</span>
+                <span className="text-slate-500">{t("payments.paidOn", { date: formatDate(p.verifiedAt ?? p.createdAt, locale) })} · {p.via}</span></li>))}</ul>
           </>}
           <p className="mt-4 text-xs text-slate-500">{t("payments.payoutNote")}</p>
         </section>)}

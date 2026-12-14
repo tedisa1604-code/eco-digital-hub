@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable, pgEnum, uuid, text, varchar, integer, boolean, timestamp, date, numeric,
-  jsonb, primaryKey, uniqueIndex, index, smallint, serial, check,
+  jsonb, primaryKey, uniqueIndex, index, smallint, serial, check, customType,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /* ---------- Enums ---------- */
 export const roleEnum = pgEnum("role", ["client", "freelancer", "admin"]);
@@ -378,8 +380,43 @@ export const payments = pgTable("payments", {
   checkoutUrl: text("checkout_url"),
   providerReference: varchar("provider_reference", { length: 200 }),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  // Manual transfers (bank / Telebirr): the client uploads the receipt, an admin checks the account and approves.
+  paymentAccountId: integer("payment_account_id").references(() => paymentAccounts.id, { onDelete: "set null" }),
+  payerReference: varchar("payer_reference", { length: 100 }),
+  proofKey: varchar("proof_key", { length: 300 }),
+  proofName: varchar("proof_name", { length: 200 }),
+  proofMime: varchar("proof_mime", { length: 100 }),
+  reviewNote: text("review_note"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   ...ts,
-}, (t) => [index("payments_contract_idx").on(t.contractId)]);
+}, (t) => [index("payments_contract_idx").on(t.contractId),
+  uniqueIndex("payments_manual_ref_uq").on(t.paymentAccountId, t.payerReference).where(sql`${t.payerReference} is not null and ${t.status} <> 'failed'`)]);
+
+/** Accounts the platform receives manual payments into (bank accounts, Telebirr, etc.), managed by admins. */
+export const paymentAccounts = pgTable("payment_accounts", {
+  id: serial("id").primaryKey(),
+  provider: varchar("provider", { length: 80 }).notNull(),
+  kind: varchar("kind", { length: 20 }).notNull().default("bank"),
+  accountName: varchar("account_name", { length: 160 }).notNull(),
+  accountNumber: varchar("account_number", { length: 60 }).notNull(),
+  currency: currencyEnum("currency").notNull().default("ETB"),
+  instructions: text("instructions"),
+  logoKey: varchar("logo_key", { length: 300 }),
+  logoMime: varchar("logo_mime", { length: 100 }),
+  sortOrder: smallint("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  ...ts,
+});
+
+/** Uploaded files kept in the database, for hosts without a persistent disk (Render free plan). */
+export const storedFiles = pgTable("stored_files", {
+  key: varchar("key", { length: 300 }).primaryKey(),
+  data: bytea("data").notNull(),
+  mimeType: varchar("mime_type", { length: 100 }).notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const paymentTransactions = pgTable("payment_transactions", {
   id: uuid("id").primaryKey().defaultRandom(),

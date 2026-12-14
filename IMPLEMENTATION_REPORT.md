@@ -143,6 +143,26 @@ Admin          GET /api/admin/users   PATCH /api/admin/users/:id   POST /api/adm
 
 **To switch payments on:** add `CHAPA_SECRET_KEY` (test key first: `CHASECK_TEST-…`) and `CHAPA_WEBHOOK_SECRET` in Render's Environment settings, and set the webhook URL in the Chapa dashboard to `https://eco-digital-hub.onrender.com/api/webhooks/chapa`. Before taking real money, get legal advice on holding client funds; Telebirr and SantimPay direct integrations still need merchant contracts.
 
+## 6c. Stage 4: bank and mobile-money transfers with receipts
+
+**Completed**
+- Admins add the business's receiving accounts under **Admin → Payments**: telebirr, CBE Birr, M-PESA and other wallets, or any of 27 Ethiopian banks (names from logo.et's bank list). Each account has the holder name, number, currency, optional instructions and an uploaded logo. Accounts can be hidden at any time.
+- Clients pay for a milestone, or a whole fixed-price contract. On the contract page they:
+  1. pick one of the listed accounts in the contract's currency (the number has a copy button);
+  2. send exactly the amount shown;
+  3. enter the transaction number from their receipt and upload a screenshot or PDF of it.
+- Nothing is marked paid automatically. The receipt goes to the admin queue with the screenshot shown next to it. The admin must tick "I checked the account" before approving. Approval funds the milestone and tells both sides; rejection sends the client a reason, and they can submit again.
+- Safeguards:
+  - The same transaction number can't be used twice.
+  - An item can't be paid again while a receipt for it is waiting.
+  - Receipts are visible only to the paying client and admins.
+  - Only images and PDFs are accepted, checked by file content.
+  - All actions are recorded in the audit log.
+- **Uploads now survive restarts on Render.** On Render, uploaded files are stored in PostgreSQL instead of the temporary disk. This covers receipts, logos, portfolio files, attachments and avatars. Files saved earlier on disk can still be read if they exist.
+- Tests: 8 new (82 total, all passing), run with database storage switched on.
+
+**Limitations:** admins check transfers by hand; there is no automatic bank or telebirr confirmation. The free PostgreSQL plan has 1 GB of space, which holds a few thousand receipt screenshots; move to object storage or a paid plan as usage grows.
+
 ## 7. Remaining configuration requirements
 
 1. Repository access to the existing site, for the merge.

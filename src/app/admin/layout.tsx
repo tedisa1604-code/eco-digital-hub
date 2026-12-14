@@ -2,7 +2,7 @@ import { pageUser } from "@/lib/session-guard";
 import { DashShell } from "@/components/dash/shell";
 import { getT } from "@/i18n/server";
 
-const NAV = [["/admin", "overview"], ["/admin/users", "users"], ["/admin/jobs", "jobs"], ["/admin/contracts", "contracts"], ["/admin/disputes", "disputes"],
+const NAV = [["/admin", "overview"], ["/admin/users", "users"], ["/admin/jobs", "jobs"], ["/admin/contracts", "contracts"], ["/admin/payments", "payments"], ["/admin/disputes", "disputes"],
   ["/admin/reviews", "reviews"], ["/admin/support", "support"], ["/admin/categories", "categories"], ["/admin/fees", "fees"], ["/admin/reports", "reports"],
   ["/admin/audit", "audit"], ["/dashboard/notifications", "notifications"], ["/dashboard/security", "security"]] as const;
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

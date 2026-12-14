@@ -2,7 +2,16 @@ import "server-only";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { HttpError } from "./api";
+import { db, schema } from "@/db";
+
+/**
+ * Where uploads live: "fs" (UPLOAD_DIR on a persistent disk) or "db" (PostgreSQL).
+ * On Render (RENDER is set) the default is "db", because free web services have no persistent disk.
+ * Reads fall back to the other store, so files saved before a switch stay readable.
+ */
+const DRIVER = (process.env.STORAGE_DRIVER ?? (process.env.RENDER ? "db" : "fs")) as "fs" | "db";
 
 const ROOT = path.resolve(process.env.UPLOAD_DIR ?? "./storage/uploads");
 const MAX = Number(process.env.MAX_UPLOAD_MB ?? 10) * 1024 * 1024;
@@ -35,20 +44,35 @@ export async function saveUpload(file: File, folder: string, opts: { imagesOnly?
   if (sig.ext === "zip" && OFFICE[origExt]) { mime = OFFICE[origExt]; ext = origExt; }
   const safeName = file.name.replace(/[^\w.\- ]+/g, "_").slice(0, 200) || `file.${ext}`;
   const storageKey = `${folder}/${randomUUID()}.${ext}`;
-  const full = path.join(ROOT, storageKey);
-  if (!full.startsWith(ROOT + path.sep)) throw new HttpError(400, "Invalid path");
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, buf, { mode: 0o600 });
+  if (DRIVER === "db") {
+    await db.insert(schema.storedFiles).values({ key: storageKey, data: buf, mimeType: mime, sizeBytes: buf.length });
+  } else {
+    const full = path.join(ROOT, storageKey);
+    if (!full.startsWith(ROOT + path.sep)) throw new HttpError(400, "Invalid path");
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, buf, { mode: 0o600 });
+  }
   return { storageKey, fileName: safeName, mimeType: mime, sizeBytes: buf.length };
 }
 
-export async function readStored(storageKey: string) {
-  const full = path.join(ROOT, storageKey);
+const fromDb = async (key: string) => (await db.select({ data: schema.storedFiles.data }).from(schema.storedFiles).where(eq(schema.storedFiles.key, key)))[0]?.data;
+const fromFs = async (key: string) => {
+  const full = path.join(ROOT, key);
   if (!full.startsWith(ROOT + path.sep)) throw new HttpError(400, "Invalid path");
   return readFile(full);
+};
+
+export async function readStored(storageKey: string): Promise<Buffer> {
+  if (DRIVER === "db") {
+    const b = await fromDb(storageKey);
+    if (b) return Buffer.from(b);
+    return fromFs(storageKey);
+  }
+  try { return await fromFs(storageKey); } catch (e) { const b = await fromDb(storageKey); if (b) return Buffer.from(b); throw e; }
 }
 
 export async function deleteStored(storageKey: string) {
+  await db.delete(schema.storedFiles).where(eq(schema.storedFiles.key, storageKey)).catch(() => {});
   const full = path.join(ROOT, storageKey);
   if (full.startsWith(ROOT + path.sep)) await unlink(full).catch(() => {});
 }
