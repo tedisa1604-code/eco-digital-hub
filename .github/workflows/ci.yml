@@ -18,6 +18,8 @@ jobs:
       ADMIN_PASSWORD: Ci!AdminPass2026
       CRON_SECRET: ci-cron-secret-0123456789abcdef
       NEXT_TELEMETRY_DISABLED: 1
+      # The tests cover the email-verification rules, so require verification even without an email service.
+      REQUIRE_EMAIL_VERIFICATION: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
