@@ -216,3 +216,16 @@ describe("Health, SEO and legal pages", () => {
     expect([301, 308]).toContain(old.status); expect(old.headers.get("location")).toContain("/legal/terms");
   });
 });
+
+describe("Password reset links", () => {
+  it("an older link still works after asking again, and using one cancels the others", async () => {
+    const u = await registerVerified("client", "Forgetful User");
+    const { issueToken } = await import("./helpers");
+    const first = await issueToken(u.email, "password_reset");
+    expect((await new Agent().post("/api/auth/forgot-password", { email: u.email })).status).toBe(200); // second email issued
+    const second = await issueToken(u.email, "password_reset");
+    expect((await new Agent().post("/api/auth/reset-password", { token: first, password: "N3w-Passw0rd!x" })).status).toBe(200);
+    expect((await new Agent().post("/api/auth/reset-password", { token: second, password: "N3w-Passw0rd!y" })).status).toBe(400);
+    expect((await new Agent().post("/api/auth/login", { email: u.email, password: "N3w-Passw0rd!x" })).status).toBe(200);
+  });
+});

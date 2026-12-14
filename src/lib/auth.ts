@@ -4,7 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, lte } from "drizzle-orm";
 import { db, schema } from "@/db";
 
 export const SESSION_COOKIE = "edh_session";
@@ -88,7 +88,12 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 export async function issueAuthToken(userId: string, type: "email_verification" | "password_reset") {
   const token = randomToken();
   const ttl = type === "password_reset" ? 60 * 60e3 : 48 * 60 * 60e3;
-  await db.delete(schema.authTokens).where(and(eq(schema.authTokens.userId, userId), eq(schema.authTokens.type, type)));
+  // Earlier links stay valid until they expire or one of them is used, so opening an older email still works.
+  // Only expired tokens are cleared here, and at most the 5 newest are kept.
+  await db.delete(schema.authTokens).where(and(eq(schema.authTokens.userId, userId), eq(schema.authTokens.type, type), lte(schema.authTokens.expiresAt, new Date())));
+  const live = await db.select({ id: schema.authTokens.id }).from(schema.authTokens)
+    .where(and(eq(schema.authTokens.userId, userId), eq(schema.authTokens.type, type))).orderBy(desc(schema.authTokens.expiresAt));
+  if (live.length >= 5) await db.delete(schema.authTokens).where(inArray(schema.authTokens.id, live.slice(4).map((r) => r.id)));
   await db.insert(schema.authTokens).values({ userId, type, tokenHash: sha256(token), expiresAt: new Date(Date.now() + ttl) });
   return token;
 }
@@ -99,6 +104,8 @@ export async function consumeAuthToken(token: string, type: "email_verification"
     .where(and(eq(schema.authTokens.tokenHash, sha256(token)), eq(schema.authTokens.type, type),
       gt(schema.authTokens.expiresAt, new Date())))
     .returning({ userId: schema.authTokens.userId });
+  // One link used: every other link of the same kind for this account stops working.
+  if (row) await db.delete(schema.authTokens).where(and(eq(schema.authTokens.userId, row.userId), eq(schema.authTokens.type, type)));
   return row?.userId ?? null;
 }
 
