@@ -64,6 +64,13 @@
       "when": 1797347667241,
       "tag": "0008_stage7_push",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797362237356,
+      "tag": "0009_stage8_growth",
+      "breakpoints": true
     }
   ]
 }

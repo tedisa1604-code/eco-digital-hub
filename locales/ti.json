@@ -653,7 +653,8 @@
     "freelancer": "ፍሪላንሰር",
     "administrator": "ኣመሓዳሪ",
     "adminOverview": "ሓፈሻዊ ትዕዝብቲ ኣመሓዳሪ",
-    "payments": "ክፍሊታት"
+    "payments": "ክፍሊታት",
+    "invite": "ኣዕሩኽ ዕደሙ"
   },
   "verifyBanner": {
     "title": "ኢመይልኩም ኣረጋግጹ።",
@@ -1495,7 +1496,9 @@
     "adminGrantedTitle": "ሕጂ መሰል ኣመሓዳሪ ኣለኩም",
     "adminRevokedTitle": "መሰል ኣመሓዳሪኹም ተላጊሱ",
     "jobMatchTitle": "ምስ ክእለትኩም ዝሰማማዕ ሓድሽ ስራሕ፦ {title}",
-    "jobMatchBody": "ሓደ ዓሚል ነዚ ስራሕ ሕጂ ለጢፉዎ። ቀዲሞም ዝለኣኹ ጽቡቕ ዝተጻሕፉ መመልከቲታት ይፍለጡ።"
+    "jobMatchBody": "ሓደ ዓሚል ነዚ ስራሕ ሕጂ ለጢፉዎ። ቀዲሞም ዝለኣኹ ጽቡቕ ዝተጻሕፉ መመልከቲታት ይፍለጡ።",
+    "referralTitle": "ዓርክኹም ተጸምቢሩ",
+    "referralBody": "{name} ብመላግቦ ዕድምኹም ናብ Eco Digital Hub ተጸምቢሩ። ንማሕበረሰብ ስለ ዘዕበኹም የቐንየልና!"
   },
   "email": {
     "verifySubject": "ኢመይል Eco Digital Hub ኣረጋግጹ",
@@ -1926,5 +1929,36 @@
     "step2": "ኣብቲ መፍለጢ \"ኣእቱ\" ጠውቑ፣ ወይ ⋮ ዝርዝር → \"Install app\"።",
     "step3": "Eco Digital Hub ካብ መበገሲ ስክሪንኩም ክፈቱን እተዉን።",
     "playSoon": "ቀልጢፉ ኣብ Google Play።"
+  },
+  "views": {
+    "jobTitle": "ርእይቶታት ናይዚ ስራሕ",
+    "profileTitle": "ርእይቶታት መግለጺ",
+    "last7": "ኣብ ዝሓለፉ 7 መዓልታት",
+    "chartLabel": "ኣብ ዝሓለፉ 30 መዓልታት ናይ መዓልቲ ርእይቶታት፣ ብድምር {n}",
+    "total30": "ኣብ ዝሓለፉ 30 መዓልታት {n} ርእይቶታት",
+    "profileTip": "ምኽሪ፦ ዝያዳ ርእይቶ ንምርካብ መላግቦ መግለጺኹም ኣብ Telegramን LinkedInን ኣካፍሉ፣ ኣርእስትን ናሙና ስራሕን ወስኹ።",
+    "short": "ርእይቶ"
+  },
+  "money": {
+    "waiting": "{amount} ይረጋገጽ ኣሎ",
+    "history": "ታሪኽ ክፍሊት",
+    "spent": "ወጻኢኹም"
+  },
+  "invite": {
+    "title": "ኣዕሩኽ ዕደሙ",
+    "lead": "ብልሒ ፍሪላንሰር ወይ ሓገዝ ዘድልዮ ትካል ትፈልጡ ዶ? ናይ ብሕቲ መላግቦኹም ስደዱሎም። ምስ ተጸምበሩን ኢመይሎም ምስ ኣረጋገጹን ከም ዕድምኹም ይቑጸሩ።",
+    "yourLink": "መላግቦ ዕድምኹም",
+    "shareText": "ኣብ Eco Digital Hub ተጸምበሩኒ — ስራሕ ርኸቡ ወይ ኣፍሪቃዊ ክኢላ ቍጸሩ፦",
+    "yourInvites": "ዝዓደምኩምዎም ሰባት",
+    "joined": "ተጸምቢሮም",
+    "confirmed": "ተረጋጊጾም",
+    "statusConfirmed": "ተረጋጊጹ",
+    "statusPending": "ምርግጋጽ ኢመይል ይጽበ ኣሎ",
+    "none": "ክሳብ ሕጂ ብመላግቦኹም ዝተጸምበረ የለን። ንምጅማር ኣብ ጉጅለታት Telegramኩም ኣካፍልዎ።",
+    "howCounts": "ዕድመ ዝቑጸር ዓርክኹም ኢመይሉ ምስ ኣረጋገጸ እዩ። ዝርኣዩ ቀዳሞት ኣስማት ጥራይ እዮም።",
+    "leaderboard": "ኣብዚ ወርሒ ብዙሓት ዝዓደሙ",
+    "leaderboardHint": "ካብ 1ይ መዓልቲ ናይ ወርሒ ጀሚሮም ዝተረጋገጹ ዕድማት።",
+    "you": "ንስኹም",
+    "boardEmpty": "ኣብዚ ወርሒ ክሳብ ሕጂ ዕድመ የለን — ቀዳማይ ኩኑ!"
   }
 }

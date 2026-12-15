@@ -35,3 +35,17 @@ export function totals(rows: HistoryRow[]) {
   }
   return out;
 }
+
+/** Completed amounts per month for the last `months` months (oldest first), in the main currency. Freelancers see what they received. */
+export function monthly(rows: HistoryRow[], scope: "client" | "freelancer", months = 6) {
+  const cur = Object.entries(totals(rows)).sort((a, b) => b[1].count - a[1].count)[0]?.[0] ?? "ETB";
+  const now = new Date();
+  const keys = Array.from({ length: months }, (_, i) => { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1 - i), 1)); return d.toISOString().slice(0, 7); });
+  const sums = new Map(keys.map((k) => [k, 0]));
+  for (const r of rows) {
+    if (r.status !== "completed" || r.currency !== cur) continue;
+    const k = new Date(r.verifiedAt ?? r.createdAt).toISOString().slice(0, 7);
+    if (sums.has(k)) sums.set(k, sums.get(k)! + Number(scope === "freelancer" ? (r.freelancerNet ?? r.amount) : r.amount));
+  }
+  return { currency: cur, months: keys.map((k) => ({ month: k, amount: Math.round(sums.get(k)! * 100) / 100 })) };
+}

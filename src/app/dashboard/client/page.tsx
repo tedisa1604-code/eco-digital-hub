@@ -4,20 +4,26 @@ import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { searchFreelancers } from "@/lib/freelancers";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
+import { paymentHistory, totals, monthly } from "@/lib/payments/history";
+import { MoneySummary } from "@/components/dash/money-summary";
 import { Avatar, StatusBadge, timeAgo } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function ClientWorkspace() {
-  const [user, t] = await Promise.all([pageUser("client"), getT()]);
+  const [user, t, locale] = await Promise.all([pageUser("client"), getT(), getLocale()]);
+  const pay = await paymentHistory(user, "client");
+  const m = monthly(pay, "client");
+  const sum = totals(pay)[m.currency];
   const j = schema.jobs;
   const [jobs, contracts, talent] = await Promise.all([
     db.select({ id: j.id, title: j.title, status: j.status, createdAt: j.createdAt, projectType: j.projectType, currency: j.currency, budgetMax: j.budgetMax,
       removed: j.removedByAdmin,
       proposals: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status <> 'withdrawn')`,
       unseen: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status = 'submitted')`,
-      shortlisted: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status in ('shortlisted','interviewing'))` })
+      shortlisted: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status in ('shortlisted','interviewing'))`,
+      views: sql<number>`(select coalesce(sum(v.views),0)::int from entity_views v where v.entity_type = 'job' and v.entity_id = "jobs"."id")` })
       .from(j).where(and(eq(j.clientId, user.id), inArray(j.status, ["draft", "open", "paused"]))).orderBy(desc(j.createdAt)).limit(6),
     db.select({ id: schema.contracts.id, title: schema.contracts.title, status: schema.contracts.status, amount: schema.contracts.amount, currency: schema.contracts.currency,
       paymentType: schema.contracts.paymentType, name: schema.users.fullName, avatar: schema.users.avatarUrl })
@@ -50,7 +56,8 @@ export default async function ClientWorkspace() {
               {x.status === "draft" ? (
                 <Link href={`/dashboard/client/jobs/${x.id}/edit`} className="btn-secondary mt-auto self-start no-underline">{t("workspace.fillDraft")}</Link>
               ) : (<>
-                <dl className="my-4 grid grid-cols-3 gap-2 text-center">
+                <dl className="my-4 grid grid-cols-4 gap-2 text-center">
+                  <div className="rounded-lg bg-canvas p-2"><dt className="text-xs text-slate-500">{t("views.short")}</dt><dd className="text-lg font-semibold text-navy">{x.views}</dd></div>
                   <div className="rounded-lg bg-canvas p-2"><dt className="text-xs text-slate-500">{t("workspace.proposals")}</dt><dd className="text-lg font-semibold text-navy">{x.proposals}</dd></div>
                   <div className="rounded-lg bg-canvas p-2"><dt className="text-xs text-slate-500">{t("workspace.new")}</dt><dd className="text-lg font-semibold text-navy">{x.unseen}</dd></div>
                   <div className="rounded-lg bg-canvas p-2"><dt className="text-xs text-slate-500">{t("workspace.shortlisted")}</dt><dd className="text-lg font-semibold text-navy">{x.shortlisted}</dd></div>
@@ -65,6 +72,9 @@ export default async function ClientWorkspace() {
             <Link href="/dashboard/client/jobs/new" className="btn-primary mt-5 no-underline">{t("dashNav.postJob")}</Link>
           </div>)}
       </section>
+
+      {pay.length > 0 && <div className="max-w-md"><MoneySummary title={t("money.spent")} total={formatMoney(sum?.paid ?? 0, m.currency)}
+        waiting={sum?.waiting ? formatMoney(sum.waiting, m.currency) : null} months={m.months} currency={m.currency} locale={locale} t={t} empty="" /></div>}
 
       <section aria-labelledby="ct-h">
         <div className="mb-4 flex items-center justify-between"><h2 id="ct-h" className="text-xl">{t("workspace.activeContracts")}</h2>

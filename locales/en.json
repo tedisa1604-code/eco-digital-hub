@@ -653,7 +653,8 @@
     "freelancer": "Freelancer",
     "administrator": "Administrator",
     "adminOverview": "Admin overview",
-    "payments": "Payments"
+    "payments": "Payments",
+    "invite": "Invite friends"
   },
   "verifyBanner": {
     "title": "Verify your email.",
@@ -1495,7 +1496,9 @@
     "adminGrantedTitle": "You now have administrator access",
     "adminRevokedTitle": "Your administrator access was removed",
     "jobMatchTitle": "New job that fits your skills: {title}",
-    "jobMatchBody": "A client just posted this job. Early, well-written proposals stand out."
+    "jobMatchBody": "A client just posted this job. Early, well-written proposals stand out.",
+    "referralTitle": "Your friend joined",
+    "referralBody": "{name} joined Eco Digital Hub with your invite link. Thank you for growing the community!"
   },
   "email": {
     "verifySubject": "Verify your Eco Digital Hub email",
@@ -1926,5 +1929,36 @@
     "step2": "Tap \"Install\" on the banner, or the ⋮ menu → \"Install app\".",
     "step3": "Open Eco Digital Hub from your home screen and sign in.",
     "playSoon": "Coming soon to Google Play."
+  },
+  "views": {
+    "jobTitle": "Views of this job",
+    "profileTitle": "Profile views",
+    "last7": "in the last 7 days",
+    "chartLabel": "Daily views over the last 30 days, {n} in total",
+    "total30": "{n} views in the last 30 days",
+    "profileTip": "Tip: share your profile link on Telegram and LinkedIn, and add a headline and portfolio to get more views.",
+    "short": "Views"
+  },
+  "money": {
+    "waiting": "{amount} still being checked",
+    "history": "Payment history",
+    "spent": "Your spending"
+  },
+  "invite": {
+    "title": "Invite friends",
+    "lead": "Know a talented freelancer or a business that needs help? Send them your personal link. When they join and confirm their email, they count as your invite.",
+    "yourLink": "Your invite link",
+    "shareText": "Join me on Eco Digital Hub — find work or hire African talent:",
+    "yourInvites": "People you invited",
+    "joined": "Joined",
+    "confirmed": "Confirmed",
+    "statusConfirmed": "Confirmed",
+    "statusPending": "Waiting for email confirmation",
+    "none": "No one has joined with your link yet. Share it in your Telegram groups to get started.",
+    "howCounts": "An invite counts once your friend confirms their email address. Only first names are shown.",
+    "leaderboard": "Top inviters this month",
+    "leaderboardHint": "Confirmed invites since the 1st of the month.",
+    "you": "you",
+    "boardEmpty": "No invites yet this month — be the first!"
   }
 }

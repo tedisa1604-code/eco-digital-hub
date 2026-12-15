@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
+import { recordView, viewSeries } from "@/lib/views";
+import { ViewStats } from "@/components/market/view-stats";
 import { getJob, applicationsClosed } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
@@ -21,6 +23,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   if (!data) notFound();
   const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires } = data;
   const isFreelancer = !!user?.roles.includes("freelancer");
+  if (job.status === "open") await recordView("job", job.id, job.clientId, user?.id ?? null);
+  const views = isOwner ? await viewSeries("job", job.id, 30) : null;
   let mine: typeof schema.proposals.$inferSelect | undefined, saved = false;
   if (isFreelancer) {
     [mine] = await db.select().from(schema.proposals).where(and(eq(schema.proposals.jobId, job.id), eq(schema.proposals.freelancerId, user!.id)));
@@ -91,6 +95,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             {canApply && <Link href={`/jobs/${job.id}/apply`} className="btn-primary w-full no-underline">{t("job.applyNow")}</Link>}
             {isFreelancer && job.status === "open" && <SaveJobButton jobId={job.id} saved={saved} />}
             {isOwner && <Link href={`/dashboard/client/jobs/${job.id}`} className="btn-primary w-full no-underline">{t("job.manageJob")}</Link>}
+            {views && <ViewStats label={t("views.jobTitle")} data={views} t={t} />}
             {user && !isFreelancer && !isOwner && <p className="text-sm">{t("job.onlyFreelancers")}</p>}
           </div>
           <div className="card p-5 text-sm">

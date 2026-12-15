@@ -6,6 +6,7 @@ import { clientIp, createSession, hashPassword, issueAuthToken } from "@/lib/aut
 import { sendEmail, appUrl } from "@/lib/email";
 import { audit } from "@/lib/audit";
 import { cookieLocale } from "@/i18n/server";
+import { cookies } from "next/headers";
 import { tFor } from "@/i18n/translate";
 
 export const POST = handler(async (req) => {
@@ -17,6 +18,10 @@ export const POST = handler(async (req) => {
 
   const passwordHash = await hashPassword(input.password);
   const locale = await cookieLocale();
+  // Invite link: credit the member whose code is in the cookie (never yourself — you can't exist yet).
+  const refCode = (await cookies()).get("edh_ref")?.value;
+  const [referrer] = refCode && /^[A-Za-z0-9]{6,12}$/.test(refCode)
+    ? await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.referralCode, refCode)) : [];
   const user = await db.transaction(async (tx) => {
     const [u] = await tx.insert(schema.users).values({
       email: input.email, passwordHash, fullName: input.fullName, phone: input.phone, country: input.country,
@@ -24,6 +29,7 @@ export const POST = handler(async (req) => {
       // Preview-only switch for when no email service is configured yet. Keep off in production.
       emailVerifiedAt: process.env.SKIP_EMAIL_VERIFICATION === "true" ? new Date() : null,
       preferredLanguage: locale,
+      referredBy: referrer?.id ?? null,
     }).returning();
     await tx.insert(schema.userRoles).values({ userId: u.id, role: input.role });
     if (input.role === "client") await tx.insert(schema.clientProfiles).values({ userId: u.id });

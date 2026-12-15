@@ -70,8 +70,11 @@ export const users = pgTable("users", {
   emailSuppressedReason: varchar("email_suppressed_reason", { length: 40 }),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  /** Personal invite code (created on first use) and who invited this person, if anyone. */
+  referralCode: varchar("referral_code", { length: 12 }).unique(),
+  referredBy: uuid("referred_by"),
   ...ts,
-}, (t) => [uniqueIndex("users_email_uq").on(sql`lower(${t.email})`), index("users_role_idx").on(t.primaryRole)]);
+}, (t) => [index("users_referred_by_idx").on(t.referredBy), uniqueIndex("users_email_uq").on(sql`lower(${t.email})`), index("users_role_idx").on(t.primaryRole)]);
 
 export const userRoles = pgTable("user_roles", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -525,6 +528,20 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   userAgent: varchar("user_agent", { length: 300 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("push_user_idx").on(t.userId)]);
+
+/** Daily view counts for freelancer profiles and jobs (owner's own visits and bots are not counted). */
+export const entityViews = pgTable("entity_views", {
+  entityType: varchar("entity_type", { length: 20 }).notNull(),
+  entityId: uuid("entity_id").notNull(),
+  day: date("day").notNull(),
+  views: integer("views").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.entityType, t.entityId, t.day] })]);
+
+/** One row per viewer, page and day so reloading a page does not inflate the count. Old rows are cleared daily. */
+export const viewDedupe = pgTable("view_dedupe", {
+  hash: varchar("hash", { length: 64 }).primaryKey(),
+  day: date("day").notNull(),
+}, (t) => [index("view_dedupe_day_idx").on(t.day)]);
 
 /** Small server-side settings, e.g. the push signing keys generated on first use (never sent to browsers except the public key). */
 export const appSettings = pgTable("app_settings", {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
+import { recordView } from "@/lib/views";
 import { getFreelancer } from "@/lib/freelancers";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
@@ -33,6 +34,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
   const f = await getFreelancer((await params).id);
   if (!f) notFound();
   const [viewer, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
+  if (f.profile?.searchVisible !== false) await recordView("freelancer", f.user.id, f.user.id, viewer?.id ?? null);
   const isClient = !!viewer?.roles.includes("client");
   let shortlisted = false, jobs: { id: string; title: string }[] = [];
   if (isClient) {

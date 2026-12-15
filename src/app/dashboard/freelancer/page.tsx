@@ -10,6 +10,10 @@ import { JobTile } from "@/components/market/job-tile";
 import type { SP } from "@/lib/params";
 import { getLocale, getT } from "@/i18n/server";
 import { formatWeekday } from "@/i18n/dates";
+import { paymentHistory, totals, monthly } from "@/lib/payments/history";
+import { viewSeries } from "@/lib/views";
+import { ViewStats } from "@/components/market/view-stats";
+import { MoneySummary } from "@/components/dash/money-summary";
 
 export const dynamic = "force-dynamic";
 const TABS = ["best", "recent", "saved"] as const;
@@ -34,6 +38,9 @@ export default async function FreelancerHome({ searchParams }: { searchParams: S
       .from(schema.invitations).innerJoin(schema.jobs, eq(schema.jobs.id, schema.invitations.jobId))
       .where(and(eq(schema.invitations.freelancerId, user.id), eq(schema.invitations.status, "pending"), eq(schema.jobs.status, "open"))).orderBy(desc(schema.invitations.createdAt)).limit(5),
   ]);
+  const [pay, views] = await Promise.all([paymentHistory(user, "freelancer"), viewSeries("freelancer", user.id, 30)]);
+  const m = monthly(pay, "freelancer");
+  const sum = totals(pay)[m.currency];
   const c = completion(u, f);
   const first = user.fullName.split(" ")[0];
   const today = formatWeekday(new Date(), locale);
@@ -102,10 +109,10 @@ export default async function FreelancerHome({ searchParams }: { searchParams: S
             <ul className="mt-2 space-y-2 text-sm">{invites.map((i) => <li key={i.id}><Link href={`/jobs/${i.jobId}`} className="font-semibold text-navy">{i.title}</Link><span className="block text-xs text-slate-500">{timeAgo(i.at, t)}</span></li>)}</ul>
           </section>)}
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm" aria-labelledby="earn-h">
-          <h2 id="earn-h" className="text-base">{t("feed.earnings")}</h2>
-          <p className="mt-2">{t("feed.earningsBody")}</p>
-        </section>
+<ViewStats label={t("views.profileTitle")} data={views} t={t}
+          hint={views.last7 === 0 ? t("views.profileTip") : undefined} />
+        <MoneySummary title={t("feed.earnings")} total={formatMoney(sum?.net ?? 0, m.currency)} waiting={sum?.waiting ? formatMoney(sum.waiting, m.currency) : null}
+          months={m.months} currency={m.currency} locale={locale} t={t} empty={t("feed.earningsBody")} />
       </aside>
     </div>
   );

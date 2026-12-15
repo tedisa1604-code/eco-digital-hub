@@ -653,7 +653,8 @@
     "freelancer": "ፍሪላንሰር",
     "administrator": "አስተዳዳሪ",
     "adminOverview": "የአስተዳዳሪ አጠቃላይ እይታ",
-    "payments": "ክፍያዎች"
+    "payments": "ክፍያዎች",
+    "invite": "ጓደኞችን ይጋብዙ"
   },
   "verifyBanner": {
     "title": "ኢሜይልዎን ያረጋግጡ።",
@@ -1495,7 +1496,9 @@
     "adminGrantedTitle": "አሁን የአስተዳዳሪ መብት አለዎት",
     "adminRevokedTitle": "የአስተዳዳሪ መብትዎ ተነስቷል",
     "jobMatchTitle": "ከችሎታዎ ጋር የሚስማማ አዲስ ሥራ፦ {title}",
-    "jobMatchBody": "አንድ ደንበኛ ይህን ሥራ አሁን ለጥፏል። ቀድመው የሚላኩ በደንብ የተጻፉ ማመልከቻዎች ጎልተው ይታያሉ።"
+    "jobMatchBody": "አንድ ደንበኛ ይህን ሥራ አሁን ለጥፏል። ቀድመው የሚላኩ በደንብ የተጻፉ ማመልከቻዎች ጎልተው ይታያሉ።",
+    "referralTitle": "ጓደኛዎ ተቀላቅሏል",
+    "referralBody": "{name} በእርስዎ የግብዣ ማስፈንጠሪያ Eco Digital Hubን ተቀላቅሏል። ማኅበረሰቡን ስላሳደጉ እናመሰግናለን!"
   },
   "email": {
     "verifySubject": "የEco Digital Hub ኢሜይልዎን ያረጋግጡ",
@@ -1926,5 +1929,36 @@
     "step2": "በማሳወቂያው ላይ \"ጫን\" ይንኩ፣ ወይም ⋮ ምናሌ → \"Install app\"።",
     "step3": "Eco Digital Hubን ከመነሻ ማያ ገጽዎ ይክፈቱና ይግቡ።",
     "playSoon": "በቅርቡ በGoogle Play ላይ።"
+  },
+  "views": {
+    "jobTitle": "የዚህ ሥራ እይታዎች",
+    "profileTitle": "የመገለጫ እይታዎች",
+    "last7": "ባለፉት 7 ቀናት",
+    "chartLabel": "ባለፉት 30 ቀናት የዕለት እይታዎች፣ በአጠቃላይ {n}",
+    "total30": "ባለፉት 30 ቀናት {n} እይታዎች",
+    "profileTip": "ጠቃሚ ምክር፦ ብዙ እይታ ለማግኘት የመገለጫ ማስፈንጠሪያዎን በTelegram እና LinkedIn ያጋሩ፣ እንዲሁም ርዕስና የሥራ ናሙና ያክሉ።",
+    "short": "እይታ"
+  },
+  "money": {
+    "waiting": "{amount} እየተረጋገጠ ነው",
+    "history": "የክፍያ ታሪክ",
+    "spent": "ወጪዎ"
+  },
+  "invite": {
+    "title": "ጓደኞችን ይጋብዙ",
+    "lead": "ጎበዝ ፍሪላንሰር ወይም እገዛ የሚፈልግ ድርጅት ያውቃሉ? የግል ማስፈንጠሪያዎን ይላኩላቸው። ሲቀላቀሉና ኢሜላቸውን ሲያረጋግጡ እንደ እርስዎ ግብዣ ይቆጠራሉ።",
+    "yourLink": "የእርስዎ የግብዣ ማስፈንጠሪያ",
+    "shareText": "በEco Digital Hub ላይ ይቀላቀሉኝ — ሥራ ያግኙ ወይም አፍሪካዊ ባለሙያ ይቅጠሩ፦",
+    "yourInvites": "የጋበዟቸው ሰዎች",
+    "joined": "ተቀላቅለዋል",
+    "confirmed": "ተረጋግጠዋል",
+    "statusConfirmed": "ተረጋግጧል",
+    "statusPending": "የኢሜል ማረጋገጫ በመጠበቅ ላይ",
+    "none": "እስካሁን በማስፈንጠሪያዎ የተቀላቀለ የለም። ለመጀመር በTelegram ቡድኖችዎ ያጋሩት።",
+    "howCounts": "ግብዣ የሚቆጠረው ጓደኛዎ ኢሜሉን ሲያረጋግጥ ነው። የሚታዩት የመጀመሪያ ስሞች ብቻ ናቸው።",
+    "leaderboard": "በዚህ ወር ብዙ የጋበዙ",
+    "leaderboardHint": "ከወሩ 1ኛ ቀን ጀምሮ የተረጋገጡ ግብዣዎች።",
+    "you": "እርስዎ",
+    "boardEmpty": "በዚህ ወር እስካሁን ግብዣ የለም — የመጀመሪያው ይሁኑ!"
   }
 }
