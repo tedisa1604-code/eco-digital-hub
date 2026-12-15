@@ -36,7 +36,7 @@ export function LanguageSelect({ tone = "light", compact = false }: { tone?: "li
       </svg>
       <select id={id} value={locale} disabled={pending} aria-busy={pending}
         onChange={(e) => { const l = e.target.value as Locale; start(async () => { await persist(l); router.refresh(); }); }}
-        className={`h-10 cursor-pointer appearance-none rounded-full border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand ${compact ? "w-[6.75rem] pl-8 pr-7 sm:w-[7.5rem] sm:pl-9 sm:pr-8" : "w-36 pl-9 pr-8"}
+        className={`h-10 cursor-pointer appearance-none rounded-full border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand ${compact ? "w-[7.25rem] pl-8 pr-6 sm:w-[7.5rem] sm:pl-9 sm:pr-8" : "w-36 pl-9 pr-8"}
           ${tone === "dark" ? "border-white/30 bg-white/10 text-white [&>option]:text-navy" : "border-slate-300 bg-white text-navy hover:border-slate-400"}`}>
         {LOCALES.map((l) => <option key={l} value={l} lang={l}>{LOCALE_NAMES[l]}</option>)}
       </select>

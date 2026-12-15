@@ -263,7 +263,8 @@
     "pricing": "Pricing",
     "contact": "Contact us",
     "cookies": "Cookie Policy",
-    "legal": "All legal pages"
+    "legal": "All legal pages",
+    "getApp": "Get the app"
   },
   "preview": {
     "banner": "Preview version — try it out and send feedback from Help & Support after signing up. Payments aren’t active."
@@ -1887,5 +1888,43 @@
     "paid": "Payment verified",
     "paidSub": "Released to freelancer",
     "review": "5.0 · Excellent work"
+  },
+  "pwa": {
+    "bannerTitle": "Get the Eco Digital Hub app",
+    "bannerBody": "Free, small, and works like an app on your phone.",
+    "install": "Install",
+    "notNow": "Not now",
+    "installNow": "Install the app",
+    "installed": "The app is installed on this device.",
+    "manualHint": "On Android, open this page in Chrome, tap the ⋮ menu, then \"Install app\" or \"Add to Home screen\".",
+    "offlineTitle": "You're offline",
+    "offlineBody": "Check your internet connection. Your messages and work are safe and will be here when you're back online.",
+    "retry": "Try again"
+  },
+  "pushPrefs": {
+    "title": "Notifications on this phone",
+    "label": "Show new messages, proposals, payments and job matches on this device",
+    "hint": "You can turn this off at any time. Each phone or browser is set separately.",
+    "unsupported": "This browser can't show notifications. On Android, use Chrome or the installed app.",
+    "denied": "Notifications are blocked for this site. Allow them in your browser's site settings, then come back.",
+    "failed": "Couldn't turn on notifications. Please try again."
+  },
+  "push": {
+    "welcomeTitle": "Notifications are on",
+    "welcomeBody": "You'll get alerts for messages, proposals, payments and job matches here."
+  },
+  "appPage": {
+    "badge": "Android app",
+    "title": "Eco Digital Hub on your phone",
+    "lead": "Install the app to find work, hire talent, reply to messages and get paid — right from your home screen.",
+    "perkIcon": "An app icon on your home screen that opens full screen",
+    "perkPush": "Instant notifications for messages, proposals and payments",
+    "perkFast": "Opens fast, even on slow connections",
+    "perkData": "Small — no large download, always the latest version",
+    "stepsTitle": "How to install on Android",
+    "step1": "Open eco-digital-hub.onrender.com in Chrome.",
+    "step2": "Tap \"Install\" on the banner, or the ⋮ menu → \"Install app\".",
+    "step3": "Open Eco Digital Hub from your home screen and sign in.",
+    "playSoon": "Coming soon to Google Play."
   }
 }

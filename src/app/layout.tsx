@@ -13,6 +13,7 @@ import { getLocale, getMessages, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { Suspense } from "react";
 import { NavLoader } from "@/components/nav-loader";
+import { PwaSetup } from "@/components/app/pwa";
 import { LOCALES } from "@/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,6 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("meta.description"),
     alternates: { canonical: path }, // hreflang links are rendered in <head> below (Next drops their ?lang= query)
     openGraph: { title: t("meta.title"), description: t("meta.description"), siteName: t("brand.name") },
+    applicationName: "Eco Digital Hub",
+    appleWebApp: { capable: true, title: "Eco Hub", statusBarStyle: "black-translucent" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
   };
 }
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#087C69" };
@@ -44,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={`${url}?lang=${l}`} />)}
         <link rel="alternate" hrefLang="x-default" href={url} />
       </head>
-      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}</I18nProvider>
+      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}<PwaSetup /></I18nProvider>
         <Suspense fallback={null}><NavLoader labels={await loaderLabels()} /></Suspense></body>
     </html>
   );
