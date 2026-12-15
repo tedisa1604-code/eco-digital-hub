@@ -10,6 +10,7 @@ import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatYear } from "@/i18n/dates";
 import { Avatar } from "@/components/ui";
 import { InviteForm, ShortlistButton } from "@/components/market/client-actions";
+import { ReportButton } from "@/components/safety/report";
 import { MessageButton } from "@/components/dash/contract-actions";
 import { ShareButtons } from "@/components/market/share";
 import { PortfolioMedia } from "@/components/market/portfolio-media";
@@ -61,6 +62,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
                 {p.headline && <p className="text-sm text-slate-600">{p.title}</p>}
                 <p className="text-sm">{[f.user.city, f.user.country].filter(Boolean).join(", ")} · {t("talent.memberSince", { year: formatYear(f.user.createdAt, locale) })}</p>
                 <div className="mt-3"><ShareButtons path={`/freelancers/${f.user.id}`} text={t("share.profileText", { name: f.user.fullName })} /></div>
+                {viewer && viewer.id !== f.user.id && <div className="mt-2"><ReportButton targetType="user" targetId={f.user.id} /></div>}
               </div>
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">

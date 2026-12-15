@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { handler, ok, requireUser, limit, HttpError } from "@/lib/api";
 import { loadConversation } from "@/lib/messaging";
 import { saveUpload } from "@/lib/storage";
+import { blockedBetween } from "@/lib/safety";
 
 type Ctx = { params: Promise<{ id: string }> };
 const m = schema.messages;
@@ -29,6 +30,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   const user = await requireUser();
   const c = await loadConversation((await params).id, user.id);
   await limit(`msg:${user.id}`, 120, 3600);
+  if (await blockedBetween(c.clientId, c.freelancerId)) throw new HttpError(403, "Messages are turned off between you and this member");
   const form = await req.formData();
   const text = String(form.get("body") ?? "").trim();
   const file = form.get("file");

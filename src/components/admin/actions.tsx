@@ -10,7 +10,7 @@ function useAct() {
   return { busy, err, run };
 }
 
-export function UserActions({ id, status, isFreelancer, verified, isSelf, emailVerified, isAdmin = false, adminIsPrimary = false }: { id: string; status: string; isFreelancer: boolean; verified: boolean; isSelf: boolean; emailVerified: boolean; isAdmin?: boolean; adminIsPrimary?: boolean }) {
+export function UserActions({ id, status, isFreelancer, verified, isSelf, emailVerified, isAdmin = false, adminIsPrimary = false, isModerator = false }: { id: string; status: string; isFreelancer: boolean; verified: boolean; isSelf: boolean; emailVerified: boolean; isAdmin?: boolean; adminIsPrimary?: boolean; isModerator?: boolean }) {
   const { t } = useT();
   const a = useAct();
   return (<div className="flex flex-wrap gap-1.5">
@@ -30,6 +30,9 @@ export function UserActions({ id, status, isFreelancer, verified, isSelf, emailV
     {!isSelf && !adminIsPrimary && status === "active" && <button className="btn-secondary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => {
       if (confirm(t(isAdmin ? "admin.revokeAdminConfirm" : "admin.grantAdminConfirm"))) a.run(() => api(`/api/admin/users/${id}/role`, { body: { admin: !isAdmin } }));
     }}>{t(isAdmin ? "admin.revokeAdmin" : "admin.grantAdmin")}</button>}
+    {!isSelf && !isAdmin && status === "active" && <button className="btn-secondary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => {
+      if (confirm(t(isModerator ? "admin.revokeModConfirm" : "admin.grantModConfirm"))) a.run(() => api(`/api/admin/users/${id}/role`, { body: { role: "moderator", grant: !isModerator } }));
+    }}>{t(isModerator ? "admin.revokeMod" : "admin.grantMod")}</button>}
   </div>);
 }
 

@@ -30,6 +30,7 @@ export async function searchJobs(q: JobQuery) {
     budgetMax: j.budgetMax, currency: j.currency, experienceLevel: j.experienceLevel, duration: j.duration,
     publishedAt: j.publishedAt, categoryName: schema.categories.name, clientCountry: schema.users.country,
     proposalCount: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status <> 'withdrawn')`,
+    clientVerified: sql<boolean>`exists (select 1 from payments pv where pv.payer_id = "jobs"."client_id" and pv.status = 'completed')`,
   }).from(j)
     .innerJoin(schema.categories, eq(schema.categories.id, j.categoryId))
     .innerJoin(schema.users, eq(schema.users.id, j.clientId))
@@ -72,7 +73,9 @@ export async function getJob(id: string, viewer: { id: string; roles: string[] }
   const [cr] = await db.select({ avg: sql<string | null>`round(avg(${schema.reviews.rating})::numeric, 1)`, n: count() }).from(schema.reviews)
     .where(and(eq(schema.reviews.revieweeId, job.clientId), eq(schema.reviews.hidden, false)));
   const [{ hires }] = await db.select({ hires: count() }).from(schema.contracts).where(eq(schema.contracts.clientId, job.clientId));
-  return { job, category, client, attachments, skills, proposals, clientJobs, isOwner, isAdmin, clientRating: cr, clientHires: hires };
+  // "Payment verified" = this client has at least one payment confirmed by the provider or by an admin's bank check.
+  const [{ paid }] = await db.select({ paid: count() }).from(schema.payments).where(and(eq(schema.payments.payerId, job.clientId), eq(schema.payments.status, "completed")));
+  return { job, category, client, attachments, skills, proposals, clientJobs, isOwner, isAdmin, clientRating: cr, clientHires: hires, clientPaymentVerified: paid > 0 };
 }
 
 /** True when a job's application deadline (if any) has passed, in Addis Ababa time. */

@@ -22,7 +22,7 @@ export async function freelancerFeed(userId: string, tab: "best" | "recent" | "s
   const res = await db.execute(sql`
     select j.id, j.title, j.description, j.project_type as "projectType", j.budget_min as "budgetMin", j.budget_max as "budgetMax",
       j.currency, j.experience_level as "experienceLevel", j.duration, j.published_at as "publishedAt", c.name as "categoryName",
-      u.country as "clientCountry", (u.email_verified_at is not null) as "clientVerified",
+      u.country as "clientCountry", exists (select 1 from payments pv where pv.payer_id = u.id and pv.status = 'completed') as "clientVerified",
       (select round(avg(r.rating)::numeric, 1)::text from reviews r where r.reviewee_id = u.id and not r.hidden) as "clientRating",
       (select count(*)::int from contracts k where k.client_id = u.id) as "clientHires",
       (select count(*)::int from proposals p where p.job_id = j.id and p.status <> 'withdrawn') as "proposalCount",

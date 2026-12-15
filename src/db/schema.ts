@@ -7,7 +7,7 @@ import {
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /* ---------- Enums ---------- */
-export const roleEnum = pgEnum("role", ["client", "freelancer", "admin"]);
+export const roleEnum = pgEnum("role", ["client", "freelancer", "admin", "moderator"]);
 export const userStatusEnum = pgEnum("user_status", ["active", "suspended", "deactivated"]);
 export const currencyEnum = pgEnum("currency", ["ETB", "USD"]);
 export const clientTypeEnum = pgEnum("client_type", ["individual", "business", "organization", "ngo", "company", "startup", "government", "other"]);
@@ -71,6 +71,11 @@ export const users = pgTable("users", {
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   /** Personal invite code (created on first use) and who invited this person, if anyone. */
+  /** Two-factor sign-in (authenticator app). Secrets are encrypted with a key derived from SESSION_SECRET; recovery codes are hashed. */
+  totpSecret: text("totp_secret"),
+  totpPendingSecret: text("totp_pending_secret"),
+  totpEnabledAt: timestamp("totp_enabled_at", { withTimezone: true }),
+  totpRecovery: jsonb("totp_recovery").$type<string[]>(),
   referralCode: varchar("referral_code", { length: 12 }).unique(),
   referredBy: uuid("referred_by"),
   ...ts,
@@ -489,8 +494,11 @@ export const withdrawals = pgTable("withdrawals", {
   reviewedBy: uuid("reviewed_by").references(() => users.id),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   adminNote: text("admin_note"),
+  /** The bank or Telebirr transaction reference of the payout, entered by the admin who sent it. */
+  payoutReference: varchar("payout_reference", { length: 100 }),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
   ...ts,
-});
+}, (t) => [index("withdrawals_freelancer_idx").on(t.freelancerId), index("withdrawals_status_idx").on(t.status)]);
 
 export const disputes = pgTable("disputes", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -528,6 +536,41 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   userAgent: varchar("user_agent", { length: 300 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("push_user_idx").on(t.userId)]);
+
+/** Reports of a user, job or message by a member. Handled by admins and moderators; every decision is kept. */
+export const reportStatusEnum = pgEnum("report_status", ["open", "actioned", "dismissed"]);
+export const reports = pgTable("reports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  reporterId: uuid("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  targetType: varchar("target_type", { length: 20 }).notNull(), // user | job | message
+  targetId: uuid("target_id").notNull(),
+  /** The account the report is about (the user, the job's client, the message's sender) — for the moderation queue. */
+  subjectUserId: uuid("subject_user_id").references(() => users.id, { onDelete: "set null" }),
+  reason: varchar("reason", { length: 30 }).notNull(),
+  details: text("details"),
+  status: reportStatusEnum("status").notNull().default("open"),
+  handledBy: uuid("handled_by").references(() => users.id),
+  handledAt: timestamp("handled_at", { withTimezone: true }),
+  resolutionNote: text("resolution_note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("reports_status_idx").on(t.status, t.createdAt),
+  uniqueIndex("reports_open_once_uq").on(t.reporterId, t.targetType, t.targetId).where(sql`${t.status} = 'open'`)]);
+
+/** A member who blocked another: neither can message the other. */
+export const userBlocks = pgTable("user_blocks", {
+  blockerId: uuid("blocker_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  blockedId: uuid("blocked_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index("user_blocks_blocked_idx").on(t.blockedId)]);
+
+/** Browsers/devices an account has signed in from, so a sign-in from a new one can be flagged. */
+export const knownDevices = pgTable("known_devices", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  fingerprint: varchar("fingerprint", { length: 64 }).notNull(),
+  label: varchar("label", { length: 120 }),
+  firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.fingerprint] })]);
 
 /** Daily view counts for freelancer profiles and jobs (owner's own visits and bots are not counted). */
 export const entityViews = pgTable("entity_views", {

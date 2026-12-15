@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 type Ctx = { params: Promise<{ id: string }> };
 /** Hide a review after investigation, or keep it (clearing the report). */
 export const POST = handler<Ctx>(async (req, { params }) => {
-  const admin = await requireUser({ roles: ["admin"] });
+  const admin = await requireUser({ roles: ["admin", "moderator"] });
   const { hidden } = await body(req, z.object({ hidden: z.boolean() }));
   const [r] = await db.update(schema.reviews).set({ hidden, ...(hidden ? {} : { reportedAt: null, reportReason: null }) })
     .where(eq(schema.reviews.id, (await params).id)).returning();

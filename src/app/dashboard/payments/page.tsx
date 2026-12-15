@@ -53,6 +53,7 @@ export default async function PaymentsPage() {
                 {isFl && r.feePercent && <span className="block text-xs text-slate-500">{t("paymentsPage.afterFee", { pct: Number(r.feePercent) })}</span>}</td>
               <td className="p-3"><StatusBadge status={badge(r.status, r.provider)} label={statusLabel(r.status, r.provider)} />
                 {r.status === "refunded" && r.refundReference && <span className="block font-mono text-xs text-slate-500">{r.refundReference}</span>}
+                {(r.status === "completed" || r.status === "refunded") && <a href={`/receipt/${r.id}`} className="mt-1 block text-xs font-semibold text-brand">{t("receipt.view")}</a>}
                 {r.status === "failed" && r.reviewNote && !isFl && <span className="block text-xs text-slate-500">{r.reviewNote}</span>}</td>
             </tr>))}</tbody>
         </table></div>

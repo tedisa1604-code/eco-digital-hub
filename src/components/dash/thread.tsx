@@ -4,12 +4,13 @@ import { api } from "@/lib/client";
 import { Alert } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { formatDateTime } from "@/i18n/dates";
+import { ReportButton } from "@/components/safety/report";
 
 type Msg = { id: string; senderId: string; body: string; attachmentName: string | null; attachmentMime: string | null; hasAttachment: boolean; readAt: string | null; createdAt: string };
 
 
 /** Chat thread: loads history, then polls for new messages and read receipts every 3s while the tab is visible. */
-export function Thread({ conversationId, me, otherName }: { conversationId: string; me: string; otherName: string }) {
+export function Thread({ conversationId, me, otherName, blocked = false }: { conversationId: string; me: string; otherName: string; blocked?: boolean }) {
   const { t, locale } = useT();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [read, setRead] = useState<Set<string>>(new Set());
@@ -61,11 +62,13 @@ export function Thread({ conversationId, me, otherName }: { conversationId: stri
                 {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
                 {m.hasAttachment && <a href={`/api/files/message/${m.id}`} className={`mt-1 block underline ${mine ? "text-white" : "text-brand"}`}>📎 {m.attachmentName}</a>}
                 <p className={`mt-1 text-[11px] ${mine ? "text-brand-light" : "text-slate-500"}`}>{formatDateTime(m.createdAt, locale)}{mine && ` · ${read.has(m.id) || m.readAt ? t("messages.read") : t("messages.sent")}`}</p>
+                {!mine && <div className="mt-1"><ReportButton targetType="message" targetId={m.id} compact /></div>}
               </div>
             </div>);
         })}
         <div ref={end} />
       </div>
+      {blocked ? <p className="border-t border-slate-200 p-4 text-center text-sm text-slate-600">{t("safety.blockedThread")}</p> :
       <form onSubmit={send} className="space-y-2 border-t border-slate-200 p-3">
         {err && <Alert>{err}</Alert>}
         <div className="flex items-end gap-2">
@@ -79,7 +82,7 @@ export function Thread({ conversationId, me, otherName }: { conversationId: stri
           <button className="btn-primary shrink-0" disabled={busy}>{busy ? "…" : t("common.send")}</button>
         </div>
         {fileName && <p className="text-xs">{t("messages.attaching", { name: fileName })}</p>}
-      </form>
+      </form>}
     </div>
   );
 }

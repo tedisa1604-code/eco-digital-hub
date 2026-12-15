@@ -10,7 +10,7 @@ import { db, schema } from "@/db";
 export const SESSION_COOKIE = "edh_session";
 const SESSION_DAYS = 14;
 
-export type Role = "client" | "freelancer" | "admin";
+export type Role = "client" | "freelancer" | "admin" | "moderator";
 export type SessionUser = {
   id: string; email: string; fullName: string; primaryRole: Role; roles: Role[];
   emailVerified: boolean; status: "active" | "suspended" | "deactivated"; avatarUrl: string | null;

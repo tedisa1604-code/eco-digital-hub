@@ -10,7 +10,7 @@ import { Pagination, StatusBadge, timeAgo } from "@/components/ui";
 import { JobModeration } from "@/components/admin/actions";
 export const dynamic = "force-dynamic";
 export default async function AdminJobs({ searchParams }: { searchParams: SP }) {
-  const [, t] = await Promise.all([pageUser("admin"), getT()]);
+  const [, t] = await Promise.all([pageUser(["admin", "moderator"]), getT()]);
   const raw = await flat(searchParams); const page = Math.max(1, Number(raw.page) || 1);
   const j = schema.jobs; const where: SQL[] = [];
   if (raw.q) where.push(ilike(j.title, `%${raw.q.replace(/[%_]/g, "")}%`));

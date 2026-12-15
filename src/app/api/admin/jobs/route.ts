@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { handler, ok, requireUser } from "@/lib/api";
 
 export const GET = handler(async (req) => {
-  await requireUser({ roles: ["admin"] });
+  await requireUser({ roles: ["admin", "moderator"] });
   const p = z.object({ q: z.string().trim().max(100).optional(), status: z.enum(["draft", "open", "paused", "closed", "in_progress", "completed", "cancelled"]).optional(),
     removed: z.enum(["1", "0"]).optional(), page: z.coerce.number().int().min(1).default(1) }).parse(Object.fromEntries(new URL(req.url).searchParams));
   const j = schema.jobs;

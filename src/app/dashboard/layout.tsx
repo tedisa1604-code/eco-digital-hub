@@ -43,6 +43,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       { href: "/dashboard/contracts?tab=completed", label: t("dashNav.contractHistory") },
       { href: "/dashboard/reviews", label: t("dashNav.reviews") },
       { href: "/dashboard/payments", label: t("dashNav.payments") },
+      { href: "/dashboard/payouts", label: t("dashNav.payouts") },
     ] },
   ];
   const accountLinks = [
@@ -53,7 +54,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   ];
   return (
     <div className="min-h-screen bg-canvas">
-      <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }, ...(user.roles.includes("admin") ? [{ href: "/admin", label: t("dashNav.adminOverview") }] : [])]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
+      <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }, ...(user.roles.includes("admin") ? [{ href: "/admin", label: t("dashNav.adminOverview") }] : user.roles.includes("moderator") ? [{ href: "/admin/moderation", label: t("dashNav.moderation") }] : [])]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
         accountLinks={accountLinks} unreadMessages={msgs} unreadNotifications={notes} homeHref={isClient ? "/dashboard/client" : "/dashboard/freelancer"} />
       <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
         {!user.emailVerified && <VerifyBanner />}

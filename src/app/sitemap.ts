@@ -11,7 +11,7 @@ const langs = (url: string) => ({ languages: { en: `${url}?lang=en`, am: `${url}
 /** Public pages, open jobs, and freelancers who allow search engines. Private areas are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const b = base();
-  const statics = ["", "/jobs", "/freelancers", "/categories", "/how-it-works", "/pricing", "/about", "/contact", "/legal", ...LEGAL_SLUGS.map((s) => `/legal/${s}`)]
+  const statics = ["", "/jobs", "/freelancers", "/categories", "/how-it-works", "/pricing", "/about", "/contact", "/trust", "/app", "/legal", ...LEGAL_SLUGS.map((s) => `/legal/${s}`)]
     .map((p) => ({ url: `${b}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6, alternates: langs(`${b}${p}`) }));
   let jobs: MetadataRoute.Sitemap = [], people: MetadataRoute.Sitemap = [];
   try {

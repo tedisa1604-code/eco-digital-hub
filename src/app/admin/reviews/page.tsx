@@ -8,7 +8,7 @@ import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 export default async function AdminReviews() {
-  const [, t] = await Promise.all([pageUser("admin"), getT()]);
+  const [, t] = await Promise.all([pageUser(["admin", "moderator"]), getT()]);
   const r = schema.reviews;
   const rows = await db.select({ r, by: schema.users.email }).from(r).innerJoin(schema.users, eq(schema.users.id, r.reviewerId)).where(isNotNull(r.reportedAt)).orderBy(desc(r.reportedAt));
   return (<div className="max-w-4xl space-y-4"><h1 className="text-2xl">{t("admin.reviewsTitle")}</h1>

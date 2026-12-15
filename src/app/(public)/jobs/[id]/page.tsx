@@ -5,6 +5,7 @@ import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { recordView, viewSeries } from "@/lib/views";
 import { ViewStats } from "@/components/market/view-stats";
+import { ReportButton } from "@/components/safety/report";
 import { getJob, applicationsClosed } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
@@ -21,7 +22,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const [user, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
   const data = await getJob((await params).id, user);
   if (!data) notFound();
-  const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires } = data;
+  const { job, category, client, attachments, skills, proposals, clientJobs, isOwner, clientRating, clientHires, clientPaymentVerified } = data;
   const isFreelancer = !!user?.roles.includes("freelancer");
   if (job.status === "open") await recordView("job", job.id, job.clientId, user?.id ?? null);
   const views = isOwner ? await viewSeries("job", job.id, 30) : null;
@@ -57,6 +58,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h1 className="text-2xl md:text-3xl">{job.title}</h1>
               {job.status === "open" && <div className="mt-3"><ShareButtons path={`/jobs/${job.id}`} text={t("share.jobText", { title: job.title })} /></div>}
+              {user && !isOwner && <div className="mt-2"><ReportButton targetType="job" targetId={job.id} /></div>}
               {job.status !== "open" && <StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} />}
             </div>
             {job.removedByAdmin && <div className="mt-3"><Alert kind="warning">{t("job.removedByAdmin")}</Alert></div>}
@@ -102,7 +104,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <h2 className="text-base">{t("job.aboutClient")}</h2>
             <p className="mt-2 font-semibold text-navy">{client.fullName}</p>
             <p>{[client.city, client.country].filter(Boolean).join(", ") || t("job.locationHidden")}</p>
+            <p className="mt-1">{clientPaymentVerified ? <span className="font-semibold text-brand">✔ {t("badges.paymentVerified")}</span> : t("badges.paymentNotVerified")}</p>
             <p className="mt-1">{client.emailVerifiedAt ? t("job.emailVerified") : t("job.emailNotVerified")}</p>
+            <a href="/trust" className="mt-1 inline-block text-xs font-semibold text-brand">{t("badges.whatMean")}</a>
             <p className="mt-1">{clientRating.avg ? t("job.clientRating", { r: clientRating.avg, n: clientRating.n }) : t("job.noReviews")}</p>
             <p className="mt-1">{t("job.clientStats", { jobs: clientJobs, hires: clientHires, year: formatYear(client.createdAt, locale) })}</p>
           </div>

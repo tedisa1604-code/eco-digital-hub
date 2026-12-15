@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { blockedBetween } from "@/lib/safety";
 import { handler, body, ok, requireUser, limit, HttpError } from "@/lib/api";
 import { startConversationSchema } from "@/lib/validators";
 import { ensureConversation } from "@/lib/contracts";
@@ -19,6 +20,7 @@ export const POST = handler(async (req) => {
   const input = await body(req, startConversationSchema);
   const [fl] = await db.select().from(schema.userRoles).where(and(eq(schema.userRoles.userId, input.freelancerId), eq(schema.userRoles.role, "freelancer")));
   if (!fl) throw new HttpError(404, "Freelancer not found");
+  if (await blockedBetween(user.id, input.freelancerId)) throw new HttpError(403, "Messages are turned off between you and this member");
   if (input.jobId) {
     const [j] = await db.select({ id: schema.jobs.id }).from(schema.jobs).where(and(eq(schema.jobs.id, input.jobId), eq(schema.jobs.clientId, user.id)));
     if (!j) throw new HttpError(404, "Job not found");

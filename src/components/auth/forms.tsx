@@ -63,9 +63,11 @@ export function LoginForm() {
   const s = useSubmit();
   const next = safeNext(useSearchParams().get("next"));
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"email" | "password">("email");
+  const [step, setStep] = useState<"email" | "password" | "code">("email");
+  const [ticket, setTicket] = useState("");
+  const go = (role: string) => { window.location.href = next ?? (role === "admin" ? "/admin" : "/dashboard"); };
   return (
-    <AuthCard title={t("auth.loginTitle")}>
+    <AuthCard title={step === "code" ? t("twoFactor.loginTitle") : t("auth.loginTitle")}>
       {s.error && <div className="mb-4"><Alert>{s.error}</Alert></div>}
       {step === "email" ? (
         <form noValidate onSubmit={(e) => { e.preventDefault(); if (/\S+@\S+\.\S+/.test(email)) setStep("password"); else s.run(async () => { throw new ApiError(422, t("auth.invalidEmail")); }); }}>
@@ -77,10 +79,23 @@ export function LoginForm() {
           </div>
           <button className="btn-primary mt-5 h-12 w-full">{t("auth.continue")}</button>
         </form>
+      ) : step === "code" ? (
+        <form noValidate onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); s.run(async () => {
+          const r = await api<{ role: string }>("/api/auth/login/2fa", { body: { ticket, code: String(f.get("code") ?? "").trim() } });
+          go(r.role);
+        }); }}>
+          <p className="mb-4 text-sm">{t("twoFactor.loginBody")}</p>
+          <label htmlFor="code" className="mb-1 block text-sm font-medium">{t("twoFactor.code")}</label>
+          <input id="code" name="code" autoComplete="one-time-code" inputMode="text" autoFocus required maxLength={12} className="input h-12 text-center font-mono text-lg tracking-widest" placeholder="123456" />
+          <p className="mt-2 text-xs text-slate-500">{t("twoFactor.recoveryHint")}</p>
+          <button className="btn-primary mt-5 h-12 w-full" disabled={s.busy}>{s.busy ? t("auth.loggingIn") : t("twoFactor.verify")}</button>
+          <button type="button" className="mt-3 w-full text-sm font-semibold text-brand underline" onClick={() => { setTicket(""); setStep("password"); }}>{t("twoFactor.back")}</button>
+        </form>
       ) : (
         <form noValidate onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); s.run(async () => {
-          const r = await api<{ role: string }>("/api/auth/login", { body: { email, password: f.get("password"), remember: f.get("remember") === "on" } });
-          window.location.href = next ?? (r.role === "admin" ? "/admin" : "/dashboard");
+          const r = await api<{ role: string; twoFactor?: boolean; ticket?: string }>("/api/auth/login", { body: { email, password: f.get("password"), remember: f.get("remember") === "on" } });
+          if (r.twoFactor && r.ticket) { setTicket(r.ticket); setStep("code"); return; }
+          go(r.role);
         }); }}>
           <p className="mb-4 flex items-center justify-between gap-2 rounded-lg bg-canvas px-3 py-2 text-sm">
             <span className="truncate text-navy">{email}</span>

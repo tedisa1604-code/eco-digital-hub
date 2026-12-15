@@ -6,7 +6,7 @@ export async function Footer() {
   const t = await getT();
   const cols = [
     { h: t("footer.forClients"), l: [[t("footer.findTalent"), "/freelancers"], [t("footer.postJob"), "/dashboard/client/jobs/new"], [t("footer.pricing"), "/pricing"], [t("footer.howItWorks"), "/how-it-works"]] },
-    { h: t("footer.forFreelancers"), l: [[t("footer.findWork"), "/jobs"], [t("footer.getApp"), "/app"], [t("footer.createProfile"), "/register?role=freelancer"], [t("footer.categories"), "/categories"]] },
+    { h: t("footer.forFreelancers"), l: [[t("footer.findWork"), "/jobs"], [t("footer.getApp"), "/app"], [t("footer.trust"), "/trust"], [t("footer.createProfile"), "/register?role=freelancer"], [t("footer.categories"), "/categories"]] },
     { h: t("footer.company"), l: [[t("footer.aboutUs"), "/about"], [t("footer.contact"), "/contact"], [t("footer.terms"), "/legal/terms"], [t("footer.privacy"), "/legal/privacy"], [t("footer.cookies"), "/legal/cookies"], [t("footer.legal"), "/legal"]] },
   ];
   return (
