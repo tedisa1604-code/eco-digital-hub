@@ -7,6 +7,7 @@ import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { Avatar, timeAgo } from "@/components/ui";
 import { HeroSearch } from "@/components/market/hero-search";
+import { HeroVisual } from "@/components/market/hero-visual";
 import { catName } from "@/i18n/categories";
 import { EarlyDays } from "@/components/market/early-days";
 import { JsonLd } from "@/components/json-ld";
@@ -44,7 +45,8 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-navy text-white">
         <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
-        <div className="container-page relative py-20 md:py-28">
+        <div className="container-page relative grid items-center gap-10 py-20 md:py-28 lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_480px]">
+          <div className="min-w-0">
           <p className="badge bg-white/10 text-gold">{t("home.badge")}</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight text-white md:text-6xl">{t("home.heroTitle")}</h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-200">{t("home.heroSubtitle")}</p>
@@ -53,6 +55,8 @@ export default async function Home() {
             <Link href="/jobs" className="btn border border-white/30 bg-white/5 px-6 text-base text-white no-underline hover:bg-white/10">{t("home.findWork")}</Link>
           </div>
           <HeroSearch />
+          </div>
+          <HeroVisual />
         </div>
       </section>
 

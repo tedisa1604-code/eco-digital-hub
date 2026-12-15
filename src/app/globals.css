@@ -52,3 +52,11 @@
   .edh-loader, .edh-tile, .edh-leaf, .edh-stem, .edh-orbit, .edh-arc, .edh-bar span, .edh-msg { animation: none; stroke-dashoffset: 0; }
   .edh-bar span { width: 100%; }
 }
+
+/* Home hero illustration */
+@keyframes edh-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.edh-float { animation: edh-float 6s ease-in-out infinite; }
+.edh-float-slow { animation: edh-float 8s ease-in-out infinite; }
+.edh-orbit { animation: edh-spin 40s linear infinite; }
+.edh-orbit-rev { animation: edh-spin 55s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .edh-float, .edh-float-slow, .edh-orbit, .edh-orbit-rev { animation: none; } }

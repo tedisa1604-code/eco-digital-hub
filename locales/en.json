@@ -1878,5 +1878,14 @@
     "hint": "Account emails, like password resets, are always sent.",
     "suppressed": "Emails to your address bounced or were reported, so we paused them. Turn this back on once your inbox works.",
     "unverified": "Confirm your email address to receive activity emails."
+  },
+  "heroArt": {
+    "role": "Brand & logo designer",
+    "location": "Mekelle, Ethiopia",
+    "match": "New job match",
+    "matchSub": "Logo for a coffee brand",
+    "paid": "Payment verified",
+    "paidSub": "Released to freelancer",
+    "review": "5.0 · Excellent work"
   }
 }
