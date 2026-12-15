@@ -63,6 +63,11 @@ export const users = pgTable("users", {
   emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
   marketingConsent: boolean("marketing_consent").notNull().default(false),
   preferredLanguage: languageEnum("preferred_language"),
+  /** Activity emails (proposals, contracts, payments). Account emails (verification, password reset) are always sent. */
+  emailNotifications: boolean("email_notifications").notNull().default(true),
+  /** Set when the address hard-bounced, was reported as spam or unsubscribed at the provider; activity emails stop. */
+  emailSuppressedAt: timestamp("email_suppressed_at", { withTimezone: true }),
+  emailSuppressedReason: varchar("email_suppressed_reason", { length: 40 }),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   ...ts,

@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { clientIp } from "./auth";
-import { sendEmail, appUrl } from "./email";
+import { sendEmail, appUrl, unsubscribeUrl } from "./email";
 import { tFor, type Vars } from "@/i18n/translate";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import { formatDate } from "@/i18n/dates";
@@ -21,7 +21,8 @@ export type NotifyContent = { title: Msg; body?: Msg; raw?: string | null };
  * `raw` is user-written text (a reason, a message excerpt) that is kept exactly as typed.
  */
 export async function notify(userId: string, type: string, content: NotifyContent, link?: string, email = true) {
-  const [u] = await db.select({ email: schema.users.email, lang: schema.users.preferredLanguage }).from(schema.users).where(eq(schema.users.id, userId));
+  const [u] = await db.select({ email: schema.users.email, lang: schema.users.preferredLanguage, verified: schema.users.emailVerifiedAt,
+    wants: schema.users.emailNotifications, suppressed: schema.users.emailSuppressedAt, deleted: schema.users.deletedAt }).from(schema.users).where(eq(schema.users.id, userId));
   if (!u) return;
   const locale = u.lang ?? DEFAULT_LOCALE;
   const t = tFor(locale);
@@ -30,6 +31,9 @@ export async function notify(userId: string, type: string, content: NotifyConten
   const title = render(content.title);
   const body = [content.body ? render(content.body) : null, content.raw?.trim() || null].filter(Boolean).join("\n") || null;
   await db.insert(schema.notifications).values({ userId, type, title, body, link });
-  if (email) await sendEmail(u.email, title, body ?? title, link ? { label: t("notif.openCta"), url: appUrl(link) } : undefined)
-    .catch((e) => console.error("[notify] email failed", e));
+  // Activity emails go only to confirmed addresses whose owner wants them and that haven't bounced or complained.
+  if (email && u.verified && u.wants && !u.suppressed && !u.deleted)
+    await sendEmail(u.email, title, body ?? title, link ? { label: t("notif.openCta"), url: appUrl(link) } : undefined,
+      { unsubscribe: { url: unsubscribeUrl(userId), text: t("email.unsubscribe") } })
+      .catch((e) => console.error("[notify] email failed", e));
 }

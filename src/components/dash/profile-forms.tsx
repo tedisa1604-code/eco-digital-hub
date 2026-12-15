@@ -242,3 +242,17 @@ export function DeleteAccount() {
     <button className="btn-danger" disabled={busy || !ok}>{t("privacy.deleteButton")}</button>
   </form>);
 }
+
+/** Activity-email switch. Account emails (verification, password reset) are always sent. */
+export function EmailPrefs({ on: init, suppressed, verified }: { on: boolean; suppressed: boolean; verified: boolean }) {
+  const { t } = useT();
+  const [on, setOn] = useState(init && !suppressed); const [busy, setBusy] = useState(false);
+  return (<section className="card mb-6 space-y-2 p-5" aria-labelledby="ep-h">
+    <h2 id="ep-h" className="text-lg">{t("emailPrefs.title")}</h2>
+    <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={on} disabled={busy}
+      onChange={async (e) => { const v = e.target.checked; setBusy(true); try { await api("/api/me/email-prefs", { body: { on: v } }); setOn(v); } finally { setBusy(false); } }} />
+      <span>{t("emailPrefs.label")}<span className="block text-xs text-slate-500">{t("emailPrefs.hint")}</span></span></label>
+    {suppressed && !on && <p className="text-xs text-amber-800">{t("emailPrefs.suppressed")}</p>}
+    {!verified && <p className="text-xs text-amber-800">{t("emailPrefs.unverified")}</p>}
+  </section>);
+}

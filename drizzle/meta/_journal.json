@@ -50,6 +50,13 @@
       "when": 1797331177496,
       "tag": "0006_stage6_headline",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797333280673,
+      "tag": "0007_stage6_email_prefs",
+      "breakpoints": true
     }
   ]
 }

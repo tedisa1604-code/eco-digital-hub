@@ -1500,7 +1500,8 @@
     "verifyCta": "Verify email",
     "resetSubject": "Reset your Eco Digital Hub password",
     "resetBody": "We received a request to reset your password. This link expires in 1 hour. If you didn’t ask for this, ignore this email.",
-    "resetCta": "Reset password"
+    "resetCta": "Reset password",
+    "unsubscribe": "Stop activity emails like this"
   },
   "errors": {
     "A category with this name already exists": "A category with this name already exists",
@@ -1860,5 +1861,19 @@
     "postJob": "Post a job",
     "createProfile": "Create a freelancer profile",
     "free": "Joining and posting are free."
+  },
+  "unsub": {
+    "title": "You've unsubscribed",
+    "body": "You won't get activity emails (proposals, contracts, payments) any more. You'll still see them in your notifications, and we'll still email you for account security, like password resets.",
+    "errorTitle": "This link didn't work",
+    "errorBody": "Log in and turn off activity emails in your notification settings.",
+    "manage": "Notification settings"
+  },
+  "emailPrefs": {
+    "title": "Email",
+    "label": "Email me about activity (new proposals, contracts, payments, messages)",
+    "hint": "Account emails, like password resets, are always sent.",
+    "suppressed": "Emails to your address bounced or were reported, so we paused them. Turn this back on once your inbox works.",
+    "unverified": "Confirm your email address to receive activity emails."
   }
 }

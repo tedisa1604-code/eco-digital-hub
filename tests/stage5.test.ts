@@ -300,3 +300,27 @@ describe("Portfolio media, headline and photo frame", () => {
     expect((await new Agent().get(`/freelancers/${fl.id}`)).data).not.toContain("OPEN TO WORK");
   });
 });
+
+describe("Email consent and bad addresses", () => {
+  it("one-click unsubscribe works only with a valid signature, and the setting can turn emails back on", async () => {
+    const u = await registerVerified("client", "Unsub User");
+    const forged = await fetch(`${BASE}/api/email/unsubscribe?u=${u.id}&s=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA`, { method: "POST" });
+    expect(forged.status).toBe(400);
+    const { createHmac } = await import("node:crypto");
+    const s = createHmac("sha256", process.env.SESSION_SECRET || "dev-secret").update(`unsub:${u.id}`).digest("base64url").slice(0, 32);
+    expect((await fetch(`${BASE}/api/email/unsubscribe?u=${u.id}&s=${s}`, { method: "POST" })).status).toBe(200);
+    expect((await pool.query("select email_notifications from users where id=$1", [u.id])).rows[0].email_notifications).toBe(false);
+    expect((await u.a.post("/api/me/email-prefs", { on: true })).status).toBe(200);
+    expect((await pool.query("select email_notifications from users where id=$1", [u.id])).rows[0].email_notifications).toBe(true);
+    expect((await u.a.get("/dashboard/notifications")).data).toContain("Email me about activity");
+  });
+  it.runIf(!!process.env.BREVO_WEBHOOK_KEY)("Brevo bounce/spam events stop activity emails; a wrong key is refused", async () => {
+    const u = await registerVerified("freelancer", "Bounce User");
+    const send = (key: string, ev: object) => fetch(`${BASE}/api/webhooks/brevo?key=${key}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev) });
+    expect((await send("wrong-key-wrong-key", { event: "hard_bounce", email: u.email })).status).toBe(401);
+    expect((await send(process.env.BREVO_WEBHOOK_KEY!, { event: "delivered", email: u.email })).status).toBe(200);
+    expect((await pool.query("select email_suppressed_at from users where id=$1", [u.id])).rows[0].email_suppressed_at).toBeNull();
+    expect((await send(process.env.BREVO_WEBHOOK_KEY!, { event: "hard_bounce", email: u.email.toUpperCase() })).status).toBe(200);
+    expect((await pool.query("select email_suppressed_reason r from users where id=$1", [u.id])).rows[0].r).toBe("hard_bounce");
+  });
+});
