@@ -24,7 +24,8 @@ export default async function JobsPage({ searchParams }: { searchParams: SP }) {
       <p className="mt-1">{t(res.total === 1 ? "jobs.count_one" : "jobs.count_other", { n: res.total })}{q.q && <> {t("jobs.matching", { q: q.q })}</>}</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[300px_1fr]">
         <aside><JobFilters categories={categories} q={raw} t={t} /></aside>
-        <section aria-label={t("jobs.results")}>
+        <section aria-labelledby="job-results-h">
+          <h2 id="job-results-h" className="sr-only">{t("jobs.results")}</h2>
           {res.items.length ? (
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               {res.items.map((j) => <JobTile key={j.id} job={j} canSave={canSave} t={t} />)}

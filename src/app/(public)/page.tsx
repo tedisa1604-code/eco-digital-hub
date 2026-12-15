@@ -9,6 +9,7 @@ import { Avatar, timeAgo } from "@/components/ui";
 import { HeroSearch } from "@/components/market/hero-search";
 import { catName } from "@/i18n/categories";
 import { EarlyDays } from "@/components/market/early-days";
+import { JsonLd } from "@/components/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,15 @@ export default async function Home() {
       .orderBy(desc(schema.reviews.createdAt)).limit(3),
   ]);
 
+  const site = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
   return (
     <>
+      {/* Lets Google show the site name, logo and a search box for it. */}
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [
+        { "@type": "Organization", "@id": `${site}/#org`, name: "Eco Digital Hub", url: `${site}/`, logo: `${site}/icon.svg` },
+        { "@type": "WebSite", name: "Eco Digital Hub", url: `${site}/`, inLanguage: ["en", "am", "ti"], publisher: { "@id": `${site}/#org` },
+          potentialAction: { "@type": "SearchAction", target: `${site}/freelancers?q={search_term_string}`, "query-input": "required name=search_term_string" } },
+      ] }} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
@@ -171,7 +179,7 @@ export default async function Home() {
       <section className="container-page" aria-labelledby="join-h">
         <div className="rounded-2xl bg-brand px-6 py-12 text-center text-white md:px-12">
           <h2 id="join-h" className="text-2xl text-white md:text-3xl">{t("home.joinTitle")}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-brand-light">{t("home.joinBody")}</p>
+          <p className="mx-auto mt-2 max-w-xl text-white">{t("home.joinBody")}</p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/register?role=client" className="btn-gold no-underline">{t("home.iWantToHire")}</Link>
             <Link href="/register?role=freelancer" className="btn border border-white/40 text-white no-underline hover:bg-white/10">{t("home.iWantToWork")}</Link>

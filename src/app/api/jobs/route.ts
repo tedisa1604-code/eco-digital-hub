@@ -5,6 +5,7 @@ import { searchJobs } from "@/lib/jobs";
 import { resolveSkillIds } from "@/lib/skills";
 import { audit } from "@/lib/audit";
 import { eq, and } from "drizzle-orm";
+import { queueJobAlerts } from "@/lib/job-alerts";
 
 export const GET = handler(async (req) => {
   const q = jobQuerySchema.parse(Object.fromEntries(new URL(req.url).searchParams));
@@ -33,5 +34,6 @@ export const POST = handler(async (req) => {
     return j;
   });
   await audit(user.id, input.publish ? "job.published" : "job.drafted", "job", job.id);
+  if (input.publish) queueJobAlerts(job.id);
   return ok({ job: { id: job.id, status: job.status } }, 201);
 });

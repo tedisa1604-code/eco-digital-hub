@@ -13,6 +13,7 @@ import { MessageButton } from "@/components/dash/contract-actions";
 import { ShareButtons } from "@/components/market/share";
 import { PortfolioMedia } from "@/components/market/portfolio-media";
 import { FramedAvatar } from "@/components/market/framed-avatar";
+import { JsonLd } from "@/components/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,13 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
   }
   const p = f.profile;
   const avg = f.reviews.length ? (f.reviews.reduce((s, r) => s + r.rating, 0) / f.reviews.length).toFixed(1) : null;
+  const site = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
   return (
     <div className="container-page py-10">
+      {p.searchVisible && <JsonLd data={{ "@context": "https://schema.org", "@type": "ProfilePage", url: `${site}/freelancers/${f.user.id}`,
+        mainEntity: { "@type": "Person", name: f.user.fullName, jobTitle: p.title ?? undefined, description: p.headline || undefined,
+          address: f.user.country ? { "@type": "PostalAddress", addressCountry: f.user.country, addressLocality: f.user.city ?? undefined } : undefined,
+          knowsAbout: f.skills?.length ? f.skills : undefined } }} />}
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <article className="space-y-6">
           <div className="card p-6">

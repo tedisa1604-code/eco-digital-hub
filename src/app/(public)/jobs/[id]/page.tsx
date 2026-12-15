@@ -11,6 +11,7 @@ import { Alert, StatusBadge, timeAgo } from "@/components/ui";
 import { SaveJobButton, WithdrawButton } from "@/components/market/job-actions";
 import { catName } from "@/i18n/categories";
 import { ShareButtons } from "@/components/market/share";
+import { JsonLd } from "@/components/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -29,8 +30,22 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const canApply = isFreelancer && job.status === "open" && !appsClosed && (!mine || mine.status === "withdrawn");
   const perHr = job.projectType === "hourly" ? t("common.perHour") : "";
 
+  // Google Jobs: only open jobs still taking applications, with facts exactly as shown on this page.
+  const base = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+  const ld = job.status === "open" && !job.removedByAdmin && !appsClosed ? {
+    "@context": "https://schema.org", "@type": "JobPosting", title: job.title, description: job.description,
+    datePosted: new Date(job.publishedAt ?? job.createdAt).toISOString(), ...(job.applicationDeadline ? { validThrough: `${job.applicationDeadline}T23:59:59+03:00` } : {}),
+    employmentType: "CONTRACTOR", jobLocationType: "TELECOMMUTE",
+    applicantLocationRequirements: { "@type": "Country", name: client.country || "Ethiopia" },
+    hiringOrganization: { "@type": "Organization", name: client.fullName, sameAs: base || undefined },
+    directApply: true, url: `${base}/jobs/${job.id}`, industry: category.name, skills: skills.join(", ") || undefined,
+    ...(job.projectType === "hourly" && job.budgetMin ? { baseSalary: { "@type": "MonetaryAmount", currency: job.currency,
+      value: { "@type": "QuantitativeValue", minValue: Number(job.budgetMin), maxValue: Number(job.budgetMax ?? job.budgetMin), unitText: "HOUR" } } } : {}),
+  } : null;
+
   return (
     <div className="container-page py-10">
+      {ld && <JsonLd data={ld} />}
       <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand">{t("job.findWork")}</Link> / <span>{catName(category.name, locale)}</span></nav>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <article className="min-w-0 space-y-6">

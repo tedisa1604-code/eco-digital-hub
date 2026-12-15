@@ -4,6 +4,7 @@ import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { jobStatusSchema } from "@/lib/validators";
 import { getJob } from "@/lib/jobs";
 import { audit } from "@/lib/audit";
+import { queueJobAlerts } from "@/lib/job-alerts";
 
 type Ctx = { params: Promise<{ id: string }> };
 // in_progress / completed are set by the system from contracts; clients can still close or cancel.
@@ -19,5 +20,6 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   await db.update(schema.jobs).set({ status, ...(data.job.status === "draft" ? { publishedAt: new Date() } : {}) })
     .where(eq(schema.jobs.id, data.job.id));
   await audit(user.id, `job.${status}`, "job", data.job.id);
+  if (status === "open" && data.job.status === "draft") queueJobAlerts(data.job.id); // first publish only
   return ok({ status });
 });

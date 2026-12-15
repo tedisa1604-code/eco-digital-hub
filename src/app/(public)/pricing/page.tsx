@@ -37,7 +37,7 @@ export default async function Page() {
         <p className="leading-relaxed">{t("pricingPage.howBody")}</p>
         <p className="leading-relaxed">{t("pricingPage.currencies")}</p>
         {!chapaEnabled() && <Alert kind="info">{t("pricingPage.notLive")}</Alert>}
-        <p className="text-sm text-slate-500">{t("pricingPage.changes")} <Link href="/contact" className="text-brand">{t("pricingPage.questions")}</Link></p>
+        <p className="text-sm text-slate-500">{t("pricingPage.changes")} <Link href="/contact" className="text-brand underline">{t("pricingPage.questions")}</Link></p>
       </section>
     </div>
   );

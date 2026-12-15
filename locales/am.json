@@ -703,7 +703,8 @@
     "education": "ትምህርት",
     "languages": "ቋንቋዎች",
     "email": "የተረጋገጠ ኢሜይል",
-    "contact": "ስልክና አገር"
+    "contact": "ስልክና አገር",
+    "headline": "ርዕስ መግለጫ (headline) ያክሉ"
   },
   "onboarding": {
     "metaTitle": "መገለጫዎን ያዘጋጁ",
@@ -1491,7 +1492,9 @@
     "refundTitle": "ተመላሽ ተመዝግቧል፦ {title}",
     "refundBody": "{amount} ለደንበኛው ተመላሽ ተደርጓል። የግብይት ማጣቀሻ፦ {reference}።",
     "adminGrantedTitle": "አሁን የአስተዳዳሪ መብት አለዎት",
-    "adminRevokedTitle": "የአስተዳዳሪ መብትዎ ተነስቷል"
+    "adminRevokedTitle": "የአስተዳዳሪ መብትዎ ተነስቷል",
+    "jobMatchTitle": "ከችሎታዎ ጋር የሚስማማ አዲስ ሥራ፦ {title}",
+    "jobMatchBody": "አንድ ደንበኛ ይህን ሥራ አሁን ለጥፏል። ቀድመው የሚላኩ በደንብ የተጻፉ ማመልከቻዎች ጎልተው ይታያሉ።"
   },
   "email": {
     "verifySubject": "የEco Digital Hub ኢሜይልዎን ያረጋግጡ",

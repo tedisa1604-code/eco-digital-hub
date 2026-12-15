@@ -324,3 +324,29 @@ describe("Email consent and bad addresses", () => {
     expect((await pool.query("select email_suppressed_reason r from users where id=$1", [u.id])).rows[0].r).toBe("hard_bounce");
   });
 });
+
+describe("Search engines and job alerts", () => {
+  it("open jobs carry Google JobPosting data that matches the page; the home page has site data; there is a site icon", async () => {
+    const j = (await job({ title: `Structured ${run}`, applicationDeadline: day(10) })).data.job;
+    const page = (await new Agent().get(`/jobs/${j.id}`)).data as string;
+    const m = page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+    expect(m).not.toBeNull();
+    const ld = JSON.parse(m![1]);
+    expect(ld).toMatchObject({ "@type": "JobPosting", title: `Structured ${run}`, employmentType: "CONTRACTOR", jobLocationType: "TELECOMMUTE" });
+    expect(ld.validThrough).toContain(day(10)); expect(ld.hiringOrganization.name).toBe("Stage Five Client");
+    expect((await new Agent().get("/")).data).toContain('"@type":"WebSite"');
+    const icon = await new Agent().req("GET", "/icon.svg"); expect(icon.status).toBe(200);
+    // A cancelled job stops advertising itself to Google.
+    await client.a.post(`/api/jobs/${j.id}/status`, { status: "cancelled" });
+    expect((await new Agent().get(`/jobs/${j.id}`)).data).not.toContain("application/ld+json");
+  });
+  it("alerts freelancers whose skills match a newly published job, once, and never the client", async () => {
+    await pool.query("update freelancer_profiles set availability='full_time' where user_id=$1", [fl.id]);
+    await pool.query("insert into freelancer_skills (user_id, skill_id) select $1, id from skills where lower(name)='power bi' on conflict do nothing", [fl.id]);
+    const j = (await job({ title: `Alert job ${run}`, skills: ["Power BI"] })).data.job;
+    let n = 0;
+    for (let i = 0; i < 20 && !n; i++) { await new Promise((r) => setTimeout(r, 250)); n = (await pool.query("select count(*)::int n from notifications where type='job.match' and link=$1 and user_id=$2", [`/jobs/${j.id}`, fl.id])).rows[0].n; }
+    expect(n).toBe(1);
+    expect((await pool.query("select count(*)::int n from notifications where type='job.match' and link=$1 and user_id=$2", [`/jobs/${j.id}`, client.id])).rows[0].n).toBe(0);
+  });
+});

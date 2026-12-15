@@ -703,7 +703,8 @@
     "education": "Education",
     "languages": "Languages",
     "email": "Verified email",
-    "contact": "Phone and country"
+    "contact": "Phone and country",
+    "headline": "Add a headline"
   },
   "onboarding": {
     "metaTitle": "Set up your profile",
@@ -1491,7 +1492,9 @@
     "refundTitle": "Refund recorded: {title}",
     "refundBody": "{amount} was refunded to the client. Transaction reference: {reference}.",
     "adminGrantedTitle": "You now have administrator access",
-    "adminRevokedTitle": "Your administrator access was removed"
+    "adminRevokedTitle": "Your administrator access was removed",
+    "jobMatchTitle": "New job that fits your skills: {title}",
+    "jobMatchBody": "A client just posted this job. Early, well-written proposals stand out."
   },
   "email": {
     "verifySubject": "Verify your Eco Digital Hub email",

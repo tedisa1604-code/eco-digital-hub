@@ -703,7 +703,8 @@
     "education": "ትምህርቲ",
     "languages": "ቋንቋታት",
     "email": "ዝተረጋገጸ ኢመይል",
-    "contact": "ቴሌፎንን ሃገርን"
+    "contact": "ቴሌፎንን ሃገርን",
+    "headline": "ርእሲ መግለጺ (headline) ወስኹ"
   },
   "onboarding": {
     "metaTitle": "ፕሮፋይልኩም ኣዳልዉ",
@@ -1491,7 +1492,9 @@
     "refundTitle": "ምምላስ ተመዝጊቡ፦ {title}",
     "refundBody": "{amount} ናብ ዓሚል ተመሊሱ። መወከሲ ምንቅስቓስ፦ {reference}።",
     "adminGrantedTitle": "ሕጂ መሰል ኣመሓዳሪ ኣለኩም",
-    "adminRevokedTitle": "መሰል ኣመሓዳሪኹም ተላጊሱ"
+    "adminRevokedTitle": "መሰል ኣመሓዳሪኹም ተላጊሱ",
+    "jobMatchTitle": "ምስ ክእለትኩም ዝሰማማዕ ሓድሽ ስራሕ፦ {title}",
+    "jobMatchBody": "ሓደ ዓሚል ነዚ ስራሕ ሕጂ ለጢፉዎ። ቀዲሞም ዝለኣኹ ጽቡቕ ዝተጻሕፉ መመልከቲታት ይፍለጡ።"
   },
   "email": {
     "verifySubject": "ኢመይል Eco Digital Hub ኣረጋግጹ",

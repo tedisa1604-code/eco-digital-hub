@@ -26,7 +26,7 @@ export function completion(u: { avatarUrl: string | null; phone: string | null; 
   f: Awaited<ReturnType<typeof loadFreelancer>>) {
   const p = f.profile;
   const checks: [boolean, number, string][] = [
-    [!!p?.title, 15, "completion.title"], [!!p?.bio && p.bio.length >= 50, 15, "completion.bio"],
+    [!!p?.title, 10, "completion.title"], [!!p?.headline, 5, "completion.headline"], [!!p?.bio && p.bio.length >= 50, 15, "completion.bio"],
     [f.skills.length >= 3, 15, "completion.skills"], [!!p?.hourlyRate, 10, "completion.rate"], [!!u.avatarUrl, 10, "completion.photo"],
     [f.portfolioCount > 0, 10, "completion.portfolio"], [!!p?.experience, 5, "completion.experience"], [!!p?.education, 5, "completion.education"],
     [(p?.languages.length ?? 0) > 0, 5, "completion.languages"], [!!u.emailVerifiedAt, 5, "completion.email"], [!!u.phone && !!u.country, 5, "completion.contact"],

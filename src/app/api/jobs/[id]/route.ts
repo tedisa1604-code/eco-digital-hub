@@ -7,6 +7,7 @@ import { getJob } from "@/lib/jobs";
 import { resolveSkillIds } from "@/lib/skills";
 import { audit } from "@/lib/audit";
 import { deleteStored } from "@/lib/storage";
+import { queueJobAlerts } from "@/lib/job-alerts";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -27,8 +28,8 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
   const job = await ownedJob((await params).id, user.id);
   if (["closed", "completed", "cancelled", "in_progress"].includes(job.status)) throw new HttpError(409, "Closed jobs can't be edited");
   const input = await body(req, jobSchema);
+  const publishNow = input.publish && job.status === "draft";
   await db.transaction(async (tx) => {
-    const publishNow = input.publish && job.status === "draft";
     await tx.update(schema.jobs).set({
       categoryId: input.categoryId, title: input.title, description: input.description, projectType: input.projectType,
       budgetMin: input.budgetMin.toFixed(2), budgetMax: input.budgetMax.toFixed(2), currency: input.currency,
@@ -41,6 +42,7 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
     if (skillIds.length) await tx.insert(schema.jobSkills).values(skillIds.map((skillId) => ({ jobId: job.id, skillId })));
   });
   await audit(user.id, "job.updated", "job", job.id);
+  if (publishNow) queueJobAlerts(job.id);
   return ok({ ok: true });
 });
 
