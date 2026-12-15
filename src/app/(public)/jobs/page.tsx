@@ -7,6 +7,7 @@ import { Empty, Pagination } from "@/components/ui";
 import { JobTile } from "@/components/market/job-tile";
 import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
+import { EarlyDays } from "@/components/market/early-days";
 
 export async function generateMetadata() { return { title: (await getT())("jobs.metaTitle") }; }
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SP }) {
             </div>
           ) : <Empty title={t("jobs.noMatchTitle")}>{t("jobs.noMatchBody")}</Empty>}
           <Pagination page={res.page} pages={res.pages} href={(p) => "/jobs" + qs(raw, { page: p })} t={t} />
+          {res.total < 10 && <div className="mt-6"><EarlyDays t={t} focus="jobs" /></div>}
         </section>
       </div>
     </div>

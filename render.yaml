@@ -18,6 +18,8 @@ services:
         generateValue: true
       - key: ADMIN_EMAIL
         value: tedisa1604@gmail.com
+      - key: CANONICAL_HOST # your custom domain, e.g. ecodigitalhub.com (set APP_URL to https://<it> too)
+        sync: false
       - key: EXTRA_ADMIN_EMAILS # comma-separated, people who registered themselves
         sync: false
       - key: ADMIN_PASSWORD

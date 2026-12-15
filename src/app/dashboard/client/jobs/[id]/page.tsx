@@ -5,14 +5,15 @@ import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { getJob } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
 import { Alert, StatusBadge } from "@/components/ui";
 import { AttachmentManager, JobStatusControls, ProposalPipeline } from "@/components/dash/client-job-tools";
+import { catName } from "@/i18n/categories";
 
 export const dynamic = "force-dynamic";
 export default async function ClientJob({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const posted = (await searchParams).posted;
-  const [user, t] = await Promise.all([pageUser("client"), getT()]);
+  const [user, t, locale] = await Promise.all([pageUser("client"), getT(), getLocale()]);
   const d = await getJob((await params).id, { id: user.id, roles: [] });
   if (!d?.isOwner) notFound();
   const { job } = d;
@@ -33,7 +34,7 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h1 className="text-2xl">{job.title}</h1>
-            <p className="mt-1 text-sm"><StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} /> · {d.category.name} · {t(`labels.projectType.${job.projectType}`)} · {formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}</p>
+            <p className="mt-1 text-sm"><StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} /> · {catName(d.category.name, locale)} · {t(`labels.projectType.${job.projectType}`)} · {formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {!["closed", "completed", "cancelled", "in_progress"].includes(job.status) && <Link href={`/dashboard/client/jobs/${job.id}/edit`} className="btn-secondary no-underline">{t("clientJob.edit")}</Link>}

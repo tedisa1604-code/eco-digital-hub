@@ -5,9 +5,10 @@ import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getJob, applicationsClosed } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
 import { Alert, timeAgo } from "@/components/ui";
 import { SubmitProposal } from "@/components/market/proposal-form";
+import { catName } from "@/i18n/categories";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() { return { title: (await getT())("apply.metaTitle") }; }
@@ -17,7 +18,7 @@ export default async function Apply({ params }: { params: Promise<{ id: string }
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=/jobs/${id}/apply`);
   if (!user.roles.includes("freelancer")) redirect(`/jobs/${id}`);
-  const t = await getT();
+  const t = await getT(); const locale = await getLocale();
   const d = await getJob(id, user);
   if (!d) notFound();
   const { job } = d;
@@ -38,7 +39,7 @@ export default async function Apply({ params }: { params: Promise<{ id: string }
         <div className="grid gap-6 px-6 py-5 md:grid-cols-[1fr_220px]">
           <div>
             <p className="font-semibold text-navy">{job.title}</p>
-            <p className="mt-1 flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-slate-100 px-3 py-0.5">{d.category.name}</span><span className="text-slate-500">{t("home.postedAgo", { ago: timeAgo(job.publishedAt, t) })}</span></p>
+            <p className="mt-1 flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-slate-100 px-3 py-0.5">{catName(d.category.name, locale)}</span><span className="text-slate-500">{t("home.postedAgo", { ago: timeAgo(job.publishedAt, t) })}</span></p>
             <p className="mt-3 line-clamp-6 whitespace-pre-line text-sm">{job.description}</p>
             <Link href={`/jobs/${job.id}`} className="mt-2 inline-block text-sm font-semibold text-brand">{t("apply.viewJob")}</Link>
           </div>

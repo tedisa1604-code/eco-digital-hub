@@ -9,6 +9,8 @@ import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatYear } from "@/i18n/dates";
 import { Alert, StatusBadge, timeAgo } from "@/components/ui";
 import { SaveJobButton, WithdrawButton } from "@/components/market/job-actions";
+import { catName } from "@/i18n/categories";
+import { ShareButtons } from "@/components/market/share";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +31,13 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="container-page py-10">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand">{t("job.findWork")}</Link> / <span>{category.name}</span></nav>
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand">{t("job.findWork")}</Link> / <span>{catName(category.name, locale)}</span></nav>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <article className="min-w-0 space-y-6">
           <div className="card p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h1 className="text-2xl md:text-3xl">{job.title}</h1>
+              {job.status === "open" && <div className="mt-3"><ShareButtons path={`/jobs/${job.id}`} text={t("share.jobText", { title: job.title })} /></div>}
               {job.status !== "open" && <StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} />}
             </div>
             {job.removedByAdmin && <div className="mt-3"><Alert kind="warning">{t("job.removedByAdmin")}</Alert></div>}

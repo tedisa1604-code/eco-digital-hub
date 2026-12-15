@@ -4,14 +4,16 @@ import { db, schema } from "@/db";
 import { searchJobs } from "@/lib/jobs";
 import { searchFreelancers } from "@/lib/freelancers";
 import { formatMoney } from "@/lib/validators";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
 import { Avatar, timeAgo } from "@/components/ui";
 import { HeroSearch } from "@/components/market/hero-search";
+import { catName } from "@/i18n/categories";
+import { EarlyDays } from "@/components/market/early-days";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const t = await getT();
+  const t = await getT(); const locale = await getLocale();
   const STEPS = [1, 2, 3, 4].map((i) => ({ t: t(`home.step${i}Title`), d: t(`home.step${i}Body`) }));
   const WHY = [1, 2, 3, 4].map((i) => ({ t: t(`home.why${i}Title`), d: t(`home.why${i}Body`) }));
   const FAQ = [1, 2, 3, 4, 5].map((i) => [t(`home.faq${i}Q`), t(`home.faq${i}A`)]);
@@ -56,7 +58,7 @@ export default async function Home() {
           {categories.map((c) => (
             <li key={c.id}>
               <Link href={`/jobs?category=${c.id}`} className="card block h-full p-4 no-underline transition hover:border-brand hover:shadow">
-                <span className="font-semibold text-navy">{c.name}</span>
+                <span className="font-semibold text-navy">{catName(c.name, locale)}</span>
                 <span className="mt-1 block text-xs text-slate-500">{t(c.openJobs === 1 ? "home.openJobs_one" : "home.openJobs_other", { n: c.openJobs })}</span>
               </Link>
             </li>
@@ -102,12 +104,13 @@ export default async function Home() {
             {jobs.items.slice(0, 6).map((j) => (
               <li key={j.id} className="card p-5">
                 <Link href={`/jobs/${j.id}`} className="font-semibold text-navy">{j.title}</Link>
-                <p className="mt-1 text-sm">{t(`labels.projectType.${j.projectType}`)} · {formatMoney(j.budgetMin, j.currency)}–{formatMoney(j.budgetMax, j.currency)} · {j.categoryName}</p>
+                <p className="mt-1 text-sm">{t(`labels.projectType.${j.projectType}`)} · {formatMoney(j.budgetMin, j.currency)}–{formatMoney(j.budgetMax, j.currency)} · {catName(j.categoryName, locale)}</p>
                 <p className="mt-1 text-xs text-slate-500">{t("home.postedAgo", { ago: timeAgo(j.publishedAt, t) })}</p>
               </li>
             ))}
           </ul>
         ) : <p className="mt-6">{t("home.noJobs")} <Link href="/register?role=client" className="font-semibold text-brand">{t("home.postFirst")}</Link>.</p>}
+        {jobs.total < 10 && <div className="mt-8"><EarlyDays t={t} focus="home" /></div>}
       </section>
 
       {/* How it works */}

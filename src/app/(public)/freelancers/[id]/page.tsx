@@ -10,6 +10,7 @@ import { formatDate, formatYear } from "@/i18n/dates";
 import { Avatar } from "@/components/ui";
 import { InviteForm, ShortlistButton } from "@/components/market/client-actions";
 import { MessageButton } from "@/components/dash/contract-actions";
+import { ShareButtons } from "@/components/market/share";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
               <Avatar name={f.user.fullName} url={f.user.avatarUrl} size={88} />
               <div>
                 <h1 className="text-2xl">{f.user.fullName} {p.verifiedAt && <span className="badge ml-1 align-middle bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h1>
+                <div className="mt-2"><ShareButtons path={`/freelancers/${f.user.id}`} text={t("share.profileText", { name: f.user.fullName })} /></div>
                 <p className="text-lg text-navy">{p.title}</p>
                 <p className="text-sm">{[f.user.city, f.user.country].filter(Boolean).join(", ")} · {t("talent.memberSince", { year: formatYear(f.user.createdAt, locale) })}</p>
               </div>

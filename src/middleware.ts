@@ -7,6 +7,13 @@ const NOINDEX = [...PROTECTED, "/verify-email", "/reset-password", "/forgot-pass
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+  // Custom domain: once CANONICAL_HOST is set (e.g. ecodigitalhub.com), visits to the old *.onrender.com address
+  // move permanently to it. API calls (webhooks, health checks) are never redirected.
+  const canonical = process.env.CANONICAL_HOST?.trim().toLowerCase();
+  const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").toLowerCase();
+  if (canonical && host.endsWith(".onrender.com") && host !== canonical && !pathname.startsWith("/api/")) {
+    return NextResponse.redirect(`https://${canonical}${pathname}${req.nextUrl.search}`, 308);
+  }
   // Fast gate: no session cookie → log in. Real role checks happen server-side in layouts and API routes.
   if (PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/")) && !req.cookies.get("edh_session")) {
     const url = req.nextUrl.clone();

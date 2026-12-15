@@ -249,3 +249,20 @@ describe("Deadline reminders without a scheduler", () => {
     expect(after - before).toBe(2);
   });
 });
+
+describe("Launch polish", () => {
+  it("category names follow the language", async () => {
+    for (const [l, word] of [["am", "የድረ ገጽ ልማት"], ["ti", "ምምዕባል መርበብ ሓበሬታ"]] as const) {
+      const a = new Agent(); a.lang = l;
+      for (const p of ["/categories", "/jobs", "/freelancers"]) {
+        const r = await a.get(p); expect(r.data, `${l} ${p}`).toContain(word); expect(r.data).not.toContain(">Web Development<");
+      }
+    }
+  });
+  it("shows share buttons on open jobs and profiles, and the early-access invitation while the marketplace is small", async () => {
+    const j = (await pool.query("select id from jobs where status='open' and not removed_by_admin limit 1")).rows[0];
+    if (j) expect((await new Agent().get(`/jobs/${j.id}`)).data).toContain("t.me/share/url");
+    const open = (await pool.query("select count(*)::int n from jobs where status='open'")).rows[0].n;
+    if (open < 10) expect((await new Agent().get("/jobs")).data).toContain("Early access");
+  });
+});

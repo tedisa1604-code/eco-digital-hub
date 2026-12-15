@@ -1835,5 +1835,22 @@
     "summaryTitle": "Summary",
     "summaryNotice": "This is a short summary. The full English text below is the binding version.",
     "readEnglish": "Read the full text (English) ↓"
+  },
+  "share": {
+    "label": "Share",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "jobText": "Job on Eco Digital Hub: {title}",
+    "profileText": "{name} on Eco Digital Hub"
+  },
+  "early": {
+    "badge": "Early access",
+    "homeTitle": "We're just getting started — be one of the first",
+    "jobsTitle": "New jobs are being added — hiring? Post yours first",
+    "talentTitle": "Freelancers are joining now — add your profile early",
+    "body": "Eco Digital Hub is new. Early members get seen first: clients reach every new freelancer, and freelancers face less competition for each job.",
+    "postJob": "Post a job",
+    "createProfile": "Create a freelancer profile",
+    "free": "Joining and posting are free."
   }
 }

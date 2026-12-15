@@ -6,6 +6,7 @@ import { activeCategories } from "@/lib/categories";
 import { flat, qs, type SP } from "@/lib/params";
 import { FreelancerFilters } from "@/components/market/filters";
 import { Avatar, Empty, Pagination } from "@/components/ui";
+import { EarlyDays } from "@/components/market/early-days";
 
 export async function generateMetadata() { return { title: (await getT())("talent.metaTitle") }; }
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export default async function FreelancersPage({ searchParams }: { searchParams: 
               ))}
             </ul>
           ) : <Empty title={t("talent.noMatchTitle")}>{t("talent.noMatchBody")}</Empty>}
+          {res.total < 10 && <div className="mt-6"><EarlyDays t={t} focus="talent" /></div>}
           <Pagination page={res.page} pages={res.pages} href={(pg) => "/freelancers" + qs(raw, { page: pg })} t={t} />
         </section>
       </div>
