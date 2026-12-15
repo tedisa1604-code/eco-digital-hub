@@ -163,7 +163,9 @@ export default async function ContractPage({ params, searchParams }: { params: P
 
       {c.status === "completed" && (
         <section className="space-y-4" aria-label={t("contracts.reviewsLabel")}>
-          {role !== "admin" && !myReview && other && <ReviewForm contractId={c.id} otherName={other.fullName} />}
+          {role !== "admin" && !myReview && other && (payments.length > 0
+            ? <ReviewForm contractId={c.id} otherName={other.fullName} />
+            : <Alert kind="info">{t("contracts.reviewNeedsPayment")}</Alert>)}
           {reviews.map((r) => (
             <div key={r.id} className="card p-5 text-sm">
               <p className="font-semibold text-navy">{r.reviewerId === user.id ? t("contracts.yourReview") : t("contracts.theirReview", { name: r.reviewerId === c.clientId ? client?.fullName : freelancer?.fullName })} <Stars n={r.rating} t={t} />{r.hidden && <span className="badge ml-2 bg-red-100 text-red-800">{t("contracts.hidden")}</span>}</p>

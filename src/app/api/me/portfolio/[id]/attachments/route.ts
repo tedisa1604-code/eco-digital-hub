@@ -14,7 +14,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   if (n >= 8) throw new HttpError(400, "Up to 8 files per portfolio item");
   const file = (await req.formData()).get("file");
   if (!(file instanceof File)) throw new HttpError(400, "No file received");
-  const stored = await saveUpload(file, `portfolio/${user.id}`);
+  const stored = await saveUpload(file, `portfolio/${user.id}`, { media: true });
   const [row] = await db.insert(schema.portfolioAttachments).values({ portfolioId: id, ...stored }).returning();
   return ok({ attachment: { id: row.id, fileName: row.fileName, mimeType: row.mimeType, sizeBytes: row.sizeBytes } }, 201);
 });

@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ kind: string; id: string }> };
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /** All private files go through here so access is checked on every download. */
-export const GET = handler<Ctx>(async (_req, { params }) => {
+export const GET = handler<Ctx>(async (req, { params }) => {
   const { kind, id } = await params;
   if (!UUID.test(id)) throw new HttpError(404, "Not found");
   const user = await getCurrentUser();
@@ -23,7 +23,8 @@ export const GET = handler<Ctx>(async (_req, { params }) => {
   if (kind === "portfolio") {
     const [f] = await db.select().from(schema.portfolioAttachments).where(eq(schema.portfolioAttachments.id, id));
     if (!f) throw new HttpError(404, "Not found");
-    return fileResponse(await readStored(f.storageKey), f.mimeType, f.fileName, f.mimeType.startsWith("image/"));
+    const show = /^(image|audio|video)\//.test(f.mimeType); // shown in the page; documents download
+    return fileResponse(await readStored(f.storageKey), f.mimeType, f.fileName, show, req.headers.get("range"));
   }
   if (kind === "job") {
     if (!user) throw new HttpError(401, "Please log in");

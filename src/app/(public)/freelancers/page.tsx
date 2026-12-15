@@ -7,6 +7,7 @@ import { flat, qs, type SP } from "@/lib/params";
 import { FreelancerFilters } from "@/components/market/filters";
 import { Avatar, Empty, Pagination } from "@/components/ui";
 import { EarlyDays } from "@/components/market/early-days";
+import { FramedAvatar } from "@/components/market/framed-avatar";
 
 export async function generateMetadata() { return { title: (await getT())("talent.metaTitle") }; }
 export const dynamic = "force-dynamic";
@@ -28,11 +29,11 @@ export default async function FreelancersPage({ searchParams }: { searchParams: 
               {res.items.map((f) => (
                 <li key={f.id} className="card flex flex-col p-5">
                   <div className="flex items-start gap-3">
-                    <Avatar name={f.fullName} url={f.avatarUrl} size={52} />
+                    <FramedAvatar name={f.fullName} url={f.avatarUrl} size={64} frameText={["full_time", "part_time"].includes(f.availability) ? t("talent.openToWork") : null} />
                     <div className="min-w-0">
                       <h2 className="text-base"><Link href={`/freelancers/${f.id}`} className="text-navy hover:text-brand">{f.fullName}</Link>
                         {f.verifiedAt && <span className="badge ml-2 bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h2>
-                      <p className="text-sm">{f.title}</p>
+                      <p className="line-clamp-2 text-sm font-medium text-navy">{f.headline || f.title}</p>
                       <p className="text-xs text-slate-500">{[f.city, f.country].filter(Boolean).join(", ")}</p>
                     </div>
                   </div>

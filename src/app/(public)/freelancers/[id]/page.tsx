@@ -11,6 +11,8 @@ import { Avatar } from "@/components/ui";
 import { InviteForm, ShortlistButton } from "@/components/market/client-actions";
 import { MessageButton } from "@/components/dash/contract-actions";
 import { ShareButtons } from "@/components/market/share";
+import { PortfolioMedia } from "@/components/market/portfolio-media";
+import { FramedAvatar } from "@/components/market/framed-avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -44,12 +46,13 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
         <article className="space-y-6">
           <div className="card p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Avatar name={f.user.fullName} url={f.user.avatarUrl} size={88} />
-              <div>
+              <FramedAvatar name={f.user.fullName} url={f.user.avatarUrl} size={112} frameText={["full_time", "part_time"].includes(p.availability) ? t("talent.openToWork") : null} />
+              <div className="min-w-0">
                 <h1 className="text-2xl">{f.user.fullName} {p.verifiedAt && <span className="badge ml-1 align-middle bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h1>
-                <div className="mt-2"><ShareButtons path={`/freelancers/${f.user.id}`} text={t("share.profileText", { name: f.user.fullName })} /></div>
-                <p className="text-lg text-navy">{p.title}</p>
+                <p className="mt-1 text-lg font-medium leading-snug text-navy">{p.headline || p.title}</p>
+                {p.headline && <p className="text-sm text-slate-600">{p.title}</p>}
                 <p className="text-sm">{[f.user.city, f.user.country].filter(Boolean).join(", ")} · {t("talent.memberSince", { year: formatYear(f.user.createdAt, locale) })}</p>
+                <div className="mt-3"><ShareButtons path={`/freelancers/${f.user.id}`} text={t("share.profileText", { name: f.user.fullName })} /></div>
               </div>
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
@@ -79,13 +82,13 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
             <h2 id="pf-h" className="text-lg">{t("talent.portfolio")}</h2>
             {f.portfolio.length ? <ul className="mt-4 grid gap-4 sm:grid-cols-2">{f.portfolio.map((it) => (
               <li key={it.id} className="rounded-lg border border-slate-200 p-4">
-                {it.attachments.find((a) => a.mimeType.startsWith("image/")) && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/files/portfolio/${it.attachments.find((a) => a.mimeType.startsWith("image/"))!.id}`} alt={t("talent.previewAlt", { title: it.title })} className="mb-3 aspect-video w-full rounded object-cover" />)}
+                {/* Pictures, video and audio play right here; documents are listed below. */}
+                {it.attachments.filter((a) => /^(image|video|audio)\//.test(a.mimeType)).length > 0 && <div className="mb-3 space-y-3">
+                  {it.attachments.filter((a) => /^(image|video|audio)\//.test(a.mimeType)).map((a) => <PortfolioMedia key={a.id} id={a.id} mimeType={a.mimeType} fileName={a.fileName} alt={t("talent.previewAlt", { title: it.title })} />)}</div>}
                 <h3 className="text-base">{it.title}</h3>
                 {it.description && <p className="mt-1 line-clamp-3 text-sm">{it.description}</p>}
                 {it.url && /^https?:\/\//.test(it.url) && <a href={it.url} rel="noopener noreferrer nofollow" target="_blank" className="mt-2 inline-block text-sm text-brand">{t("talent.viewProject")}</a>}
-                {it.attachments.filter((a) => !a.mimeType.startsWith("image/")).map((a) => <a key={a.id} href={`/api/files/portfolio/${a.id}`} className="mt-1 block text-sm text-brand">{a.fileName}</a>)}
+                {it.attachments.filter((a) => !/^(image|video|audio)\//.test(a.mimeType)).map((a) => <a key={a.id} href={`/api/files/portfolio/${a.id}`} className="mt-1 block text-sm text-brand">{a.fileName}</a>)}
               </li>))}</ul> : <p className="mt-2 text-sm">{t("talent.noPortfolio")}</p>}
           </section>
           <section className="card p-6" aria-labelledby="rv-h">

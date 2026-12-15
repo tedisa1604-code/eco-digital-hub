@@ -43,6 +43,13 @@
       "when": 1797252736061,
       "tag": "0005_stage5_profiles_jobs_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797331177496,
+      "tag": "0006_stage6_headline",
+      "breakpoints": true
     }
   ]
 }

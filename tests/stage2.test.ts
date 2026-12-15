@@ -91,6 +91,15 @@ describe("Milestone contract: hire → accept → submit → revise → approve 
 
   it("both sides review once; ratings appear on the profile; reviews can be reported and moderated", async () => {
     expect((await client.a.post(`/api/contracts/${contractId}/reviews`, { rating: 9, professionalism: 5, communication: 5, quality: 5, onTime: 5 })).status).toBe(422);
+    // No verified payment yet → reviews stay closed.
+    const noPay = await client.a.post(`/api/contracts/${contractId}/reviews`, { rating: 5, professionalism: 5, communication: 4, quality: 5, onTime: 5, comment: "Excellent work" });
+    expect(noPay.status).toBe(409); expect(noPay.data.error).toMatch(/payment/i);
+    // A payment that is only waiting for review doesn't count either.
+    const c0 = (await pool.query("select client_id, amount, currency from contracts where id=$1", [contractId])).rows[0];
+    await pool.query("insert into payments (contract_id, payer_id, amount, currency, provider, status) values ($1,$2,$3,$4,'manual','pending')", [contractId, c0.client_id, c0.amount, c0.currency]);
+    expect((await client.a.post(`/api/contracts/${contractId}/reviews`, { rating: 5, professionalism: 5, communication: 4, quality: 5, onTime: 5 })).status).toBe(409);
+    // Once verified (as an admin would), reviews open.
+    await pool.query("update payments set status='completed', verified_at=now() where contract_id=$1", [contractId]);
     expect((await client.a.post(`/api/contracts/${contractId}/reviews`, { rating: 5, professionalism: 5, communication: 4, quality: 5, onTime: 5, comment: "Excellent work" })).status).toBe(201);
     expect((await client.a.post(`/api/contracts/${contractId}/reviews`, { rating: 1, professionalism: 1, communication: 1, quality: 1, onTime: 1 })).status).toBe(409);
     const fr = await fl.a.post(`/api/contracts/${contractId}/reviews`, { rating: 2, professionalism: 2, communication: 2, quality: 2, onTime: 2, comment: "Slow to reply" });

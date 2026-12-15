@@ -62,7 +62,7 @@ export const freelancerProfileSchema = z.object({
   yearsExperience: z.coerce.number().int().min(0).max(60).or(z.literal("").transform(() => null)).optional(),
   employmentStatus: z.enum(["freelancer", "employed", "self_employed", "student", "unemployed"]).or(z.literal("").transform(() => null)).optional(),
   workArrangement: z.enum(["remote", "onsite", "hybrid"]).or(z.literal("").transform(() => null)).optional(),
-  certifications: clearable(3000), serviceDescription: clearable(4000),
+  certifications: clearable(3000), serviceDescription: clearable(4000), headline: clearable(220),
   portfolioUrl: clearableUrl, linkedinUrl: clearableUrl,
   otherLinks: z.array(z.string().trim().max(300).regex(/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/i, "Enter a valid link starting with https://")).max(5).optional(),
   searchVisible: z.boolean().optional(),

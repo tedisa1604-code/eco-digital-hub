@@ -581,7 +581,8 @@
     "services": "Services",
     "yearsExp": "{n} years of experience",
     "certifications": "Certifications",
-    "links": "Links"
+    "links": "Links",
+    "openToWork": "OPEN TO WORK"
   },
   "categoriesPage": {
     "metaTitle": "Categories",
@@ -1067,7 +1068,8 @@
     "message": "Message",
     "messageLabel": "Message",
     "messageStarter": "Hi! I’d like to talk about your proposal…",
-    "breadcrumbHire": "Hire"
+    "breadcrumbHire": "Hire",
+    "reviewNeedsPayment": "Reviews open once a payment for this contract has been verified. This keeps every review tied to real, paid work."
   },
   "messages": {
     "title": "Messages",
@@ -1209,7 +1211,10 @@
     "otherLinks": "Other links",
     "otherLinksHint": "One link per line, up to 5. Each must start with https://",
     "searchVisible": "Show my profile in search engines",
-    "searchVisibleHint": "Turn off to keep your profile out of Google and the sitemap. It stays visible on Eco Digital Hub."
+    "searchVisibleHint": "Turn off to keep your profile out of Google and the sitemap. It stays visible on Eco Digital Hub.",
+    "headline": "Headline",
+    "headlineHint": "Shown right under your name and photo, like on LinkedIn. Say what you do and who you help.",
+    "headlinePlaceholder": "e.g. Data Analyst | Power BI & Excel | Helping NGOs measure impact"
   },
   "portfolioPage": {
     "title": "Portfolio",
@@ -1222,7 +1227,8 @@
     "addItem": "Add item",
     "added": "Portfolio item added.",
     "addFile": "Add a file or image",
-    "deleteConfirm": "Delete “{title}”?"
+    "deleteConfirm": "Delete “{title}”?",
+    "fileTypes": "Pictures (JPG, PNG, WEBP, GIF) and documents up to 10 MB; audio (MP3, WAV, M4A, OGG) and video (MP4, MOV, WEBM) up to 25 MB."
   },
   "proposalsPage": {
     "title": "My proposals",
@@ -1610,7 +1616,9 @@
     "There must be at least one administrator": "There must be at least one administrator",
     "Finish or cancel your active contracts before deleting your account": "Finish or cancel your active contracts before deleting your account",
     "You have a payment waiting for review. Please wait until it is checked": "You have a payment waiting for review. Please wait until it is checked",
-    "Administrator accounts can't be deleted here": "Administrator accounts can't be deleted here"
+    "Administrator accounts can't be deleted here": "Administrator accounts can't be deleted here",
+    "Reviews open once a payment for this contract has been verified": "Reviews open once a payment for this contract has been verified",
+    "Unsupported file type. Use JPG, PNG, WEBP, GIF, MP3, WAV, M4A, OGG, MP4, MOV, WEBM, PDF, ZIP, DOCX, XLSX or PPTX.": "Unsupported file type. Use JPG, PNG, WEBP, GIF, MP3, WAV, M4A, OGG, MP4, MOV, WEBM, PDF, ZIP, DOCX, XLSX or PPTX."
   },
   "errorsDyn": {
     "contractStatus": "You can’t {action} while the contract is {status}.",

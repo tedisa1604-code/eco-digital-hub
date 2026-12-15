@@ -266,3 +266,37 @@ describe("Launch polish", () => {
     if (open < 10) expect((await new Agent().get("/jobs")).data).toContain("Early access");
   });
 });
+
+describe("Portfolio media, headline and photo frame", () => {
+  const mp3 = Buffer.concat([Buffer.from("ID3"), Buffer.from([3, 0, 0, 0, 0, 0, 0]), Buffer.alloc(4000, 0x55)]);
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from("ftypisom"), Buffer.alloc(4000, 1)]);
+  const heic = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic"), Buffer.alloc(100, 1)]);
+  const file = (b: Buffer, n: string, type: string) => { const f = new FormData(); f.append("file", new File([new Uint8Array(b)], n, { type })); return f; };
+  let item = "";
+  it("accepts MP3 and MP4 in the portfolio, plays them in the page, and supports seeking", async () => {
+    item = (await fl.a.post("/api/me/portfolio", { title: `Showreel ${run}`, description: "Voice-over and video samples" })).data.item.id;
+    const a = await fl.a.req("POST", `/api/me/portfolio/${item}/attachments`, file(mp3, "voice.mp3", "audio/mpeg"));
+    expect(a.status).toBe(201); expect(a.data.attachment.mimeType).toBe("audio/mpeg");
+    const v = await fl.a.req("POST", `/api/me/portfolio/${item}/attachments`, file(mp4, "reel.mp4", "video/mp4"));
+    expect(v.status).toBe(201); expect(v.data.attachment.mimeType).toBe("video/mp4");
+    expect((await fl.a.req("POST", `/api/me/portfolio/${item}/attachments`, file(heic, "photo.heic", "image/heic"))).status).toBe(415);
+    const r = await fetch(`${BASE}/api/files/portfolio/${v.data.attachment.id}`, { headers: { Range: "bytes=0-99" } });
+    expect(r.status).toBe(206); expect(r.headers.get("content-range")).toBe(`bytes 0-99/${mp4.length}`); expect((await r.arrayBuffer()).byteLength).toBe(100);
+    const page = await new Agent().get(`/freelancers/${fl.id}`);
+    expect(page.data).toContain("<audio"); expect(page.data).toContain("<video");
+  });
+  it("keeps audio and video out of other uploads", async () => {
+    const msgs = await client.a.get("/api/conversations");
+    const j = (await job({ title: `Attach test ${run}` })).data.job;
+    expect((await client.a.req("POST", `/api/jobs/${j.id}/attachments`, file(mp3, "song.mp3", "audio/mpeg"))).status).toBe(415);
+    expect(msgs.status).toBeLessThan(500);
+  });
+  it("shows the headline under the name and the 'Open to work' frame when available", async () => {
+    expect((await fl.a.put("/api/me/freelancer-profile", { title: "Data analyst", rateCurrency: "ETB", availability: "full_time", skills: ["Excel", "Power BI"], languages: [], categoryIds: [],
+      headline: "Data Analyst | Power BI | Helping NGOs measure impact", searchVisible: false })).status).toBe(200);
+    const page = await new Agent().get(`/freelancers/${fl.id}`);
+    expect(page.data).toContain("Helping NGOs measure impact"); expect(page.data).toContain("OPEN TO WORK");
+    await fl.a.put("/api/me/freelancer-profile", { title: "Data analyst", rateCurrency: "ETB", availability: "unavailable", skills: ["Excel"], languages: [], categoryIds: [] });
+    expect((await new Agent().get(`/freelancers/${fl.id}`)).data).not.toContain("OPEN TO WORK");
+  });
+});

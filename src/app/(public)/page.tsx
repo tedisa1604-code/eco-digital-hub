@@ -81,7 +81,7 @@ export default async function Home() {
                     <Avatar name={f.fullName} url={f.avatarUrl} size={48} />
                     <div className="min-w-0">
                       <Link href={`/freelancers/${f.id}`} className="font-semibold text-navy">{f.fullName}</Link>
-                      <p className="truncate text-sm">{f.title}</p>
+                      <p className="line-clamp-2 text-sm">{f.headline || f.title}</p>
                     </div>
                   </div>
                   <p className="mt-3 text-sm">{[f.city, f.country].filter(Boolean).join(", ")}{f.hourlyRate && <> · {formatMoney(f.hourlyRate, f.rateCurrency)}{t("common.perHour")}</>}</p>

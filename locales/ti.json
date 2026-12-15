@@ -581,7 +581,8 @@
     "services": "ኣገልግሎታት",
     "yearsExp": "{n} ዓመት ተሞክሮ",
     "certifications": "ምስክር ወረቓቕቲ",
-    "links": "መላግቦታት"
+    "links": "መላግቦታት",
+    "openToWork": "ንስራሕ ድሉው"
   },
   "categoriesPage": {
     "metaTitle": "ምድባት",
@@ -1067,7 +1068,8 @@
     "message": "መልእኽቲ",
     "messageLabel": "መልእኽቲ",
     "messageStarter": "ሰላም! ብዛዕባ ፕሮፖዛልኩም ክንዘራረብ እደሊ…",
-    "breadcrumbHire": "ምቑጻር"
+    "breadcrumbHire": "ምቑጻር",
+    "reviewNeedsPayment": "ክፍሊት ናይዚ ውዕል ምስ ተረጋገጸ ገምጋም ክወሃብ ይከኣል። እዚ ነፍሲ ወከፍ ገምጋም ምስ ሓቀኛ ዝተኸፍሎ ስራሕ ከም ዝተኣሳሰር ይገብር።"
   },
   "messages": {
     "title": "መልእኽትታት",
@@ -1209,7 +1211,10 @@
     "otherLinks": "ካልኦት መላግቦታት",
     "otherLinksHint": "ኣብ ሓደ መስመር ሓደ መላግቦ፣ ክሳብ 5። ነፍሲ ወከፍ ብhttps:// ክጅምር ኣለዎ።",
     "searchVisible": "መግለጺየ ኣብ መናድያት ኣርኢ",
-    "searchVisibleHint": "መግለጺኹም ኣብ Google ከምኡ'ውን ኣብ ካርታ መርበብ ከይኣቱ ኣጥፍእዎ። ኣብ ኢኮ ዲጂታል ሃብ ግን ምርኣዩ ይቕጽል።"
+    "searchVisibleHint": "መግለጺኹም ኣብ Google ከምኡ'ውን ኣብ ካርታ መርበብ ከይኣቱ ኣጥፍእዎ። ኣብ ኢኮ ዲጂታል ሃብ ግን ምርኣዩ ይቕጽል።",
+    "headline": "ርእሲ መግለጺ (Headline)",
+    "headlineHint": "ከም ኣብ LinkedIn ኣብ ትሕቲ ስምኩምን ስእልኹምን ይርአ። እንታይ ከም እትሰርሑን ንመን ከም እትሕግዙን ግለጹ።",
+    "headlinePlaceholder": "ንኣብነት፦ ተንታኒ ሓበሬታ | Power BI ከምኡ'ውን Excel | ትካላት ውጽኢቶም ክዕቅኑ እሕግዝ"
   },
   "portfolioPage": {
     "title": "ናሙናታት ስራሕ",
@@ -1222,7 +1227,8 @@
     "addItem": "ናሙና ወስኽ",
     "added": "ናሙና ስራሕ ተወሲኹ።",
     "addFile": "ፋይል ወይ ስእሊ ወስኹ",
-    "deleteConfirm": "«{title}» ክትድምስስዎ?"
+    "deleteConfirm": "«{title}» ክትድምስስዎ?",
+    "fileTypes": "ስእልታት (JPG, PNG, WEBP, GIF) ከምኡ'ውን ሰነዳት ክሳብ 10 MB፤ ድምጺ (MP3, WAV, M4A, OGG) ከምኡ'ውን ቪድዮ (MP4, MOV, WEBM) ክሳብ 25 MB።"
   },
   "proposalsPage": {
     "title": "ፕሮፖዛላተይ",
@@ -1610,7 +1616,9 @@
     "There must be at least one administrator": "እንተወሓደ ሓደ ኣመሓዳሪ ክህሉ ኣለዎ",
     "Finish or cancel your active contracts before deleting your account": "ሕሳብኩም ቅድሚ ምድምሳስኩም ንጡፋት ውዕላትኩም ዛዝሙ ወይ ሰርዙ",
     "You have a payment waiting for review. Please wait until it is checked": "ምርመራ ዝጽበ ክፍሊት ኣለኩም። ክሳብ ዝምርመር በጃኹም ተጸበዩ",
-    "Administrator accounts can't be deleted here": "ሕሳባት ኣመሓደርቲ ኣብዚ ክድምሰሱ ኣይክእሉን"
+    "Administrator accounts can't be deleted here": "ሕሳባት ኣመሓደርቲ ኣብዚ ክድምሰሱ ኣይክእሉን",
+    "Reviews open once a payment for this contract has been verified": "ክፍሊት ናይዚ ውዕል ምስ ተረጋገጸ ገምጋም ክወሃብ ይከኣል",
+    "Unsupported file type. Use JPG, PNG, WEBP, GIF, MP3, WAV, M4A, OGG, MP4, MOV, WEBM, PDF, ZIP, DOCX, XLSX or PPTX.": "ዘይድገፍ ዓይነት ፋይል። JPG, PNG, WEBP, GIF, MP3, WAV, M4A, OGG, MP4, MOV, WEBM, PDF, ZIP, DOCX, XLSX ወይ PPTX ተጠቐሙ።"
   },
   "errorsDyn": {
     "contractStatus": "እቲ ውዕል ኣብ «{status}» ኩነታት ስለ ዘሎ {action} ኣይትኽእሉን።",

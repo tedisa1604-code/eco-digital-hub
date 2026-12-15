@@ -581,7 +581,8 @@
     "services": "አገልግሎቶች",
     "yearsExp": "{n} ዓመት ልምድ",
     "certifications": "የምስክር ወረቀቶች",
-    "links": "ማስፈንጠሪያዎች"
+    "links": "ማስፈንጠሪያዎች",
+    "openToWork": "ለሥራ ዝግጁ"
   },
   "categoriesPage": {
     "metaTitle": "ምድቦች",
@@ -1067,7 +1068,8 @@
     "message": "መልዕክት",
     "messageLabel": "መልዕክት",
     "messageStarter": "ሰላም! ስለ ፕሮፖዛልዎ መነጋገር እፈልጋለሁ…",
-    "breadcrumbHire": "ቅጥር"
+    "breadcrumbHire": "ቅጥር",
+    "reviewNeedsPayment": "የዚህ ውል ክፍያ ከተረጋገጠ በኋላ ግምገማ መስጠት ይቻላል። ይህ እያንዳንዱ ግምገማ ከእውነተኛ፣ ከተከፈለበት ሥራ ጋር እንዲገናኝ ያደርጋል።"
   },
   "messages": {
     "title": "መልዕክቶች",
@@ -1209,7 +1211,10 @@
     "otherLinks": "ሌሎች ማስፈንጠሪያዎች",
     "otherLinksHint": "በአንድ መስመር አንድ ማስፈንጠሪያ፣ እስከ 5። እያንዳንዱ በhttps:// መጀመር አለበት።",
     "searchVisible": "መገለጫዬን በፍለጋ ሞተሮች አሳይ",
-    "searchVisibleHint": "መገለጫዎ በGoogle እና በድረ ገጹ ካርታ ውስጥ እንዳይገባ ያጥፉት። በኢኮ ዲጂታል ሀብ ላይ ግን መታየቱ ይቀጥላል።"
+    "searchVisibleHint": "መገለጫዎ በGoogle እና በድረ ገጹ ካርታ ውስጥ እንዳይገባ ያጥፉት። በኢኮ ዲጂታል ሀብ ላይ ግን መታየቱ ይቀጥላል።",
+    "headline": "ርዕስ መግለጫ (Headline)",
+    "headlineHint": "ልክ እንደ LinkedIn ከስምዎና ከፎቶዎ ስር ይታያል። ምን እንደሚሠሩና ማንን እንደሚረዱ ይግለጹ።",
+    "headlinePlaceholder": "ለምሳሌ፦ የመረጃ ተንታኝ | Power BI እና Excel | ድርጅቶች ውጤታቸውን እንዲለኩ እረዳለሁ"
   },
   "portfolioPage": {
     "title": "የሥራ ናሙናዎች",
@@ -1222,7 +1227,8 @@
     "addItem": "ናሙናውን አክል",
     "added": "የሥራ ናሙናው ታክሏል።",
     "addFile": "ፋይል ወይም ምስል ያክሉ",
-    "deleteConfirm": "«{title}»ን ያጥፉ?"
+    "deleteConfirm": "«{title}»ን ያጥፉ?",
+    "fileTypes": "ምስሎች (JPG, PNG, WEBP, GIF) እና ሰነዶች እስከ 10 MB፤ ድምፅ (MP3, WAV, M4A, OGG) እና ቪዲዮ (MP4, MOV, WEBM) እስከ 25 MB።"
   },
   "proposalsPage": {
     "title": "የእኔ ፕሮፖዛሎች",
@@ -1610,7 +1616,9 @@
     "There must be at least one administrator": "ቢያንስ አንድ አስተዳዳሪ መኖር አለበት",
     "Finish or cancel your active contracts before deleting your account": "መለያዎን ከመሰረዝዎ በፊት ንቁ ውሎችዎን ያጠናቅቁ ወይም ይሰርዙ",
     "You have a payment waiting for review. Please wait until it is checked": "ምርመራ የሚጠብቅ ክፍያ አለዎት። እስኪመረመር ድረስ እባክዎ ይጠብቁ",
-    "Administrator accounts can't be deleted here": "የአስተዳዳሪ መለያዎች እዚህ ሊሰረዙ አይችሉም"
+    "Administrator accounts can't be deleted here": "የአስተዳዳሪ መለያዎች እዚህ ሊሰረዙ አይችሉም",
+    "Reviews open once a payment for this contract has been verified": "የዚህ ውል ክፍያ ከተረጋገጠ በኋላ ግምገማ መስጠት ይቻላል",
+    "Unsupported file type. Use JPG, PNG, WEBP, GIF, MP3, WAV, M4A, OGG, MP4, MOV, WEBM, PDF, ZIP, DOCX, XLSX or PPTX.": "የማይደገፍ የፋይል ዓይነት። JPG, PNG, WEBP, GIF, MP3, WAV, M4A, OGG, MP4, MOV, WEBM, PDF, ZIP, DOCX, XLSX ወይም PPTX ይጠቀሙ።"
   },
   "errorsDyn": {
     "contractStatus": "ውሉ «{status}» ሁኔታ ላይ ስላለ {action} አይችሉም።",

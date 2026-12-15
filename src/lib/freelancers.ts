@@ -12,7 +12,7 @@ export async function searchFreelancers(q: z.infer<typeof freelancerQuerySchema>
   const where: SQL[] = [eq(u.status, "active"), sql`${fp.title} is not null`];
   if (q.q) {
     const like = `%${q.q.replace(/[%_]/g, "")}%`;
-    where.push(or(ilike(fp.title, like), ilike(fp.bio, like), ilike(u.fullName, like),
+    where.push(or(ilike(fp.title, like), ilike(fp.headline, like), ilike(fp.bio, like), ilike(u.fullName, like),
       sql`exists (select 1 from freelancer_skills fs join skills s on s.id = fs.skill_id where fs.user_id = "users"."id" and s.name ilike ${like})`)!);
   }
   if (q.skill) where.push(sql`exists (select 1 from freelancer_skills fs join skills s on s.id = fs.skill_id where fs.user_id = "users"."id" and s.slug = ${slugify(q.skill)})`);
@@ -26,7 +26,7 @@ export async function searchFreelancers(q: z.infer<typeof freelancerQuerySchema>
 
   const [rows, [{ total }]] = await Promise.all([
     db.select({ id: u.id, fullName: u.fullName, country: u.country, city: u.city, avatarUrl: u.avatarUrl,
-      title: fp.title, bio: fp.bio, hourlyRate: fp.hourlyRate, rateCurrency: fp.rateCurrency, availability: fp.availability,
+      title: fp.title, headline: fp.headline, bio: fp.bio, hourlyRate: fp.hourlyRate, rateCurrency: fp.rateCurrency, availability: fp.availability,
       verifiedAt: fp.verifiedAt,
       rating: sql<string | null>`(select round(avg(r.rating)::numeric, 1) from reviews r where r.reviewee_id = "users"."id" and not r.hidden)`,
       completedJobs: sql<number>`(select count(*)::int from contracts c where c.freelancer_id = "users"."id" and c.status = 'completed')` })

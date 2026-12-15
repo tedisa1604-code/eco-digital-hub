@@ -117,6 +117,8 @@ export const clientProfiles = pgTable("client_profiles", {
 export const freelancerProfiles = pgTable("freelancer_profiles", {
   userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 140 }),
+  /** LinkedIn-style headline shown under the name and photo, e.g. "Data Analyst | Power BI | Helping NGOs measure impact". */
+  headline: varchar("headline", { length: 220 }),
   bio: text("bio"),
   experience: text("experience"),
   education: text("education"),

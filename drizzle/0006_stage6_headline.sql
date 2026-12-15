@@ -1,0 +1,1 @@
+ALTER TABLE "freelancer_profiles" ADD COLUMN "headline" varchar(220);

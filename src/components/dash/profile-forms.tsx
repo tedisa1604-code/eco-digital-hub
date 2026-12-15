@@ -5,6 +5,7 @@ import { api, ApiError } from "@/lib/client";
 import { useT } from "@/i18n/client";
 import { LanguageSelect } from "@/components/language-select";
 import { Alert, Avatar, Field } from "@/components/ui";
+import { PortfolioMedia } from "@/components/market/portfolio-media";
 
 function useForm() {
   const { t } = useT();
@@ -96,7 +97,7 @@ export function FreelancerProfileForm({ initial, categories }: {
   initial: { title: string | null; bio: string | null; experience: string | null; education: string | null; languages: string[];
     hourlyRate: string | null; rateCurrency: string; availability: string; skills: string[]; categoryIds: number[];
     yearsExperience?: number | null; employmentStatus?: string | null; workArrangement?: string | null; certifications?: string | null;
-    serviceDescription?: string | null; portfolioUrl?: string | null; linkedinUrl?: string | null; otherLinks?: string[]; searchVisible?: boolean };
+    serviceDescription?: string | null; headline?: string | null; portfolioUrl?: string | null; linkedinUrl?: string | null; otherLinks?: string[]; searchVisible?: boolean };
   categories: { id: number; name: string }[];
 }) {
   const { t } = useT();
@@ -110,7 +111,7 @@ export function FreelancerProfileForm({ initial, categories }: {
         languages: split("languages"), hourlyRate: fd.get("hourlyRate") || undefined, rateCurrency: fd.get("rateCurrency"),
         availability: fd.get("availability"), skills: split("skills"), categoryIds: fd.getAll("categoryIds").map(Number),
         yearsExperience: fd.get("yearsExperience") ?? "", employmentStatus: fd.get("employmentStatus") ?? "", workArrangement: fd.get("workArrangement") ?? "",
-        certifications: fd.get("certifications") ?? "", serviceDescription: fd.get("serviceDescription") ?? "",
+        certifications: fd.get("certifications") ?? "", serviceDescription: fd.get("serviceDescription") ?? "", headline: fd.get("headline") ?? "",
         portfolioUrl: fd.get("portfolioUrl") ?? "", linkedinUrl: fd.get("linkedinUrl") ?? "",
         otherLinks: String(fd.get("otherLinks") ?? "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean),
         searchVisible: fd.get("searchVisible") === "on",
@@ -119,6 +120,8 @@ export function FreelancerProfileForm({ initial, categories }: {
       {f.msg && <Alert kind={f.msg.kind}>{f.msg.text}</Alert>}
       <Field label={t("settings.title")} htmlFor="title" error={f.fe.title?.[0]} hint={t("settings.titleHint")} required>
         <input id="title" name="title" defaultValue={initial.title ?? ""} className="input" required /></Field>
+      <Field label={t("settings.headline")} htmlFor="headline" error={f.fe.headline?.[0]} hint={t("settings.headlineHint")}>
+        <input id="headline" name="headline" maxLength={220} defaultValue={initial.headline ?? ""} placeholder={t("settings.headlinePlaceholder")} className="input" /></Field>
       <Field label={t("settings.bio")} htmlFor="bio" error={f.fe.bio?.[0]}><textarea id="bio" name="bio" rows={5} defaultValue={initial.bio ?? ""} className="input" /></Field>
       <Field label={t("settings.skills")} htmlFor="skills" error={f.fe.skills?.[0]} hint={t("settings.commaHint")}><input id="skills" name="skills" defaultValue={initial.skills.join(", ")} className="input" /></Field>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -179,7 +182,7 @@ export function SignOutEverywhere() {
   }}>{busy ? t("security.signingOut") : t("security.signOutAll")}</button>;
 }
 
-export function PortfolioManager({ items: init }: { items: { id: string; title: string; description: string | null; url: string | null; files: { id: string; fileName: string }[] }[] }) {
+export function PortfolioManager({ items: init }: { items: { id: string; title: string; description: string | null; url: string | null; files: { id: string; fileName: string; mimeType: string }[] }[] }) {
   const { t } = useT();
   const [items, setItems] = useState(init); const f = useForm(); const [err, setErr] = useState<string | null>(null);
   return (
@@ -200,11 +203,12 @@ export function PortfolioManager({ items: init }: { items: { id: string; title: 
           <h3 className="text-base">{it.title}</h3>
           {it.description && <p className="text-sm">{it.description}</p>}
           {it.url && <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-sm text-brand">{it.url}</a>}
-          {it.files.length > 0 && <ul className="text-sm">{it.files.map((x) => <li key={x.id}><a href={`/api/files/portfolio/${x.id}`} className="text-brand">{x.fileName}</a></li>)}</ul>}
+          {it.files.length > 0 && <ul className="space-y-2">{it.files.map((x) => <li key={x.id}><PortfolioMedia id={x.id} mimeType={x.mimeType} fileName={x.fileName} alt={it.title} /></li>)}</ul>}
           <div><label htmlFor={`pf-file-${it.id}`} className="label">{t("portfolioPage.addFile")}</label>
-            <input id={`pf-file-${it.id}`} type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.zip,.docx,.xlsx,.pptx" className="block text-sm" onChange={async (e) => {
+            <p className="mb-1 text-xs text-slate-500">{t("portfolioPage.fileTypes")}</p>
+            <input id={`pf-file-${it.id}`} type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mov,.webm,.pdf,.zip,.docx,.xlsx,.pptx,image/*,audio/*,video/*" className="block text-sm" onChange={async (e) => {
               const file = e.target.files?.[0]; if (!file) return; const fd = new FormData(); fd.append("file", file); setErr(null);
-              try { const r = await api<{ attachment: { id: string; fileName: string } }>(`/api/me/portfolio/${it.id}/attachments`, { form: fd });
+              try { const r = await api<{ attachment: { id: string; fileName: string; mimeType: string } }>(`/api/me/portfolio/${it.id}/attachments`, { form: fd });
                 setItems(items.map((x) => (x.id === it.id ? { ...x, files: [...x.files, r.attachment] } : x))); }
               catch (er) { setErr(er instanceof Error ? er.message : t("common.uploadFailed")); } e.target.value = "";
             }} /></div>
