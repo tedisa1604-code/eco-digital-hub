@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { formatMoney } from "@/lib/validators";
 import { useT } from "@/i18n/client";
+import { ScheduleInterview } from "@/components/dash/interviews";
 import { Alert, Avatar, StatusBadge } from "@/components/ui";
 import { MessageButton } from "./contract-actions";
 
@@ -63,6 +64,7 @@ export function ProposalPipeline({ proposals, questions, jobId, hiring }: { prop
   const { t } = useT();
   const [items, setItems] = useState(proposals); const [open, setOpen] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
+  const [scheduling, setScheduling] = useState<string | null>(null);
   const shown = filter === "all" ? items : items.filter((p) => p.status === filter);
   const setStatus = async (id: string, status: string) => {
     if (status === "rejected" && !confirm(t("clientJob.declineConfirm"))) return;
@@ -99,11 +101,12 @@ export function ProposalPipeline({ proposals, questions, jobId, hiring }: { prop
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="btn-secondary min-h-[36px] py-1" aria-expanded={open === p.id} onClick={() => expand(p.id)}>{open === p.id ? t("clientJob.hideDetails") : t("clientJob.viewProposal")}</button>
           {!["shortlisted", "interviewing", "rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-secondary min-h-[36px] py-1" onClick={() => setStatus(p.id, "shortlisted")}>{t("clientJob.shortlist")}</button>}
-          {!["interviewing", "rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-secondary min-h-[36px] py-1" onClick={() => setStatus(p.id, "interviewing")}>{t("clientJob.interview")}</button>}
+          {!["rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-secondary min-h-[36px] py-1" aria-expanded={scheduling === p.id} onClick={() => setScheduling(scheduling === p.id ? null : p.id)}>{t("interviews.schedule")}</button>}
           {hiring && !["rejected", "accepted", "withdrawn"].includes(p.status) && <a href={`/dashboard/client/proposals/${p.id}/hire`} className="btn-primary min-h-[36px] py-1 no-underline">{t("clientJob.hire")}</a>}
           {!["rejected", "accepted", "withdrawn"].includes(p.status) && <button type="button" className="btn-danger min-h-[36px] py-1" onClick={() => setStatus(p.id, "rejected")}>{t("clientJob.decline")}</button>}
           <MessageButton freelancerId={p.freelancer.id} jobId={jobId} />
         </div>
+        {scheduling === p.id && <ScheduleInterview proposalId={p.id} onDone={() => location.assign("/dashboard/interviews")} onCancel={() => setScheduling(null)} />}
         {open === p.id && <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm">
           <div><h3 className="text-sm">{t("clientJob.coverLetter")}</h3><p className="mt-1 whitespace-pre-line">{p.coverLetter}</p></div>
           {questions.map((q, i) => <div key={i}><h3 className="text-sm">{q}</h3><p className="mt-1 whitespace-pre-line">{p.answers[i] || "—"}</p></div>)}

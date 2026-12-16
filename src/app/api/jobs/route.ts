@@ -27,6 +27,7 @@ export const POST = handler(async (req) => {
       currency: input.currency, experienceLevel: input.experienceLevel, duration: input.duration,
       expectedDeliveryDate: input.expectedDeliveryDate ?? null, applicationDeadline: input.applicationDeadline ?? null, freelancersNeeded: input.freelancersNeeded,
       screeningQuestions: input.screeningQuestions,
+      workArrangement: input.workArrangement, workCity: input.workArrangement === "remote" ? null : input.workCity ?? null, workCountry: input.workArrangement === "remote" ? null : input.workCountry ?? null,
       status: input.publish ? "open" : "draft", publishedAt: input.publish ? new Date() : null,
     }).returning();
     const skillIds = await resolveSkillIds(tx, input.skills);

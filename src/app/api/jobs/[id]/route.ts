@@ -35,6 +35,7 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
       budgetMin: input.budgetMin.toFixed(2), budgetMax: input.budgetMax.toFixed(2), currency: input.currency,
       experienceLevel: input.experienceLevel, duration: input.duration, expectedDeliveryDate: input.expectedDeliveryDate ?? null, applicationDeadline: input.applicationDeadline ?? null,
       freelancersNeeded: input.freelancersNeeded, screeningQuestions: input.screeningQuestions,
+      workArrangement: input.workArrangement, workCity: input.workArrangement === "remote" ? null : input.workCity ?? null, workCountry: input.workArrangement === "remote" ? null : input.workCountry ?? null,
       ...(publishNow ? { status: "open" as const, publishedAt: new Date() } : {}),
     }).where(eq(schema.jobs.id, job.id));
     const skillIds = await resolveSkillIds(tx, input.skills);

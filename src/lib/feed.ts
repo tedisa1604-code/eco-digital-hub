@@ -6,7 +6,7 @@ import { skillsForJobs } from "./jobs";
 export type FeedJob = {
   id: string; title: string; description: string; projectType: "fixed" | "hourly"; budgetMin: string; budgetMax: string; currency: string;
   experienceLevel: "entry" | "intermediate" | "expert"; duration: string; publishedAt: Date | null; categoryName: string;
-  clientCountry: string | null; clientVerified: boolean; clientRating: string | null; clientHires: number; proposalCount: number;
+  clientCountry: string | null; clientVerified: boolean; workArrangement?: string; workCity?: string | null; featured?: boolean; clientRating: string | null; clientHires: number; proposalCount: number;
   saved: boolean; applied: boolean; skills: string[];
 };
 
@@ -21,7 +21,7 @@ export async function freelancerFeed(userId: string, tab: "best" | "recent" | "s
   const order = tab === "best" ? sql`${score} desc, j.published_at desc` : sql`j.published_at desc nulls last`;
   const res = await db.execute(sql`
     select j.id, j.title, j.description, j.project_type as "projectType", j.budget_min as "budgetMin", j.budget_max as "budgetMax",
-      j.currency, j.experience_level as "experienceLevel", j.duration, j.published_at as "publishedAt", c.name as "categoryName",
+      j.currency, j.experience_level as "experienceLevel", j.work_arrangement as "workArrangement", j.work_city as "workCity", coalesce(j.featured_until > now(), false) as featured, j.duration, j.published_at as "publishedAt", c.name as "categoryName",
       u.country as "clientCountry", exists (select 1 from payments pv where pv.payer_id = u.id and pv.status = 'completed') as "clientVerified",
       (select round(avg(r.rating)::numeric, 1)::text from reviews r where r.reviewee_id = u.id and not r.hidden) as "clientRating",
       (select count(*)::int from contracts k where k.client_id = u.id) as "clientHires",

@@ -93,9 +93,13 @@ export const jobSchema = z.object({
   freelancersNeeded: z.coerce.number().int().min(1).max(50).default(1),
   screeningQuestions: z.array(trimmed(3, 300)).max(5).default([]),
   publish: z.boolean().default(false),
+  workArrangement: z.enum(["remote", "onsite", "hybrid"]).default("remote"),
+  workCity: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
+  workCountry: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
 }).refine((j) => j.budgetMax >= j.budgetMin, { message: "Maximum budget must be at least the minimum", path: ["budgetMax"] })
   .refine((j) => !j.applicationDeadline || !j.expectedDeliveryDate || j.applicationDeadline <= j.expectedDeliveryDate,
-    { message: "The application deadline must be before the delivery date", path: ["applicationDeadline"] });
+    { message: "The application deadline must be before the delivery date", path: ["applicationDeadline"] })
+  .refine((j) => j.workArrangement === "remote" || (!!j.workCity && !!j.workCountry), { message: "Add the city and country where the work happens", path: ["workCity"] });
 
 export const jobStatusSchema = z.object({ status: z.enum(["open", "paused", "closed", "cancelled"]) });
 
@@ -124,6 +128,8 @@ export const jobQuerySchema = z.object({
   maxBudget: z.coerce.number().min(0).optional(),
   country: z.string().trim().max(80).optional(),
   skill: z.string().trim().max(80).optional(),
+  work: z.enum(["remote", "onsite", "hybrid"]).optional(),
+  city: z.string().trim().max(80).optional(),
   sort: z.enum(["newest", "budget_high", "budget_low"]).default("newest"),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });

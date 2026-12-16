@@ -129,3 +129,16 @@ export function ContactStatus({ id, status, email, subject }: { id: string; stat
     </select>
   </div>);
 }
+
+/** Admin: feature an open job for a number of days, or stop featuring it. */
+export function JobFeature({ id, featured }: { id: string; featured: boolean }) {
+  const { t } = useT();
+  const a = useAct();
+  return <div className="mt-2 flex items-center gap-2">
+    {featured ? <button className="btn-secondary min-h-[32px] px-2 py-1 text-xs" disabled={a.busy} onClick={() => a.run(() => api(`/api/admin/jobs/${id}/feature`, { body: { days: 0 } }))}>{t("admin.unfeature")}</button>
+      : <select aria-label={t("admin.feature")} className="input min-h-[32px] w-auto py-1 text-xs" defaultValue="" disabled={a.busy}
+        onChange={(e) => e.target.value && a.run(() => api(`/api/admin/jobs/${id}/feature`, { body: { days: Number(e.target.value) } }))}>
+        <option value="">{t("admin.feature")}</option>{[3, 7, 14, 30].map((d) => <option key={d} value={d}>{t("admin.featureDays", { n: d })}</option>)}</select>}
+    {a.err && <span role="alert" className="text-xs text-red-700">{a.err}</span>}
+  </div>;
+}

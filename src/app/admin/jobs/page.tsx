@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq, ilike, count, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, count, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { flat, qs, type SP } from "@/lib/params";
@@ -7,17 +7,18 @@ import { formatMoney } from "@/lib/validators";
 import { getT } from "@/i18n/server";
 
 import { Pagination, StatusBadge, timeAgo } from "@/components/ui";
-import { JobModeration } from "@/components/admin/actions";
+import { JobModeration, JobFeature } from "@/components/admin/actions";
 export const dynamic = "force-dynamic";
 export default async function AdminJobs({ searchParams }: { searchParams: SP }) {
-  const [, t] = await Promise.all([pageUser(["admin", "moderator"]), getT()]);
+  const [user, t] = await Promise.all([pageUser(["admin", "moderator"]), getT()]);
+  const isAdmin = user.roles.includes("admin");
   const raw = await flat(searchParams); const page = Math.max(1, Number(raw.page) || 1);
   const j = schema.jobs; const where: SQL[] = [];
   if (raw.q) where.push(ilike(j.title, `%${raw.q.replace(/[%_]/g, "")}%`));
   if (["draft", "open", "paused", "closed", "in_progress", "completed", "cancelled"].includes(raw.status)) where.push(eq(j.status, raw.status as "open"));
   if (raw.removed === "1") where.push(eq(j.removedByAdmin, true));
   const [rows, [{ total }]] = await Promise.all([
-    db.select({ id: j.id, title: j.title, status: j.status, removed: j.removedByAdmin, at: j.createdAt, max: j.budgetMax, cur: j.currency, client: schema.users.email })
+    db.select({ id: j.id, title: j.title, status: j.status, removed: j.removedByAdmin, featured: sql<boolean>`coalesce(${j.featuredUntil} > now(), false)`, at: j.createdAt, max: j.budgetMax, cur: j.currency, client: schema.users.email })
       .from(j).innerJoin(schema.users, eq(schema.users.id, j.clientId)).where(and(...where)).orderBy(desc(j.createdAt)).limit(25).offset((page - 1) * 25),
     db.select({ total: count() }).from(j).where(and(...where)),
   ]);
@@ -32,9 +33,9 @@ export default async function AdminJobs({ searchParams }: { searchParams: SP }) 
     <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
       <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("admin.job")}</th><th scope="col" className="p-3">{t("admin.client")}</th><th scope="col" className="p-3">{t("admin.status")}</th><th scope="col" className="p-3">{t("admin.budget")}</th><th scope="col" className="p-3">{t("admin.posted")}</th><th scope="col" className="p-3">{t("admin.moderation")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((r) => (
-        <tr key={r.id}><td className="p-3"><Link href={`/jobs/${r.id}`} className="font-semibold text-navy">{r.title}</Link>{r.removed && <span className="badge ml-2 bg-red-100 text-red-800">{t("admin.removed")}</span>}</td>
+        <tr key={r.id}><td className="p-3"><Link href={`/jobs/${r.id}`} className="font-semibold text-navy">{r.title}</Link>{r.removed && <span className="badge ml-2 bg-red-100 text-red-800">{t("admin.removed")}</span>}{r.featured && <span className="badge ml-2 bg-gold/30 text-navy">★ {t("jobs.featured")}</span>}</td>
           <td className="p-3">{r.client}</td><td className="p-3"><StatusBadge status={r.status} label={t(`labels.jobStatus.${r.status}`)} /></td><td className="p-3">{t("admin.upTo", { amount: formatMoney(r.max, r.cur) })}</td><td className="p-3">{timeAgo(r.at, t)}</td>
-          <td className="p-3"><JobModeration id={r.id} removed={r.removed} /></td></tr>))}</tbody>
+          <td className="p-3"><JobModeration id={r.id} removed={r.removed} />{isAdmin && r.status === "open" && !r.removed && <JobFeature id={r.id} featured={r.featured} />}</td></tr>))}</tbody>
     </table></div>
     <Pagination page={page} pages={Math.max(1, Math.ceil(total / 25))} href={(p) => "/admin/jobs" + qs(raw, { page: p })} t={t} />
   </div>);

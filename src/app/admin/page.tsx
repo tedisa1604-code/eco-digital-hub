@@ -3,12 +3,16 @@ import { and, count, desc, eq, gte, ne, sql, sum } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { Stat, StatusBadge, timeAgo } from "@/components/ui";
-import { getT } from "@/i18n/server";
+import { getT, getLocale } from "@/i18n/server";
+import { monthlyActivity, operationsFigures } from "@/lib/analytics";
+import { ActivityCharts } from "@/components/admin/activity-charts";
 import { chapaEnabled, chapaTestMode } from "@/lib/payments/chapa";
 
 export const dynamic = "force-dynamic";
 export default async function AdminOverview() {
-  const [, t] = await Promise.all([pageUser("admin"), getT()]);
+  const [, t, locale] = await Promise.all([pageUser("admin"), getT(), getLocale()]);
+  const [monthly, ops] = await Promise.all([monthlyActivity(), operationsFigures()]);
+  const monthLabel = (m: string) => m ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : `${locale}-ET`, { month: "short", year: "2-digit", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`)) : "";
   const u = schema.users, j = schema.jobs;
   const week = new Date(Date.now() - 7 * 864e5);
   const day = new Date(Date.now() - 864e5);
@@ -47,7 +51,12 @@ export default async function AdminOverview() {
       <Stat label={t("admin.revenue")} value={`ETB ${Number(paid.fees ?? 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}`} hint={t("admin.revenueHint", { total: `ETB ${Number(paid.total ?? 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}` })} />
       <Stat label={t("admin.awaitingPayment")} value={awaitingPay.n} hint={t("admin.awaitingPaymentHint")} />
       <Stat label={t("admin.failedLogins")} value={failedLogins.n} hint={t("admin.last24h")} />
+      <Stat label={t("analytics.payoutsWaiting")} value={ops.payoutsOpen} hint={`ETB ${ops.payoutsAmount.toLocaleString("en-US")}`} />
+      <Stat label={t("analytics.paidOut")} value={`ETB ${ops.paidOut.toLocaleString("en-US")}`} />
+      <Stat label={t("analytics.activeContracts")} value={ops.activeContracts} />
+      <Stat label={t("analytics.openReports")} value={ops.openReports} hint={t("analytics.moderators", { n: ops.moderators })} />
     </div>
+    <ActivityCharts rows={monthly} t={t} monthLabel={monthLabel} />
     <div className="grid gap-6 xl:grid-cols-2">
       <section className="card min-w-0 p-5" aria-labelledby="nu-h"><div className="mb-3 flex justify-between"><h2 id="nu-h" className="text-lg">{t("admin.newestUsers")}</h2><Link href="/admin/users" className="text-sm text-brand">{t("admin.allUsers")}</Link></div>
         <ul className="divide-y divide-slate-100 text-sm">{recentUsers.map((r) => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span className="min-w-0 [overflow-wrap:anywhere]"><span className="font-semibold text-navy">{r.name}</span> · {r.email}</span><span className="flex shrink-0 items-center gap-2 whitespace-nowrap"><StatusBadge status={r.role} label={t(`labels.role.${r.role}`)} /> {timeAgo(r.at, t)}</span></li>)}</ul></section>

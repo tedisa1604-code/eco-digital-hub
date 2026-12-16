@@ -40,8 +40,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const ld = job.status === "open" && !job.removedByAdmin && !appsClosed ? {
     "@context": "https://schema.org", "@type": "JobPosting", title: job.title, description: job.description,
     datePosted: new Date(job.publishedAt ?? job.createdAt).toISOString(), ...(job.applicationDeadline ? { validThrough: `${job.applicationDeadline}T23:59:59+03:00` } : {}),
-    employmentType: "CONTRACTOR", jobLocationType: "TELECOMMUTE",
-    applicantLocationRequirements: { "@type": "Country", name: client.country || "Ethiopia" },
+    employmentType: "CONTRACTOR",
+    // Remote jobs are telecommute; on-site and hybrid name where the work happens.
+    ...(job.workArrangement === "remote"
+      ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: client.country || "Ethiopia" } }
+      : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.workCity, addressCountry: job.workCountry } },
+          ...(job.workArrangement === "hybrid" ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: job.workCountry } } : {}) }),
     hiringOrganization: { "@type": "Organization", name: client.fullName, sameAs: base || undefined },
     directApply: true, url: `${base}/jobs/${job.id}`, industry: category.name, skills: skills.join(", ") || undefined,
     ...(job.projectType === "hourly" && job.budgetMin ? { baseSalary: { "@type": "MonetaryAmount", currency: job.currency,
@@ -68,6 +72,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               <div><dt className="text-slate-500">{t("job.type")}</dt><dd className="font-semibold text-navy">{t(`labels.projectType.${job.projectType}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.experience")}</dt><dd className="font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.duration")}</dt><dd className="font-semibold text-navy">{t(`labels.duration.${job.duration}`)}</dd></div>
+              <div><dt className="text-slate-500">{t("job.workWhere")}</dt><dd className="font-semibold text-navy">{t(`labels.work.${job.workArrangement}`)}{job.workArrangement !== "remote" && job.workCity ? ` · ${job.workCity}, ${job.workCountry}` : ""}</dd></div>
               {job.applicationDeadline && <div><dt className="text-slate-500">{t("job.applyBy")}</dt><dd className="font-semibold text-navy">{formatDate(job.applicationDeadline, locale)}{appsClosed && <span className="badge ml-2 bg-red-100 text-red-800">{t("job.applicationsClosed")}</span>}</dd></div>}
               {job.expectedDeliveryDate && <div><dt className="text-slate-500">{t("job.deliverBy")}</dt><dd className="font-semibold text-navy">{formatDate(job.expectedDeliveryDate, locale)}</dd></div>}
               <div><dt className="text-slate-500">{t("job.freelancersNeeded")}</dt><dd className="font-semibold text-navy">{job.freelancersNeeded}</dd></div>

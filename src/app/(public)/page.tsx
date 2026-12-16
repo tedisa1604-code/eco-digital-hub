@@ -111,12 +111,17 @@ export default async function Home() {
           <h2 id="jobs-h" className="text-2xl md:text-3xl">{t("home.latestJobs")}</h2>
           <Link href="/jobs" className="text-sm font-semibold text-brand">{t("home.seeAllJobs")}</Link>
         </div>
+        <nav aria-label={t("home.quickFilters")} className="mt-4 flex flex-wrap gap-2">
+          {([["/jobs?work=remote", "quickRemote"], ["/jobs?experience=entry", "quickEntry"], ["/jobs?work=onsite", "quickOnsite"], ["/jobs?type=hourly", "quickHourly"]] as const).map(([href, k]) => (
+            <Link key={k} href={href} className="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-navy no-underline hover:border-brand hover:text-brand">{t(`home.${k}`)}</Link>))}
+        </nav>
         {jobs.items.length ? (
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {jobs.items.slice(0, 6).map((j) => (
-              <li key={j.id} className="card p-5">
+              <li key={j.id} className={`card p-5 ${j.featured ? "border-gold" : ""}`}>
+                {j.featured && <p className="mb-1 text-xs font-semibold text-[#8a5a00]">★ {t("jobs.featured")}</p>}
                 <Link href={`/jobs/${j.id}`} className="font-semibold text-navy">{j.title}</Link>
-                <p className="mt-1 text-sm">{t(`labels.projectType.${j.projectType}`)} · {formatMoney(j.budgetMin, j.currency)}–{formatMoney(j.budgetMax, j.currency)} · {catName(j.categoryName, locale)}</p>
+                <p className="mt-1 text-sm">{t(`labels.work.${j.workArrangement}`)}{j.workArrangement !== "remote" && j.workCity ? ` (${j.workCity})` : ""} · {t(`labels.projectType.${j.projectType}`)} · {formatMoney(j.budgetMin, j.currency)}–{formatMoney(j.budgetMax, j.currency)} · {catName(j.categoryName, locale)}</p>
                 <p className="mt-1 text-xs text-slate-500">{t("home.postedAgo", { ago: timeAgo(j.publishedAt, t) })}</p>
               </li>
             ))}

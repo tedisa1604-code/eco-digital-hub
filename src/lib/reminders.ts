@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { notify } from "@/lib/audit";
+import { runInterviewReminders } from "@/lib/interviews";
 
 /** Reminds both parties once, 2 days before a contract deadline. Safe to run often: each contract is reminded only once. */
 export async function runDeadlineReminders() {
@@ -27,4 +28,5 @@ export function maybeRunDeadlineReminders() {
   if (Date.now() - lastRun < 3600_000) return;
   lastRun = Date.now();
   runDeadlineReminders().catch((e) => console.error("[reminders:failed]", e instanceof Error ? e.message : e));
+  runInterviewReminders().catch((e) => console.error("[interview-reminders:failed]", e instanceof Error ? e.message : e));
 }

@@ -9,6 +9,7 @@ export type JobInitial = {
   id?: string; status?: string; title?: string; description?: string; categoryId?: number; skills?: string[];
   projectType?: string; budgetMin?: string; budgetMax?: string; currency?: string; experienceLevel?: string;
   duration?: string; expectedDeliveryDate?: string | null; applicationDeadline?: string | null; freelancersNeeded?: number; screeningQuestions?: string[];
+  workArrangement?: string; workCity?: string | null; workCountry?: string | null;
 };
 
 export function JobForm({ categories, initial = {} }: { categories: { id: number; name: string }[]; initial?: JobInitial }) {
@@ -17,6 +18,7 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
   const [fe, setFe] = useState<Record<string, string[]>>({});
   const [questions, setQuestions] = useState<string[]>(initial.screeningQuestions ?? []);
   const isDraft = !initial.id || initial.status === "draft";
+  const [work, setWork] = useState(initial.workArrangement ?? "remote");
   const e = (k: string) => fe[k]?.[0];
 
   async function submit(form: HTMLFormElement, publish: boolean) {
@@ -27,6 +29,7 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
       projectType: f.get("projectType"), budgetMin: f.get("budgetMin"), budgetMax: f.get("budgetMax"), currency: f.get("currency"),
       experienceLevel: f.get("experienceLevel"), duration: f.get("duration"), expectedDeliveryDate: f.get("expectedDeliveryDate"), applicationDeadline: f.get("applicationDeadline"),
       freelancersNeeded: f.get("freelancersNeeded"), screeningQuestions: questions.map((q) => q.trim()).filter(Boolean), publish,
+      workArrangement: work, workCity: f.get("workCity") ?? "", workCountry: f.get("workCountry") ?? "",
     };
     setBusy(true); setError(null); setFe({});
     try {
@@ -63,6 +66,18 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
           <select id="duration" name="duration" defaultValue={initial.duration ?? "lt_1_month"} className="input">
             {["lt_1_month", "1_3_months", "3_6_months", "gt_6_months"].map((k) => <option key={k} value={k}>{t(`labels.duration.${k}`)}</option>)}</select></Field>
       </div>
+      <fieldset>
+        <legend className="label">{t("jobForm.workWhere")}</legend>
+        <div className="flex flex-wrap gap-3">
+          {(["remote", "onsite", "hybrid"] as const).map((k) => (
+            <label key={k} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${work === k ? "border-brand bg-brand-light" : "border-slate-300"}`}>
+              <input type="radio" name="workArrangement" value={k} checked={work === k} onChange={() => setWork(k)} className="accent-brand" />{t(`labels.work.${k}`)}</label>))}
+        </div>
+        {work !== "remote" && <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <Field label={t("jobForm.workCity")} htmlFor="workCity" error={e("workCity")} required><input id="workCity" name="workCity" defaultValue={initial.workCity ?? ""} maxLength={80} className="input" placeholder="Mekelle" required /></Field>
+          <Field label={t("jobForm.workCountry")} htmlFor="workCountry" error={e("workCountry")} required><input id="workCountry" name="workCountry" defaultValue={initial.workCountry ?? "Ethiopia"} maxLength={80} className="input" required /></Field>
+        </div>}
+      </fieldset>
       <fieldset>
         <legend className="label">{t("jobForm.budget")} <span className="font-normal text-slate-500">{t("jobForm.budgetHint")}</span></legend>
         <div className="grid gap-4 sm:grid-cols-3">

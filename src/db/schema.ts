@@ -203,6 +203,8 @@ export const portfolioAttachments = pgTable("portfolio_attachments", {
 });
 
 /* ---------- Jobs ---------- */
+export const workArrangementEnum = pgEnum("work_arrangement", ["remote", "onsite", "hybrid"]);
+
 export const jobs = pgTable("jobs", {
   id: uuid("id").primaryKey().defaultRandom(),
   clientId: uuid("client_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -222,9 +224,16 @@ export const jobs = pgTable("jobs", {
   status: jobStatusEnum("status").notNull().default("draft"),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   removedByAdmin: boolean("removed_by_admin").notNull().default(false),
+  /** Where the work happens. On-site and hybrid jobs name a city and country. */
+  workArrangement: workArrangementEnum("work_arrangement").notNull().default("remote"),
+  workCity: varchar("work_city", { length: 80 }),
+  workCountry: varchar("work_country", { length: 80 }),
+  /** Admin-picked "Featured" until this time. */
+  featuredUntil: timestamp("featured_until", { withTimezone: true }),
   ...ts,
 }, (t) => [
   index("jobs_status_idx").on(t.status, t.publishedAt),
+  index("jobs_featured_idx").on(t.featuredUntil),
   index("jobs_category_idx").on(t.categoryId),
   index("jobs_client_idx").on(t.clientId),
   index("jobs_search_idx").using("gin", sql`to_tsvector('english', ${t.title} || ' ' || ${t.description})`),
@@ -297,8 +306,17 @@ export const interviews = pgTable("interviews", {
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
   notes: text("notes"),
   status: interviewStatusEnum("status").notNull().default("scheduled"),
+  durationMinutes: smallint("duration_minutes").notNull().default(30),
+  /** How to meet: a video link (Google Meet, Zoom, Telegram…), a phone call, or in person at an address. */
+  meetingType: varchar("meeting_type", { length: 20 }).notNull().default("video"),
+  meetingDetails: varchar("meeting_details", { length: 500 }),
+  createdBy: uuid("created_by").references(() => users.id),
+  /** The freelancer's answer: pending, accepted, or declined (with a note). */
+  response: varchar("response", { length: 20 }).notNull().default("pending"),
+  responseNote: varchar("response_note", { length: 500 }),
+  reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
   ...ts,
-});
+}, (t) => [index("interviews_proposal_idx").on(t.proposalId), index("interviews_time_idx").on(t.scheduledAt)]);
 
 /* ---------- Messaging ---------- */
 export const conversations = pgTable("conversations", {

@@ -232,6 +232,11 @@
       "remote": "ከርቀት",
       "onsite": "በቦታው",
       "hybrid": "ድብልቅ"
+    },
+    "work": {
+      "remote": "ከርቀት",
+      "onsite": "በቦታው",
+      "hybrid": "ድብልቅ"
     }
   },
   "nav": {
@@ -403,7 +408,12 @@
     "joinTitle": "አባል ይሁኑ",
     "joinBody": "የተካኑ ባለሙያዎችን ለመቅጠር እንደ ደንበኛ፣ ወይም ትርጉም ያለው ሥራ ለማግኘት እንደ ፍሪላንሰር ይቀላቀሉ።",
     "iWantToHire": "መቅጠር እፈልጋለሁ",
-    "iWantToWork": "መሥራት እፈልጋለሁ"
+    "iWantToWork": "መሥራት እፈልጋለሁ",
+    "quickFilters": "ፈጣን የሥራ ማጣሪያዎች",
+    "quickRemote": "የርቀት ሥራዎች",
+    "quickEntry": "ለጀማሪዎች",
+    "quickOnsite": "በቦታው የሚሠሩ ሥራዎች",
+    "quickHourly": "በሰዓት"
   },
   "jobs": {
     "metaTitle": "ሥራ ያግኙ",
@@ -453,7 +463,11 @@
     "saveJob": "ሥራውን አስቀምጥ",
     "unsaveJob": "ከተቀመጡት አስወግድ",
     "saved": "★ ተቀምጧል",
-    "save": "☆ ሥራውን አስቀምጥ"
+    "save": "☆ ሥራውን አስቀምጥ",
+    "workWhere": "ከርቀት ወይም በቦታው",
+    "workCity": "የሥራ ከተማ",
+    "cityPlaceholder": "ለምሳሌ አዲስ አበባ",
+    "featured": "ተለይቶ የቀረበ"
   },
   "job": {
     "findWork": "ሥራ ያግኙ",
@@ -491,7 +505,8 @@
     "withdrawing": "በመመለስ ላይ…",
     "withdrawConfirm": "ይህን ፕሮፖዛል ይመልሱ? ደንበኛው ከእንግዲህ አያየውም።",
     "applyBy": "እስከ {date} ያመልክቱ",
-    "applicationsClosed": "ማመልከቻ ተዘግቷል"
+    "applicationsClosed": "ማመልከቻ ተዘግቷል",
+    "workWhere": "የሥራ ቦታ"
   },
   "apply": {
     "metaTitle": "ፕሮፖዛል ያስገቡ",
@@ -659,7 +674,8 @@
     "invite": "ጓደኞችን ይጋብዙ",
     "payouts": "ክፍያ ማውጣት",
     "moderator": "አወያይ",
-    "moderation": "ቁጥጥር"
+    "moderation": "ቁጥጥር",
+    "interviews": "ቃለ መጠይቆች"
   },
   "verifyBanner": {
     "title": "ኢሜይልዎን ያረጋግጡ።",
@@ -946,7 +962,10 @@
     "saveChanges": "ለውጦቹን አስቀምጥ",
     "saveDraft": "እንደ ረቂቅ አስቀምጥ",
     "applicationDeadline": "የማመልከቻ ማብቂያ ቀን (አማራጭ)",
-    "applicationDeadlineHint": "ከዚህ ቀን በኋላ ማመልከቻዎች አይቀበሉም።"
+    "applicationDeadlineHint": "ከዚህ ቀን በኋላ ማመልከቻዎች አይቀበሉም።",
+    "workWhere": "ሥራው የት ይሠራል?",
+    "workCity": "ከተማ",
+    "workCountry": "አገር"
   },
   "hire": {
     "title": "{name}ን ይቅጠሩ",
@@ -1441,7 +1460,15 @@
     "grantMod": "አወያይ አድርግ",
     "revokeMod": "አወያይነት አንሳ",
     "grantModConfirm": "ለዚህ ሰው የአወያይ ፈቃድ (ሪፖርቶች፣ ሥራዎች እና ግምገማዎች) ይሰጣሉ?",
-    "revokeModConfirm": "የዚህን ሰው የአወያይ ፈቃድ ያነሳሉ?"
+    "revokeModConfirm": "የዚህን ሰው የአወያይ ፈቃድ ያነሳሉ?",
+    "feature": "ተለይቶ ይቅረብ…",
+    "unfeature": "ማለየቱን አቁም",
+    "featureDays": "ለ{n} ቀናት",
+    "downloadExcel": "Excel አውርድ",
+    "reportPayouts": "ክፍያ ማውጣት",
+    "reportPayoutsBody": "እያንዳንዱ የፍሪላንሰር የክፍያ ጥያቄ ከሁኔታው እና ከግብይት ማጣቀሻው ጋር።",
+    "reportDisputes": "አለመግባባቶች",
+    "reportDisputesBody": "ሁሉም አለመግባባቶች ከውላቸው፣ ከምክንያታቸው እና ከሁኔታቸው ጋር።"
   },
   "notif": {
     "openCta": "Eco Digital Hubን ክፈት",
@@ -1529,7 +1556,17 @@
     "twoFactorOnTitle": "ባለሁለት ደረጃ መግቢያ በርቷል",
     "twoFactorOnBody": "ከአሁን ጀምሮ ለመግባት ከማረጋገጫ መተግበሪያዎ ኮድ ያስፈልጋል።",
     "twoFactorOffTitle": "ባለሁለት ደረጃ መግቢያ ጠፍቷል",
-    "twoFactorOffBody": "ይህን እርስዎ ካላደረጉት የይለፍ ቃልዎን አሁኑኑ ይቀይሩ እና ድጋፍን ያግኙ።"
+    "twoFactorOffBody": "ይህን እርስዎ ካላደረጉት የይለፍ ቃልዎን አሁኑኑ ይቀይሩ እና ድጋፍን ያግኙ።",
+    "interviewInvitedTitle": "የቃለ መጠይቅ ግብዣ፦ {title}",
+    "interviewInvitedBody": "ደንበኛው በ{when} ለቃለ መጠይቅ ጋብዞዎታል። እባክዎ ይቀበሉ ወይም ሌላ ሰዓት ይጠቁሙ።",
+    "interview_acceptTitle": "ቃለ መጠይቁ ተረጋግጧል፦ {title}",
+    "interview_acceptBody": "ፍሪላንሰሩ በ{when} ያለውን ቃለ መጠይቅ አረጋግጠዋል።",
+    "interview_declineTitle": "ቃለ መጠይቁ ውድቅ ሆኗል፦ {title}",
+    "interview_declineBody": "ፍሪላንሰሩ {when} አይመቻቸውም፦ {note}",
+    "interview_cancelTitle": "ቃለ መጠይቁ ተሰርዟል፦ {title}",
+    "interview_cancelBody": "በ{when} የነበረው ቃለ መጠይቅ ተሰርዟል። {note}",
+    "interviewSoonTitle": "ቃለ መጠይቅ በቅርቡ፦ {title}",
+    "interviewSoonBody": "ቃለ መጠይቅዎ በ{when} ይጀምራል።"
   },
   "email": {
     "verifySubject": "የEco Digital Hub ኢሜይልዎን ያረጋግጡ",
@@ -2165,5 +2202,60 @@
     "paymentVerified": "ክፍያ የተረጋገጠ",
     "paymentNotVerified": "ክፍያ ገና አልተረጋገጠም",
     "whatMean": "ባጆች ምን ማለት ናቸው?"
+  },
+  "analytics": {
+    "title": "ወርሃዊ እንቅስቃሴ (ያለፉት 12 ወራት)",
+    "users": "አዲስ ምዝገባዎች",
+    "jobs": "የተለጠፉ ሥራዎች",
+    "contracts": "የተጀመሩ ውሎች",
+    "volume": "የተረጋገጡ ክፍያዎች",
+    "fees": "የመድረክ ክፍያዎች",
+    "thisMonth": "በዚህ ወር",
+    "total12": "የ12 ወር ድምር፦ {total}",
+    "table": "ቁጥሮቹን በሰንጠረዥ አሳይ",
+    "month": "ወር",
+    "payoutsWaiting": "የሚጠብቁ ክፍያዎች",
+    "paidOut": "ለፍሪላንሰሮች የተከፈለ",
+    "activeContracts": "ንቁ ውሎች",
+    "openReports": "ክፍት ሪፖርቶች",
+    "moderators": "{n} አወያይ",
+    "max": "ከፍተኛ"
+  },
+  "interviews": {
+    "title": "ቃለ መጠይቆች",
+    "intro": "ያዘጋጁዋቸው ወይም የተጋበዙባቸው ቃለ መጠይቆች። ሁሉም ሰዓቶች የኢትዮጵያ ሰዓት (EAT፣ UTC+3) ናቸው። እንዳያመልጥዎ ወደ ቀን መቁጠሪያዎ ያክሉት።",
+    "schedule": "ቃለ መጠይቅ ያዘጋጁ",
+    "scheduleTitle": "ቃለ መጠይቅ ያዘጋጁ",
+    "when": "ቀን እና ሰዓት",
+    "eat": "የኢትዮጵያ ሰዓት (EAT)",
+    "eatShort": "የኢትዮጵያ ሰዓት",
+    "duration": "ርዝመት",
+    "minutes": "{n} ደቂቃ",
+    "how": "እንዴት እንደምትገናኙ",
+    "m_video": "የቪዲዮ ጥሪ",
+    "m_phone": "የስልክ ጥሪ",
+    "m_in_person": "በአካል",
+    "d_video": "የስብሰባ ማስፈንጠሪያ",
+    "d_phone": "የሚደወልበት ስልክ ቁጥር",
+    "d_in_person": "አድራሻ",
+    "notes": "ለፍሪላንሰሩ ማስታወሻ (አማራጭ)",
+    "send": "ግብዣ ላክ",
+    "accept": "ተቀበል",
+    "decline": "አልቀበልም",
+    "declineNote": "ለምን፣ ወይም የሚመችዎ ሌላ ሰዓት",
+    "cancel": "ቃለ መጠይቁን ሰርዝ",
+    "cancelNote": "ምክንያት (አማራጭ)",
+    "markDone": "እንደተጠናቀቀ ምልክት አድርግ",
+    "addCalendar": "ወደ ቀን መቁጠሪያ አክል",
+    "withFreelancer": "ከ{name} ጋር",
+    "withClient": "ከ{name} (ደንበኛ) ጋር",
+    "upcoming": "መጪ ({n})",
+    "past": "ያለፉ እና የተዘጉ",
+    "none": "መጪ ቃለ መጠይቅ የለም",
+    "r_pending": "ምላሽ በመጠበቅ ላይ",
+    "r_accepted": "ተረጋግጧል",
+    "r_declined": "ውድቅ ሆኗል",
+    "s_cancelled": "ተሰርዟል",
+    "s_completed": "ተጠናቋል"
   }
 }

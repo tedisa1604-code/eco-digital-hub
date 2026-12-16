@@ -23,6 +23,8 @@ export async function searchJobs(q: JobQuery) {
   if (q.maxBudget != null) where.push(lte(j.budgetMin, String(q.maxBudget)));
   if (q.country) where.push(ilike(schema.users.country, q.country));
   if (q.skill) where.push(sql`exists (select 1 from job_skills js join skills s on s.id = js.skill_id where js.job_id = "jobs"."id" and s.name ilike ${"%" + q.skill.replace(/[%_\\]/g, "") + "%"})`);
+  if (q.work) where.push(eq(j.workArrangement, q.work));
+  if (q.city) where.push(sql`${j.workCity} ilike ${"%" + q.city.replace(/[%_\\]/g, "") + "%"}`);
   const order = q.sort === "budget_high" ? desc(j.budgetMax) : q.sort === "budget_low" ? asc(j.budgetMin) : desc(j.publishedAt);
 
   const base = db.select({
@@ -30,6 +32,7 @@ export async function searchJobs(q: JobQuery) {
     budgetMax: j.budgetMax, currency: j.currency, experienceLevel: j.experienceLevel, duration: j.duration,
     publishedAt: j.publishedAt, categoryName: schema.categories.name, clientCountry: schema.users.country,
     proposalCount: sql<number>`(select count(*)::int from proposals p where p.job_id = "jobs"."id" and p.status <> 'withdrawn')`,
+    workArrangement: j.workArrangement, workCity: j.workCity, featured: sql<boolean>`coalesce(${j.featuredUntil} > now(), false)`,
     clientVerified: sql<boolean>`exists (select 1 from payments pv where pv.payer_id = "jobs"."client_id" and pv.status = 'completed')`,
   }).from(j)
     .innerJoin(schema.categories, eq(schema.categories.id, j.categoryId))
@@ -37,7 +40,8 @@ export async function searchJobs(q: JobQuery) {
     .where(and(...where));
 
   const [rows, [{ total }]] = await Promise.all([
-    base.orderBy(order, desc(j.id)).limit(PAGE_SIZE).offset((q.page - 1) * PAGE_SIZE),
+    // Admin-featured jobs come first while their feature period lasts.
+    base.orderBy(sql`coalesce(${j.featuredUntil} > now(), false) desc`, order, desc(j.id)).limit(PAGE_SIZE).offset((q.page - 1) * PAGE_SIZE),
     db.select({ total: count() }).from(j).innerJoin(schema.users, eq(schema.users.id, j.clientId)).where(and(...where)),
   ]);
   const skills = await skillsForJobs(rows.map((r) => r.id));

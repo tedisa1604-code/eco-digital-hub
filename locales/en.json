@@ -232,6 +232,11 @@
       "remote": "Remote",
       "onsite": "On-site",
       "hybrid": "Hybrid"
+    },
+    "work": {
+      "remote": "Remote",
+      "onsite": "On-site",
+      "hybrid": "Hybrid"
     }
   },
   "nav": {
@@ -403,7 +408,12 @@
     "joinTitle": "Become a member",
     "joinBody": "Join as a client to hire skilled professionals, or as a freelancer to find meaningful work.",
     "iWantToHire": "I want to hire",
-    "iWantToWork": "I want to work"
+    "iWantToWork": "I want to work",
+    "quickFilters": "Quick job filters",
+    "quickRemote": "Remote jobs",
+    "quickEntry": "Entry-level",
+    "quickOnsite": "On-site jobs",
+    "quickHourly": "Hourly"
   },
   "jobs": {
     "metaTitle": "Find Work",
@@ -453,7 +463,11 @@
     "saveJob": "Save job",
     "unsaveJob": "Unsave job",
     "saved": "★ Saved",
-    "save": "☆ Save job"
+    "save": "☆ Save job",
+    "workWhere": "Remote or on-site",
+    "workCity": "Work city",
+    "cityPlaceholder": "e.g. Addis Ababa",
+    "featured": "Featured"
   },
   "job": {
     "findWork": "Find work",
@@ -491,7 +505,8 @@
     "withdrawing": "Withdrawing…",
     "withdrawConfirm": "Withdraw this proposal? The client will no longer see it.",
     "applyBy": "Apply by {date}",
-    "applicationsClosed": "Applications closed"
+    "applicationsClosed": "Applications closed",
+    "workWhere": "Work location"
   },
   "apply": {
     "metaTitle": "Submit a proposal",
@@ -659,7 +674,8 @@
     "invite": "Invite friends",
     "payouts": "Payouts",
     "moderator": "Moderator",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "interviews": "Interviews"
   },
   "verifyBanner": {
     "title": "Verify your email.",
@@ -946,7 +962,10 @@
     "saveChanges": "Save changes",
     "saveDraft": "Save as draft",
     "applicationDeadline": "Application deadline (optional)",
-    "applicationDeadlineHint": "Proposals are not accepted after this date."
+    "applicationDeadlineHint": "Proposals are not accepted after this date.",
+    "workWhere": "Where is the work done?",
+    "workCity": "City",
+    "workCountry": "Country"
   },
   "hire": {
     "title": "Hire {name}",
@@ -1441,7 +1460,15 @@
     "grantMod": "Make moderator",
     "revokeMod": "Remove moderator",
     "grantModConfirm": "Give this person moderator access (reports, jobs and reviews)?",
-    "revokeModConfirm": "Remove this person's moderator access?"
+    "revokeModConfirm": "Remove this person's moderator access?",
+    "feature": "Feature…",
+    "unfeature": "Stop featuring",
+    "featureDays": "For {n} days",
+    "downloadExcel": "Download Excel",
+    "reportPayouts": "Payouts",
+    "reportPayoutsBody": "Every freelancer payout request with its status and transaction reference.",
+    "reportDisputes": "Disputes",
+    "reportDisputesBody": "All disputes with their contract, reason and status."
   },
   "notif": {
     "openCta": "Open Eco Digital Hub",
@@ -1529,7 +1556,17 @@
     "twoFactorOnTitle": "Two-factor sign-in turned on",
     "twoFactorOnBody": "From now on, signing in needs a code from your authenticator app.",
     "twoFactorOffTitle": "Two-factor sign-in turned off",
-    "twoFactorOffBody": "If you didn't do this, change your password now and contact support."
+    "twoFactorOffBody": "If you didn't do this, change your password now and contact support.",
+    "interviewInvitedTitle": "Interview invitation: {title}",
+    "interviewInvitedBody": "The client invited you to an interview on {when}. Please accept or suggest another time.",
+    "interview_acceptTitle": "Interview confirmed: {title}",
+    "interview_acceptBody": "The freelancer confirmed the interview on {when}.",
+    "interview_declineTitle": "Interview declined: {title}",
+    "interview_declineBody": "The freelancer can't make {when}: {note}",
+    "interview_cancelTitle": "Interview cancelled: {title}",
+    "interview_cancelBody": "The interview on {when} was cancelled. {note}",
+    "interviewSoonTitle": "Interview soon: {title}",
+    "interviewSoonBody": "Your interview starts at {when}."
   },
   "email": {
     "verifySubject": "Verify your Eco Digital Hub email",
@@ -2165,5 +2202,60 @@
     "paymentVerified": "Payment verified",
     "paymentNotVerified": "Payment not verified yet",
     "whatMean": "What do badges mean?"
+  },
+  "analytics": {
+    "title": "Monthly activity (last 12 months)",
+    "users": "New sign-ups",
+    "jobs": "Jobs posted",
+    "contracts": "Contracts started",
+    "volume": "Payments confirmed",
+    "fees": "Platform fees",
+    "thisMonth": "This month",
+    "total12": "12-month total: {total}",
+    "table": "Show the numbers as a table",
+    "month": "Month",
+    "payoutsWaiting": "Payouts waiting",
+    "paidOut": "Paid out to freelancers",
+    "activeContracts": "Active contracts",
+    "openReports": "Open reports",
+    "moderators": "{n} moderator(s)",
+    "max": "Top"
+  },
+  "interviews": {
+    "title": "Interviews",
+    "intro": "Interviews you scheduled or were invited to. All times are Ethiopia time (EAT, UTC+3). Add one to your calendar so you don't miss it.",
+    "schedule": "Schedule interview",
+    "scheduleTitle": "Schedule an interview",
+    "when": "Date and time",
+    "eat": "Ethiopia time (EAT)",
+    "eatShort": "EAT",
+    "duration": "Length",
+    "minutes": "{n} min",
+    "how": "How you'll meet",
+    "m_video": "Video call",
+    "m_phone": "Phone call",
+    "m_in_person": "In person",
+    "d_video": "Meeting link",
+    "d_phone": "Phone number to call",
+    "d_in_person": "Address",
+    "notes": "Notes for the freelancer (optional)",
+    "send": "Send invitation",
+    "accept": "Accept",
+    "decline": "Decline",
+    "declineNote": "Why, or a time that suits you better",
+    "cancel": "Cancel interview",
+    "cancelNote": "Reason (optional)",
+    "markDone": "Mark as done",
+    "addCalendar": "Add to calendar",
+    "withFreelancer": "With {name}",
+    "withClient": "With {name} (client)",
+    "upcoming": "Upcoming ({n})",
+    "past": "Past and closed",
+    "none": "No upcoming interviews",
+    "r_pending": "Waiting for reply",
+    "r_accepted": "Confirmed",
+    "r_declined": "Declined",
+    "s_cancelled": "Cancelled",
+    "s_completed": "Done"
   }
 }

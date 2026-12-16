@@ -232,6 +232,11 @@
       "remote": "ካብ ርሑቕ",
       "onsite": "ኣብ ቦታ",
       "hybrid": "ሕውስዋስ"
+    },
+    "work": {
+      "remote": "ካብ ርሑቕ",
+      "onsite": "ኣብ ቦታ",
+      "hybrid": "ሕውስ"
     }
   },
   "nav": {
@@ -403,7 +408,12 @@
     "joinTitle": "ኣባል ኩኑ",
     "joinBody": "ክኢላታት ሞያውያን ንምቑጻር ከም ዓሚል፣ ወይ ትርጉም ዘለዎ ስራሕ ንምርካብ ከም ፍሪላንሰር ተጸንበሩ።",
     "iWantToHire": "ክቖጽር እደሊ",
-    "iWantToWork": "ክሰርሕ እደሊ"
+    "iWantToWork": "ክሰርሕ እደሊ",
+    "quickFilters": "ቅልጡፍ መጻረዪ ስራሓት",
+    "quickRemote": "ናይ ርሑቕ ስራሓት",
+    "quickEntry": "ንጀመርቲ",
+    "quickOnsite": "ኣብ ቦታ ዝስርሑ ስራሓት",
+    "quickHourly": "ብሰዓት"
   },
   "jobs": {
     "metaTitle": "ስራሕ ርኸቡ",
@@ -453,7 +463,11 @@
     "saveJob": "ስራሕ ዓቅብ",
     "unsaveJob": "ካብ ዝተዓቀቡ ኣልግስ",
     "saved": "★ ተዓቂቡ",
-    "save": "☆ ስራሕ ዓቅብ"
+    "save": "☆ ስራሕ ዓቅብ",
+    "workWhere": "ካብ ርሑቕ ወይ ኣብ ቦታ",
+    "workCity": "ከተማ ስራሕ",
+    "cityPlaceholder": "ንኣብነት ኣዲስ ኣበባ",
+    "featured": "ፍሉይ"
   },
   "job": {
     "findWork": "ስራሕ ርኸቡ",
@@ -491,7 +505,8 @@
     "withdrawing": "ይስሕብ ኣሎ…",
     "withdrawConfirm": "ነዚ ፕሮፖዛል ክትስሕብዎ? እቲ ዓሚል ድሕሪ ሕጂ ኣይርእዮን።",
     "applyBy": "ክሳብ {date} ኣመልክቱ",
-    "applicationsClosed": "መመልከቲ ተዓጽዩ"
+    "applicationsClosed": "መመልከቲ ተዓጽዩ",
+    "workWhere": "ቦታ ስራሕ"
   },
   "apply": {
     "metaTitle": "ፕሮፖዛል ኣቕርቡ",
@@ -659,7 +674,8 @@
     "invite": "ኣዕሩኽ ዕደሙ",
     "payouts": "ክፍሊት ምውጻእ",
     "moderator": "ኣወሃሃዲ",
-    "moderation": "ምቁጽጻር"
+    "moderation": "ምቁጽጻር",
+    "interviews": "ቃለ መሕተታት"
   },
   "verifyBanner": {
     "title": "ኢመይልኩም ኣረጋግጹ።",
@@ -946,7 +962,10 @@
     "saveChanges": "ለውጥታት ዓቅብ",
     "saveDraft": "ከም ንድፊ ዓቅብ",
     "applicationDeadline": "ናይ መወዳእታ ዕለት መመልከቲ (ኣማራጺ)",
-    "applicationDeadlineHint": "ድሕሪ እዚ ዕለት መመልከቲታት ኣይቕበሉን።"
+    "applicationDeadlineHint": "ድሕሪ እዚ ዕለት መመልከቲታት ኣይቕበሉን።",
+    "workWhere": "እቲ ስራሕ ኣበይ ይስራሕ?",
+    "workCity": "ከተማ",
+    "workCountry": "ሃገር"
   },
   "hire": {
     "title": "ን{name} ቍጸሩ",
@@ -1441,7 +1460,15 @@
     "grantMod": "ኣወሃሃዲ ግበር",
     "revokeMod": "ኣወሃሃድነት ኣልዕል",
     "grantModConfirm": "ነዚ ሰብ ፍቓድ ኣወሃሃዲ (ሪፖርታት፣ ስራሓትን ገምጋማትን) ክትህቡ ዶ?",
-    "revokeModConfirm": "ፍቓድ ኣወሃሃዲ ናይዚ ሰብ ከተልዕሉ ዶ?"
+    "revokeModConfirm": "ፍቓድ ኣወሃሃዲ ናይዚ ሰብ ከተልዕሉ ዶ?",
+    "feature": "ፍሉይ ግበር…",
+    "unfeature": "ምፍላይ ኣቋርጽ",
+    "featureDays": "ን{n} መዓልታት",
+    "downloadExcel": "Excel ኣውርድ",
+    "reportPayouts": "ክፍሊት ምውጻእ",
+    "reportPayoutsBody": "ነፍሲ ወከፍ ሕቶ ክፍሊት ፍሪላንሰር ምስ ኩነታቱን መወከሲ ግብይትን።",
+    "reportDisputes": "ዘይምርድዳኣት",
+    "reportDisputesBody": "ኩሎም ዘይምርድዳኣት ምስ ውዕሎም፣ ምኽንያቶምን ኩነታቶምን።"
   },
   "notif": {
     "openCta": "Eco Digital Hub ክፈት",
@@ -1529,7 +1556,17 @@
     "twoFactorOnTitle": "ብኽልተ ደረጃ ምእታው ተወሊዑ",
     "twoFactorOnBody": "ካብ ሕጂ ንምእታው ካብ መረጋገጺ ኣፕሊኬሽንኩም ኮድ የድሊ።",
     "twoFactorOffTitle": "ብኽልተ ደረጃ ምእታው ጠፊኡ",
-    "twoFactorOffBody": "እዚ ንስኹም እንተዘይገበርኩምዎ ቃል ምሕላፍኩም ሕጂ ቀይሩ እሞ ደገፍ ርኸቡ።"
+    "twoFactorOffBody": "እዚ ንስኹም እንተዘይገበርኩምዎ ቃል ምሕላፍኩም ሕጂ ቀይሩ እሞ ደገፍ ርኸቡ።",
+    "interviewInvitedTitle": "ዕድመ ቃለ መሕተት፦ {title}",
+    "interviewInvitedBody": "ዓሚል ብ{when} ናብ ቃለ መሕተት ዓዲሙኩም። በጃኹም ተቐበሉ ወይ ካልእ ሰዓት ኣመልክቱ።",
+    "interview_acceptTitle": "ቃለ መሕተት ተረጋጊጹ፦ {title}",
+    "interview_acceptBody": "ፍሪላንሰር ናይ {when} ቃለ መሕተት ኣረጋጊጹ።",
+    "interview_declineTitle": "ቃለ መሕተት ተነጺጉ፦ {title}",
+    "interview_declineBody": "ፍሪላንሰር {when} ኣይሰማማዖን፦ {note}",
+    "interview_cancelTitle": "ቃለ መሕተት ተሰሪዙ፦ {title}",
+    "interview_cancelBody": "ናይ {when} ቃለ መሕተት ተሰሪዙ። {note}",
+    "interviewSoonTitle": "ቃለ መሕተት ቀልጢፉ፦ {title}",
+    "interviewSoonBody": "ቃለ መሕተትኩም ብ{when} ይጅምር።"
   },
   "email": {
     "verifySubject": "ኢመይል Eco Digital Hub ኣረጋግጹ",
@@ -2165,5 +2202,60 @@
     "paymentVerified": "ክፍሊት ዝተረጋገጸ",
     "paymentNotVerified": "ክፍሊት ገና ኣይተረጋገጸን",
     "whatMean": "ባጃት እንታይ ማለት እዮም?"
+  },
+  "analytics": {
+    "title": "ወርሓዊ ንጥፈት (ዝሓለፉ 12 ኣዋርሕ)",
+    "users": "ሓደስቲ ምዝገባታት",
+    "jobs": "ዝተለጠፉ ስራሓት",
+    "contracts": "ዝጀመሩ ውዕላት",
+    "volume": "ዝተረጋገጹ ክፍሊታት",
+    "fees": "ክፍሊታት መድረኽ",
+    "thisMonth": "ኣብዚ ወርሒ",
+    "total12": "ድምር 12 ኣዋርሕ፦ {total}",
+    "table": "ቁጽርታት ብሰንጠረዥ ኣርኢ",
+    "month": "ወርሒ",
+    "payoutsWaiting": "ዝጽበዩ ክፍሊታት",
+    "paidOut": "ንፍሪላንሰራት ዝተኸፍለ",
+    "activeContracts": "ንጡፋት ውዕላት",
+    "openReports": "ክፉታት ሪፖርታት",
+    "moderators": "{n} ኣወሃሃዲ",
+    "max": "ዝለዓለ"
+  },
+  "interviews": {
+    "title": "ቃለ መሕተታት",
+    "intro": "ዘዳለኹምዎም ወይ ዝተዓደምኩምሎም ቃለ መሕተታት። ኩሎም ሰዓታት ሰዓት ኢትዮጵያ (EAT፣ UTC+3) እዮም። ከይሓልፈኩም ናብ ዓውደ ኣዋርሕኩም ወስኽዎ።",
+    "schedule": "ቃለ መሕተት ኣዳሉ",
+    "scheduleTitle": "ቃለ መሕተት ኣዳሉ",
+    "when": "ዕለትን ሰዓትን",
+    "eat": "ሰዓት ኢትዮጵያ (EAT)",
+    "eatShort": "ሰዓት ኢትዮጵያ",
+    "duration": "ንውሓት",
+    "minutes": "{n} ደቒቕ",
+    "how": "ከመይ ከም እትራኸቡ",
+    "m_video": "ናይ ቪድዮ ጻውዒት",
+    "m_phone": "ናይ ተሌፎን ጻውዒት",
+    "m_in_person": "ብኣካል",
+    "d_video": "መላግቦ ኣኼባ",
+    "d_phone": "ዝድወለሉ ቁጽሪ ተሌፎን",
+    "d_in_person": "ኣድራሻ",
+    "notes": "መዘኻኸሪ ንፍሪላንሰር (ኣማራጺ)",
+    "send": "ዕድመ ስደድ",
+    "accept": "ተቐበል",
+    "decline": "ኣይቅበልን",
+    "declineNote": "ስለምንታይ፣ ወይ ዝሰማማዓኩም ካልእ ሰዓት",
+    "cancel": "ቃለ መሕተት ሰርዝ",
+    "cancelNote": "ምኽንያት (ኣማራጺ)",
+    "markDone": "ከም ዝተዛዘመ ምልክት ግበር",
+    "addCalendar": "ናብ ዓውደ ኣዋርሕ ወስኽ",
+    "withFreelancer": "ምስ {name}",
+    "withClient": "ምስ {name} (ዓሚል)",
+    "upcoming": "ዝመጹ ({n})",
+    "past": "ዝሓለፉን ዝተዓጽዉን",
+    "none": "ዝመጽእ ቃለ መሕተት የለን",
+    "r_pending": "መልሲ ይጽበ",
+    "r_accepted": "ተረጋጊጹ",
+    "r_declined": "ተነጺጉ",
+    "s_cancelled": "ተሰሪዙ",
+    "s_completed": "ተዛዚሙ"
   }
 }
