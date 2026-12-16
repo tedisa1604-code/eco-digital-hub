@@ -40,10 +40,10 @@ Never commit `.env`, and never paste these values into issues, chats or document
 
 | Job | Where | What it does |
 |---|---|---|
-| Keep awake | GitHub Actions `keep-alive.yml`, every 10 minutes | Calls `/api/health` so the free Render service doesn't fall asleep. GitHub may delay or skip scheduled runs, so the first visit can still be slow now and then |
+| Keep awake | The server itself (`src/instrumentation.ts`), every 10 minutes, plus GitHub Actions `keep-alive.yml` as a backup | While running on Render, the server visits its own `/api/health` through its public address, so Render never sees it idle and visitors don't get Render's "waking up" page. Turn off with the environment variable `KEEP_AWAKE=off`. It only fails to help after a Render restart that happens while nobody visits |
 | Reminders | Run in the background by `/api/health` at most once an hour (so the keep-awake ping drives them). `GET /api/cron/deadlines` with `Authorization: Bearer <CRON_SECRET>` runs them on demand | Contract deadline and interview reminders |
 
-The reliable fix for sleeping is a paid Render plan (about US$7/month) or an outside monitor such as UptimeRobot pinging `/api/health` every 5 minutes.
+A fully guaranteed fix is a paid Render plan (about US$7/month) or an outside monitor such as UptimeRobot pinging `/api/health` every 5 minutes.
 
 ## 4. Backups
 
