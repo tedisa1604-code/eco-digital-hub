@@ -202,7 +202,7 @@ export function PortfolioManager({ items: init }: { items: { id: string; title: 
         <li key={it.id} className="card space-y-3 p-5">
           <h3 className="text-base">{it.title}</h3>
           {it.description && <p className="text-sm">{it.description}</p>}
-          {it.url && <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-sm text-brand">{it.url}</a>}
+          {it.url && /^https?:\/\//i.test(it.url) && <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-sm text-brand">{it.url}</a>}
           {it.files.length > 0 && <ul className="space-y-2">{it.files.map((x) => <li key={x.id}><PortfolioMedia id={x.id} mimeType={x.mimeType} fileName={x.fileName} alt={it.title} /></li>)}</ul>}
           <div><label htmlFor={`pf-file-${it.id}`} className="label">{t("portfolioPage.addFile")}</label>
             <p className="mb-1 text-xs text-slate-500">{t("portfolioPage.fileTypes")}</p>

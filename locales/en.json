@@ -271,7 +271,8 @@
     "cookies": "Cookie Policy",
     "legal": "All legal pages",
     "getApp": "Get the app",
-    "trust": "Trust & safety"
+    "trust": "Trust & safety",
+    "agencies": "Agencies"
   },
   "preview": {
     "banner": "Preview version — try it out and send feedback from Help & Support after signing up. Payments aren’t active."
@@ -2350,6 +2351,13 @@
     "unverify": "Remove badge",
     "verify": "Verify",
     "ownerOf": "Owner of",
-    "memberOf": "Member of"
+    "memberOf": "Member of",
+    "directoryTitle": "Agencies",
+    "directoryMeta": "Freelance agencies and teams on Eco Digital Hub",
+    "directoryIntro": "Teams of freelancers who take on projects together. Verified agencies were checked by our team.",
+    "directoryEmpty": "No agencies have been created yet. Freelancers can start one from their dashboard.",
+    "view": "View agency",
+    "start": "Start an agency",
+    "teamCount": "{n} team members"
   }
 }

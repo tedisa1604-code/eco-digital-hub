@@ -1,6 +1,6 @@
 import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { handler, ok, requireUser, limit, HttpError } from "@/lib/api";
+import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { loadConversation } from "@/lib/messaging";
 import { saveUpload } from "@/lib/storage";
 import { blockedBetween } from "@/lib/safety";
@@ -31,7 +31,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   const c = await loadConversation((await params).id, user.id);
   await limit(`msg:${user.id}`, 120, 3600);
   if (await blockedBetween(c.clientId, c.freelancerId)) throw new HttpError(403, "Messages are turned off between you and this member");
-  const form = await req.formData();
+  const form = await readForm(req);
   const text = String(form.get("body") ?? "").trim();
   const file = form.get("file");
   const hasFile = file instanceof File && file.size > 0;

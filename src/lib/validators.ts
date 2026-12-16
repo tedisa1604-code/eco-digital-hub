@@ -5,6 +5,8 @@ const trimmed = (min: number, max: number) => z.string().trim().min(min).max(max
 const clearable = (max: number) => z.string().trim().max(max).transform((v) => v || null).optional();
 const clearableUrl = z.string().trim().max(300).refine((v) => v === "" || /^https:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(v), { message: "Enter a valid link starting with https://" })
   .transform((v) => v || null).optional();
+/** A web link: only http(s), so a stored link can never run script when clicked. */
+const webUrl = (max: number) => z.string().trim().max(max).refine((v) => /^https?:\/\/[^\s<>"]+$/i.test(v) && URL.canParse(v), { message: "Enter a valid link starting with https://" });
 const optText = (max: number) => z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));
 
 export const passwordSchema = z.string().min(10, "At least 10 characters").max(128)
@@ -19,7 +21,7 @@ export const registerSchema = z.object({
   phone: optText(32),
   country: optText(80),
   city: optText(80),
-  acceptTerms: z.literal(true, { errorMap: () => ({ message: "You must accept the terms" }) }),
+  acceptTerms: z.literal(true, { error: "You must accept the terms" }),
   marketingConsent: z.boolean().optional(),
 });
 
@@ -37,7 +39,7 @@ export const accountSchema = z.object({
   gender: z.enum(["female", "male", "other", "prefer_not"]).or(z.literal("").transform(() => null)).optional(),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => { const y = (Date.now() - Date.parse(d)) / 31_557_600_000; return y >= 16 && y <= 110; }, { message: "Enter a valid date of birth (16 or older)" })
     .or(z.literal("").transform(() => null)).optional(),
-  avatarUrl: z.string().url().max(500).optional().or(z.literal("").transform(() => undefined)),
+  avatarUrl: webUrl(500).optional().or(z.literal("").transform(() => undefined)),
 });
 
 export const clientProfileSchema = z.object({
@@ -70,7 +72,7 @@ export const freelancerProfileSchema = z.object({
 
 export const portfolioSchema = z.object({
   title: trimmed(2, 140), description: optText(3000),
-  url: z.string().url().max(500).optional().or(z.literal("").transform(() => undefined)),
+  url: webUrl(500).optional().or(z.literal("").transform(() => undefined)),
 });
 
 /** Today's date (YYYY-MM-DD) in Ethiopia, where the marketplace's dates are set. */
@@ -112,7 +114,14 @@ export const proposalSchema = z.object({
   asAgency: z.boolean().default(false),
 });
 
-export const proposalEditSchema = proposalSchema.partial();
+// Built without defaults: an edit that leaves a field out must keep it, not reset it to [] or false.
+export const proposalEditSchema = z.object({
+  coverLetter: trimmed(50, 8000).optional(),
+  bidAmount: money.optional(),
+  deliveryDays: z.coerce.number().int().min(1).max(730).optional(),
+  answers: z.array(z.string().trim().max(3000)).max(5).optional(),
+  portfolioIds: z.array(z.string().uuid()).max(5).optional(),
+});
 
 export const clientProposalActionSchema = z.object({
   status: z.enum(["shortlisted", "interviewing", "rejected"]),

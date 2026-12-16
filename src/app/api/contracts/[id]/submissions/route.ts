@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { handler, ok, requireUser, limit, HttpError } from "@/lib/api";
+import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { loadContract, assertStatus } from "@/lib/contracts";
 import { saveUpload } from "@/lib/storage";
 import { audit, notify } from "@/lib/audit";
@@ -13,7 +13,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   if (role !== "freelancer") throw new HttpError(403, "Only the freelancer can submit work");
   assertStatus(c, ["active", "revision_requested"], "submit work");
   await limit(`submit:${user.id}`, 30, 3600);
-  const form = await req.formData();
+  const form = await readForm(req);
   const message = String(form.get("message") ?? "").trim();
   if (message.length < 5 || message.length > 5000) throw new HttpError(422, "Describe what you're submitting (5–5000 characters)");
   const [pending] = await db.select({ id: schema.workSubmissions.id }).from(schema.workSubmissions)

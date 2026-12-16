@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { LEGAL_SLUGS } from "@/lib/legal";
+import { listPublicAgencies } from "@/lib/agencies";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
@@ -11,9 +12,9 @@ const langs = (url: string) => ({ languages: { en: `${url}?lang=en`, am: `${url}
 /** Public pages, open jobs, and freelancers who allow search engines. Private areas are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const b = base();
-  const statics = ["", "/jobs", "/freelancers", "/categories", "/how-it-works", "/pricing", "/about", "/contact", "/trust", "/app", "/legal", ...LEGAL_SLUGS.map((s) => `/legal/${s}`)]
+  const statics = ["", "/jobs", "/freelancers", "/categories", "/how-it-works", "/pricing", "/about", "/contact", "/trust", "/app", "/agencies", "/legal", ...LEGAL_SLUGS.map((s) => `/legal/${s}`)]
     .map((p) => ({ url: `${b}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6, alternates: langs(`${b}${p}`) }));
-  let jobs: MetadataRoute.Sitemap = [], people: MetadataRoute.Sitemap = [];
+  let jobs: MetadataRoute.Sitemap = [], people: MetadataRoute.Sitemap = [], agencies: MetadataRoute.Sitemap = [];
   try {
     const j = schema.jobs, f = schema.freelancerProfiles, u = schema.users;
     jobs = (await db.select({ id: j.id, at: j.updatedAt }).from(j).where(and(eq(j.status, "open"), eq(j.removedByAdmin, false))).orderBy(desc(j.updatedAt)).limit(5000))
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     people = (await db.select({ id: f.userId, at: f.updatedAt }).from(f).innerJoin(u, eq(u.id, f.userId))
       .where(and(eq(f.searchVisible, true), eq(u.status, "active"), isNull(u.deletedAt))).orderBy(desc(f.updatedAt)).limit(5000))
       .map((r) => ({ url: `${b}/freelancers/${r.id}`, lastModified: r.at, changeFrequency: "weekly" as const, priority: 0.7 }));
+    agencies = (await listPublicAgencies()).map((r) => ({ url: `${b}/agencies/${r.id}`, changeFrequency: "weekly" as const, priority: 0.6 }));
   } catch { /* database unavailable: still serve the static part */ }
-  return [...statics, ...jobs, ...people];
+  return [...statics, ...jobs, ...people, ...agencies];
 }

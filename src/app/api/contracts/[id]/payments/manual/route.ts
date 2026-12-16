@@ -1,4 +1,4 @@
-import { handler, ok, requireUser, limit, HttpError } from "@/lib/api";
+import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { submitManualPayment } from "@/lib/payments/manual";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -6,7 +6,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export const POST = handler<Ctx>(async (req, { params }) => {
   const user = await requireUser({ roles: ["client"], verified: true });
   await limit(`manualpay:${user.id}`, 20, 3600);
-  const form = await req.formData().catch(() => { throw new HttpError(400, "Invalid JSON body"); });
+  const form = await readForm(req);
   const file = form.get("file");
   if (!(file instanceof File)) throw new HttpError(400, "No file received");
   const ms = String(form.get("milestoneId") ?? "");

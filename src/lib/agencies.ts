@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 
 const a = schema.agencies, m = schema.agencyMembers;
@@ -78,3 +78,14 @@ export async function allAgencies() {
     .from(a).innerJoin(u, eq(u.id, a.ownerId)).orderBy(desc(a.createdAt)).limit(300);
 }
 export const verifiedOnly = isNotNull(a.verifiedAt);
+
+/** Public list of agencies whose owner is an active member. Verified agencies come first. */
+export async function listPublicAgencies() {
+  const u = schema.users;
+  return db.select({
+    id: a.id, name: a.name, tagline: a.tagline, city: a.city, country: a.country, verifiedAt: a.verifiedAt,
+    team: sql<number>`(select count(*)::int from agency_members x where x.agency_id = ${a.id} and x.status = 'active')`,
+  }).from(a).innerJoin(u, eq(u.id, a.ownerId))
+    .where(and(eq(u.status, "active"), isNull(u.deletedAt)))
+    .orderBy(sql`${a.verifiedAt} is null`, desc(a.createdAt)).limit(200);
+}

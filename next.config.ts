@@ -14,7 +14,7 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg", "bcryptjs"],
+  serverExternalPackages: ["pg", "bcryptjs", "exceljs", "nodemailer"],
   async headers() {
     return [{
       source: "/:path*",

@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { readJson } from "@/lib/api";
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { audit } from "@/lib/audit";
@@ -13,7 +14,7 @@ const STOP = new Set(["hard_bounce", "hardBounce", "invalid_email", "invalid", "
 export async function POST(req: Request) {
   const want = process.env.BREVO_WEBHOOK_KEY ?? "", got = new URL(req.url).searchParams.get("key") ?? "";
   if (want.length < 16 || got.length !== want.length || !timingSafeEqual(Buffer.from(got), Buffer.from(want))) return new Response("Unauthorized", { status: 401 });
-  const payload = await req.json().catch(() => null) as unknown;
+  const payload = await readJson(req).catch(() => null) as unknown;
   const events = (Array.isArray(payload) ? payload : [payload]) as { event?: string; email?: string }[];
   let stopped = 0;
   for (const e of events) {

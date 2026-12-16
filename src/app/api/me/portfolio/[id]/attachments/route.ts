@@ -1,6 +1,6 @@
 import { and, eq, count } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { handler, ok, requireUser, limit, HttpError } from "@/lib/api";
+import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { saveUpload } from "@/lib/storage";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -12,7 +12,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   if (!p) throw new HttpError(404, "Portfolio item not found");
   const [{ n }] = await db.select({ n: count() }).from(schema.portfolioAttachments).where(eq(schema.portfolioAttachments.portfolioId, id));
   if (n >= 8) throw new HttpError(400, "Up to 8 files per portfolio item");
-  const file = (await req.formData()).get("file");
+  const file = (await readForm(req)).get("file");
   if (!(file instanceof File)) throw new HttpError(400, "No file received");
   const stored = await saveUpload(file, `portfolio/${user.id}`, { media: true });
   const [row] = await db.insert(schema.portfolioAttachments).values({ portfolioId: id, ...stored }).returning();

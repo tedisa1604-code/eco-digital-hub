@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { handler, ok, requireUser, limit, HttpError } from "@/lib/api";
+import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { saveUpload, deleteStored } from "@/lib/storage";
 
 export const POST = handler(async (req) => {
   const user = await requireUser();
   await limit(`upload:${user.id}`, 30, 3600);
-  const file = (await req.formData()).get("file");
+  const file = (await readForm(req)).get("file");
   if (!(file instanceof File)) throw new HttpError(400, "No file received");
   const stored = await saveUpload(file, "avatars", { imagesOnly: true });
   const [old] = await db.select({ key: schema.users.avatarKey }).from(schema.users).where(eq(schema.users.id, user.id));

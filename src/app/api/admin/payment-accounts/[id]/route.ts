@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { handler, ok, requireUser, HttpError } from "@/lib/api";
+import { handler, ok, requireUser, HttpError, readForm } from "@/lib/api";
 import { db, schema } from "@/db";
 import { saveUpload, deleteStored } from "@/lib/storage";
 import { audit } from "@/lib/audit";
@@ -12,7 +12,7 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
   const id = Number((await params).id);
   const [cur] = Number.isInteger(id) ? await db.select().from(schema.paymentAccounts).where(eq(schema.paymentAccounts.id, id)) : [];
   if (!cur) throw new HttpError(404, "Not found");
-  const form = await req.formData().catch(() => { throw new HttpError(400, "Invalid JSON body"); });
+  const form = await readForm(req);
   if (form.has("isActive") && !form.has("provider")) {
     const isActive = form.get("isActive") === "true";
     await db.update(schema.paymentAccounts).set({ isActive }).where(eq(schema.paymentAccounts.id, id));

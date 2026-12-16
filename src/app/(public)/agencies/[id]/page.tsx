@@ -11,8 +11,10 @@ import { getT } from "@/i18n/server";
 type Props = { params: Promise<{ id: string }> };
 async function load(id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const [ag] = await db.select().from(schema.agencies).where(eq(schema.agencies.id, id));
-  return ag ?? null;
+  const [row] = await db.select({ ag: schema.agencies, status: schema.users.status, deletedAt: schema.users.deletedAt })
+    .from(schema.agencies).innerJoin(schema.users, eq(schema.users.id, schema.agencies.ownerId)).where(eq(schema.agencies.id, id));
+  // Hidden while the owner is suspended or deleted, the same as on the agency list.
+  return row && row.status === "active" && !row.deletedAt ? row.ag : null;
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ag = await load((await params).id);
