@@ -28,7 +28,7 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
     .where(and(eq(p.jobId, job.id), sql`${p.status} <> 'withdrawn'`)).orderBy(desc(p.createdAt));
   return (
     <div className="space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/client/jobs" className="text-brand">{t("clientJob.myJobs")}</Link> / {job.title}</nav>
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/client/jobs" className="text-brand underline underline-offset-2">{t("clientJob.myJobs")}</Link> / {job.title}</nav>
       {posted === "1" && <Alert kind="success">{t("clientJob.posted")}</Alert>}
       {posted === "0" && <Alert kind="info">{t("clientJob.draftSaved")}</Alert>}
       {job.removedByAdmin && <Alert kind="warning">{t("clientJob.removed")}</Alert>}

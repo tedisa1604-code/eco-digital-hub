@@ -21,8 +21,8 @@ export default async function Categories() {
             <h2 className="text-lg">{catName(r.name, locale)}</h2>
             {r.description && <p className="mt-1 text-sm">{r.description}</p>}
             <div className="mt-3 flex gap-4 text-sm">
-              <Link href={`/jobs?category=${r.id}`} className="text-brand">{t(r.jobs === 1 ? "categoriesPage.openJobs_one" : "categoriesPage.openJobs_other", { n: r.jobs })}</Link>
-              <Link href={`/freelancers?category=${r.id}`} className="text-brand">{t(r.talent === 1 ? "categoriesPage.freelancers_one" : "categoriesPage.freelancers_other", { n: r.talent })}</Link>
+              <Link href={`/jobs?category=${r.id}`} className="text-brand underline underline-offset-2">{t(r.jobs === 1 ? "categoriesPage.openJobs_one" : "categoriesPage.openJobs_other", { n: r.jobs })}</Link>
+              <Link href={`/freelancers?category=${r.id}`} className="text-brand underline underline-offset-2">{t(r.talent === 1 ? "categoriesPage.freelancers_one" : "categoriesPage.freelancers_other", { n: r.talent })}</Link>
             </div>
           </li>
         ))}

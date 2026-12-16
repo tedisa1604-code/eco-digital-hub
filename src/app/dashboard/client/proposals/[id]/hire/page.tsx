@@ -19,7 +19,7 @@ export default async function Hire({ params }: { params: Promise<{ id: string }>
   const blocked = ["withdrawn", "rejected", "accepted"].includes(row.p.status) ? t(`errors.proposalIs_${row.p.status}`) : !["open", "paused"].includes(row.job.status) ? t("errors.This job is no longer hiring") : null;
   return (
     <div className="max-w-3xl space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href={`/dashboard/client/jobs/${row.job.id}`} className="text-brand">{row.job.title}</Link> / {t("contracts.breadcrumbHire")}</nav>
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href={`/dashboard/client/jobs/${row.job.id}`} className="text-brand underline underline-offset-2">{row.job.title}</Link> / {t("contracts.breadcrumbHire")}</nav>
       <h1 className="text-2xl">{t("hire.title", { name: row.fl.name })}</h1>
       <div className="card flex items-center gap-3 p-4"><Avatar name={row.fl.name} url={row.fl.avatar} />
         <p className="text-sm">{t("hire.proposed", { amount: formatMoney(row.p.bidAmount, row.p.currency), days: row.p.deliveryDays })}</p></div>

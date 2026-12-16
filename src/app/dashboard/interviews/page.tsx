@@ -26,7 +26,7 @@ export default async function InterviewsPage() {
       <li className="card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><p className="text-lg font-semibold text-navy">{r.i.scheduledAt ? formatDateTime(r.i.scheduledAt, locale) : "—"} <span className="text-sm font-normal text-slate-500">· {t("interviews.minutes", { n: r.i.durationMinutes })} · {t("interviews.eatShort")}</span></p>
-            <p className="text-sm">{t(isClient ? "interviews.withFreelancer" : "interviews.withClient", { name: isClient ? r.freelancer : r.client })} · <Link href={isClient ? `/dashboard/client/jobs/${r.jobId}` : `/jobs/${r.jobId}`} className="text-brand">{r.jobTitle}</Link></p></div>
+            <p className="text-sm">{t(isClient ? "interviews.withFreelancer" : "interviews.withClient", { name: isClient ? r.freelancer : r.client })} · <Link href={isClient ? `/dashboard/client/jobs/${r.jobId}` : `/jobs/${r.jobId}`} className="text-brand underline underline-offset-2">{r.jobTitle}</Link></p></div>
           <StatusBadge status={badge[0]} label={badge[1]} />
         </div>
         <p className="mt-2 text-sm"><span className="font-semibold">{t(`interviews.m_${r.i.meetingType}`)}:</span>{" "}

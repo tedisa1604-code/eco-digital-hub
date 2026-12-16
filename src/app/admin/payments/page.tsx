@@ -41,7 +41,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
               <p>{t("adminPay.to")} <strong>{provider}</strong> <span className="font-mono">{accNo}</span></p>
               <p>{t("adminPay.reference")}: <span className="font-mono font-semibold">{x.payerReference}</span></p>
               <p>{t("adminPay.from")} {client} · {email}</p>
-              {x.contractId && <p><Link href={`/dashboard/contracts/${x.contractId}`} className="text-brand">{title}</Link></p>}
+              {x.contractId && <p><Link href={`/dashboard/contracts/${x.contractId}`} className="text-brand underline underline-offset-2">{title}</Link></p>}
               <p className="text-xs text-slate-500">{timeAgo(x.createdAt, t)}</p>
               <div className="pt-2"><ReviewPayment id={x.id} /></div>
             </div>

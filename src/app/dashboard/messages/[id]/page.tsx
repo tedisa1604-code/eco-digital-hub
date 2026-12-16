@@ -21,10 +21,10 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   const [blocked, mineBlock] = await Promise.all([blockedBetween(user.id, other.id), iBlocked(user.id, other.id)]);
   const staffOther = (await db.select({ role: schema.userRoles.role }).from(schema.userRoles).where(eq(schema.userRoles.userId, other.id))).some((r) => r.role === "admin" || r.role === "moderator");
   return (<div className="max-w-4xl space-y-4">
-    <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/messages" className="text-brand">{t("messages.title")}</Link> / {other.name}</nav>
+    <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/messages" className="text-brand underline underline-offset-2">{t("messages.title")}</Link> / {other.name}</nav>
     <div className="flex items-center gap-3"><Avatar name={other.name} url={other.avatar} size={44} />
       <div><h1 className="text-xl">{c.freelancerId === other.id ? <Link href={`/freelancers/${other.id}`} className="text-navy">{other.name}</Link> : other.name}</h1>
-        {job && <p className="text-sm">{t("messages.about")} <Link href={`/jobs/${job.id}`} className="text-brand">{job.title}</Link></p>}</div>
+        {job && <p className="text-sm">{t("messages.about")} <Link href={`/jobs/${job.id}`} className="text-brand underline underline-offset-2">{job.title}</Link></p>}</div>
       {!staffOther && <div className="ml-auto flex flex-wrap items-start justify-end gap-3"><ReportButton targetType="user" targetId={other.id} /><BlockButton userId={other.id} blocked={mineBlock} /></div>}</div>
     {blocked && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t(mineBlock ? "safety.youBlocked" : "safety.theyBlocked")}</p>}
     <Thread conversationId={c.id} me={user.id} otherName={other.name} blocked={blocked} />

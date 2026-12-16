@@ -16,7 +16,7 @@ export default async function LegalPage({ params }: P) {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const en = legalEnglish(slug), sum = legalSummary(slug, locale);
   return (<div className="container-page max-w-3xl py-12">
-    <nav aria-label={t("legal.indexTitle")} className="mb-4 text-sm"><Link href="/legal" className="text-brand">← {t("legal.indexTitle")}</Link></nav>
+    <nav aria-label={t("legal.indexTitle")} className="mb-4 text-sm"><Link href="/legal" className="text-brand underline underline-offset-2">← {t("legal.indexTitle")}</Link></nav>
     <h1 className="text-3xl">{sum?.title ?? en.title}</h1>
     <p className="mt-2 text-sm text-slate-500">{t("legal.updated", { date: formatDate(LEGAL_UPDATED, locale) })}</p>
     <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("legal.draftNotice")}</p>

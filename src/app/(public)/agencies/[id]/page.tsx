@@ -54,7 +54,7 @@ export default async function AgencyProfile({ params }: Props) {
       {work.length > 0 && <><h2 className="mt-10 text-2xl">{t("agency.work")}</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{work.map((w) => (
           <li key={w.id} className="card p-4"><p className="font-semibold text-navy">{w.title}</p>{w.description && <p className="mt-1 line-clamp-3 text-sm">{w.description}</p>}
-            <p className="mt-2 text-xs text-slate-500">{t("agency.by")} <Link href={`/freelancers/${w.freelancerId}`} className="text-brand">{w.name}</Link></p></li>))}</ul></>}
+            <p className="mt-2 text-xs text-slate-500">{t("agency.by")} <Link href={`/freelancers/${w.freelancerId}`} className="text-brand underline underline-offset-2">{w.name}</Link></p></li>))}</ul></>}
       <p className="mt-10 text-sm">{t("agency.hireNote")}</p>
     </div>
   );

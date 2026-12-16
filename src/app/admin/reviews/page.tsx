@@ -17,7 +17,7 @@ export default async function AdminReviews() {
         <p className="font-semibold text-navy"><span className="text-gold">{"★".repeat(x.rating)}</span> {t("admin.byUser", { email: by })} {x.hidden && <span className="badge ml-1 bg-red-100 text-red-800">{t("contracts.hidden")}</span>}</p>
         {x.comment && <p>“{x.comment}”</p>}
         <p className="rounded bg-amber-50 p-2 text-amber-900"><strong>{t("admin.report")}</strong> {x.reportReason} · {timeAgo(x.reportedAt, t)}</p>
-        <div className="flex flex-wrap items-center gap-3"><Link href={`/dashboard/contracts/${x.contractId}`} className="text-brand">{t("admin.viewContract")}</Link><ReviewModeration id={x.id} hidden={x.hidden} /></div>
+        <div className="flex flex-wrap items-center gap-3"><Link href={`/dashboard/contracts/${x.contractId}`} className="text-brand underline underline-offset-2">{t("admin.viewContract")}</Link><ReviewModeration id={x.id} hidden={x.hidden} /></div>
       </li>))}</ul> : <Empty title={t("admin.noReported")} />}
   </div>);
 }

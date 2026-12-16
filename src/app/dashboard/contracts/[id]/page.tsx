@@ -57,7 +57,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
 
   return (
     <div className="space-y-6">
-      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/contracts" className="text-brand">{t("contracts.titleClient")}</Link> / {c.title}</nav>
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/contracts" className="text-brand underline underline-offset-2">{t("contracts.titleClient")}</Link> / {c.title}</nav>
       <div className="card p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
@@ -65,7 +65,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
             <p className="mt-1 text-sm"><StatusBadge status={c.status === "pending_acceptance" ? "submitted" : c.status} label={t(`labels.contractStatus.${c.status}`)} /> · {t(`labels.paymentType.${c.paymentType}`)}</p>
             {agencyInfo && <p className="mt-2 text-sm">{t("agency.contractVia")} <Link href={`/agencies/${agencyInfo.id}`} className="font-semibold text-brand">{agencyInfo.name}</Link>
               {" · "}{assignee ? <>{t("agency.workedOnBy")} <Link href={`/freelancers/${assignee.id}`} className="font-semibold text-navy">{assignee.name}</Link></> : t("agency.notAssignedYet")}
-              {role === "freelancer" && <> · <Link href="/dashboard/agency" className="text-brand">{t("agency.manageAssignment")}</Link></>}</p>}
+              {role === "freelancer" && <> · <Link href="/dashboard/agency" className="text-brand underline underline-offset-2">{t("agency.manageAssignment")}</Link></>}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             {conversationId && role !== "admin" && <Link href={`/dashboard/messages/${conversationId}`} className="btn-secondary no-underline">{t("contracts.messages")}</Link>}

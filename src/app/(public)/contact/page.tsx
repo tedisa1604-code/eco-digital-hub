@@ -18,7 +18,7 @@ export default async function Page() {
             <Link href={user ? "/dashboard/support" : "/login"} className="mt-3 inline-block font-semibold text-brand">{t("contactPage.membersLink")} →</Link></div>
           <div className="card p-5"><h2 className="text-base">{t("contactPage.responseTitle")}</h2><p className="mt-2">{t("contactPage.responseBody")}</p></div>
           <div className="card p-5"><h2 className="text-base">{t("contactPage.faqTitle")}</h2>
-            <ul className="mt-2 space-y-1"><li><Link href="/how-it-works" className="text-brand">{t("nav.howItWorks")}</Link></li><li><Link href="/pricing" className="text-brand">{t("nav.pricing")}</Link></li></ul></div>
+            <ul className="mt-2 space-y-1"><li><Link href="/how-it-works" className="text-brand underline underline-offset-2">{t("nav.howItWorks")}</Link></li><li><Link href="/pricing" className="text-brand underline underline-offset-2">{t("nav.pricing")}</Link></li></ul></div>
         </aside>
       </div>
     </div>

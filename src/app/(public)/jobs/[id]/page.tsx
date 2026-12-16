@@ -55,7 +55,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   return (
     <div className="container-page py-10">
       {ld && <JsonLd data={ld} />}
-      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand">{t("job.findWork")}</Link> / <span>{catName(category.name, locale)}</span></nav>
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand underline underline-offset-2">{t("job.findWork")}</Link> / <span>{catName(category.name, locale)}</span></nav>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <article className="min-w-0 space-y-6">
           <div className="card p-6">
@@ -83,7 +83,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <ul className="mt-2 flex flex-wrap gap-1.5">{skills.map((s) => <li key={s} className="badge bg-brand-light text-brand-dark">{s}</li>)}</ul>
             {attachments.length > 0 && (<>
               <h2 className="mt-6 text-lg">{t("job.attachments")}</h2>
-              {user ? <ul className="mt-2 space-y-1 text-sm">{attachments.map((a) => <li key={a.id}><a href={`/api/files/job/${a.id}`} className="text-brand">{a.fileName}</a> ({Math.ceil(a.sizeBytes / 1024)} KB)</li>)}</ul>
+              {user ? <ul className="mt-2 space-y-1 text-sm">{attachments.map((a) => <li key={a.id}><a href={`/api/files/job/${a.id}`} className="text-brand underline underline-offset-2">{a.fileName}</a> ({Math.ceil(a.sizeBytes / 1024)} KB)</li>)}</ul>
                 : <p className="mt-2 text-sm">{t("job.loginForAttachments")}</p>}
             </>)}
           </div>
