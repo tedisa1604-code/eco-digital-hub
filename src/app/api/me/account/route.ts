@@ -18,7 +18,11 @@ export const GET = handler(async () => {
 export const PATCH = handler(async (req) => {
   const user = await requireUser();
   const input = await body(req, accountSchema);
+  // A changed phone number is no longer the one that was checked.
+  const [cur] = await db.select({ verified: schema.users.phoneVerifiedNumber }).from(schema.users).where(eq(schema.users.id, user.id));
+  const sameAsVerified = !!cur?.verified && (input.phone ?? "").replace(/[\s\-().]/g, "").replace(/^0(?=[79])/, "+251") === cur.verified;
   await db.update(schema.users).set({
+    ...(sameAsVerified || !cur?.verified ? {} : { phoneVerifiedAt: null, phoneVerifiedNumber: null }),
     fullName: input.fullName, phone: input.phone ?? null, country: input.country ?? null, city: input.city ?? null,
     ...Object.fromEntries(Object.entries({ region: input.region, address: input.address, gender: input.gender, dateOfBirth: input.dateOfBirth }).filter(([, v]) => v !== undefined)),
   }).where(eq(schema.users.id, user.id));

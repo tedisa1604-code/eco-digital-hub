@@ -12,6 +12,7 @@ import { CategoryIcon, HOME_CATEGORY_SLUGS } from "@/components/market/category-
 import { catName } from "@/i18n/categories";
 import { EarlyDays } from "@/components/market/early-days";
 import { JsonLd } from "@/components/json-ld";
+import { reviewVisibleSql } from "@/lib/reputation";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function Home() {
     db.select({ comment: schema.reviews.comment, rating: schema.reviews.rating, title: schema.contracts.title, name: schema.users.fullName })
       .from(schema.reviews).innerJoin(schema.contracts, eq(schema.contracts.id, schema.reviews.contractId))
       .innerJoin(schema.users, eq(schema.users.id, schema.reviews.reviewerId))
-      .where(and(gte(schema.reviews.rating, 5), eq(schema.reviews.hidden, false), isNotNull(schema.reviews.comment)))
+      .where(and(gte(schema.reviews.rating, 5), reviewVisibleSql("reviews"), isNotNull(schema.reviews.comment)))
       .orderBy(desc(schema.reviews.createdAt)).limit(3),
   ]);
 

@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { skillsForJobs } from "./jobs";
+import { reviewVisibleSql } from "./reputation";
 
 export type FeedJob = {
   id: string; title: string; description: string; projectType: "fixed" | "hourly"; budgetMin: string; budgetMax: string; currency: string;
@@ -23,7 +24,7 @@ export async function freelancerFeed(userId: string, tab: "best" | "recent" | "s
     select j.id, j.title, j.description, j.project_type as "projectType", j.budget_min as "budgetMin", j.budget_max as "budgetMax",
       j.currency, j.experience_level as "experienceLevel", j.work_arrangement as "workArrangement", j.work_city as "workCity", coalesce(j.featured_until > now(), false) as featured, j.duration, j.published_at as "publishedAt", c.name as "categoryName",
       u.country as "clientCountry", exists (select 1 from payments pv where pv.payer_id = u.id and pv.status = 'completed') as "clientVerified",
-      (select round(avg(r.rating)::numeric, 1)::text from reviews r where r.reviewee_id = u.id and not r.hidden) as "clientRating",
+      (select round(avg(r.rating)::numeric, 1)::text from reviews r where r.reviewee_id = u.id and ${reviewVisibleSql("r")}) as "clientRating",
       (select count(*)::int from contracts k where k.client_id = u.id) as "clientHires",
       (select count(*)::int from proposals p where p.job_id = j.id and p.status <> 'withdrawn') as "proposalCount",
       exists (select 1 from saved_jobs s where s.job_id = j.id and s.user_id = ${userId}) as saved,

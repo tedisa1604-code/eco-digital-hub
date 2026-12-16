@@ -9,6 +9,7 @@ import { getT, getLocale } from "@/i18n/server";
 import { Alert, StatusBadge } from "@/components/ui";
 import { AttachmentManager, JobStatusControls, ProposalPipeline } from "@/components/dash/client-job-tools";
 import { catName } from "@/i18n/categories";
+import { reputationFor } from "@/lib/reputation";
 
 export const dynamic = "force-dynamic";
 export default async function ClientJob({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -25,7 +26,8 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
       title: schema.freelancerProfiles.title, headline: schema.freelancerProfiles.headline, verifiedAt: schema.freelancerProfiles.verifiedAt } })
     .from(p).innerJoin(schema.users, eq(schema.users.id, p.freelancerId)).leftJoin(schema.freelancerProfiles, eq(schema.freelancerProfiles.userId, p.freelancerId))
     .leftJoin(schema.agencies, eq(schema.agencies.id, p.agencyId))
-    .where(and(eq(p.jobId, job.id), sql`${p.status} <> 'withdrawn'`)).orderBy(desc(p.createdAt));
+    .where(and(eq(p.jobId, job.id), sql`${p.status} <> 'withdrawn'`)).orderBy(desc(p.createdAt))
+    .then(async (rows) => { const reps = await reputationFor(rows.map((r) => r.freelancer.id)); return rows.map((r) => ({ ...r, rep: reps[r.freelancer.id] ?? null })); });
   return (
     <div className="space-y-6">
       <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/dashboard/client/jobs" className="text-brand underline underline-offset-2">{t("clientJob.myJobs")}</Link> / {job.title}</nav>

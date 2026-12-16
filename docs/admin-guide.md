@@ -50,11 +50,32 @@ Aim: within 3 working days of the request. Minimum payout ETB 100 or USD 5.
 - **Confirm email** for someone who can't receive the verification email.
 - **Roles:** make someone a **Moderator** (handles reports, jobs and reviews only) or an **Admin** (everything). Give the smallest role that does the job, and remove it when they stop helping.
 
+## ID checks (ID checks page)
+
+- Members send a photo of a government ID (national ID, kebele ID, passport or driving licence) and a selfie holding it.
+- Check three things: the document looks genuine; the name on it matches the account name (shown green when it matches exactly, red when it differs); the selfie shows the same person holding that document.
+- **Approve** gives the member the "ID verified" badge. **Reject** needs a reason, which is sent to the member; they can send new pictures.
+- Either way the pictures are deleted straight away; only the decision is kept. Moderators can't see this page.
+- Top Rated needs a verified ID, so approve carefully.
+
+## Phone checks
+
+- With an SMS provider set up (see deployment guide), members confirm their own number with a 6-digit code.
+- Until then: on the **Users** page, call the member's number. If you reach them, press **Confirm phone (called)**. **Remove phone check** takes the badge away. A member who changes their number loses the badge automatically.
+
 ## Jobs, reviews and moderation
 
 - **Job Management:** remove a job that breaks the rules (spam, scams, illegal work, contact details to get around the platform). The client sees the reason. **Feature** a good job for 3–30 days to show it first.
 - **Reported Reviews:** hide a review that is abusive or off-topic; don't hide one just because it's negative.
 - **Moderation:** each report shows what was reported and why. Choose an action (warn, remove content, suspend) or dismiss it, and add a note. The decision is recorded.
+
+## Reviews, Job Success and Top Rated
+
+- Reviews are blind: neither side sees the other's review until both have reviewed or 14 days have passed since the contract ended.
+- Each person reviewed may post one public reply.
+- Reviewers can add private feedback (a 0–10 score and a note). Only administrators see it, on the contract page; the client's score feeds the Job Success Score.
+- Job Success Score = share of a freelancer's contracts ended in the last 24 months that went well (completed, not rated 3★ or less, private score not 6 or less; cancelled-after-acceptance counts against). Shown after 3 ended contracts.
+- Top Rated = Job Success ≥ 90%, ≥ 5 completed contracts, average rating ≥ 4.5, ID verified, no open dispute. Worked out live; nothing to switch on.
 
 ## Disputes
 

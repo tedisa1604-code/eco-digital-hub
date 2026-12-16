@@ -11,6 +11,10 @@ const BADGES = [
   ["paymentVerified", "✔", "text-brand"],
   ["emailVerified", "✉", "text-navy"],
   ["verifiedFreelancer", "✓", "text-brand"],
+  ["idVerified", "ID", "text-navy text-xs font-bold"],
+  ["phoneVerified", "☎", "text-navy"],
+  ["jss", "%", "text-brand font-bold"],
+  ["topRated", "★", "text-[#B7791F]"],
   ["openToWork", "●", "text-brand"],
   ["reviews", "★", "text-[#B7791F]"],
 ] as const;
@@ -31,7 +35,7 @@ export default async function TrustPage() {
           <div><h3 className="text-base font-semibold text-navy">{t(`trust.b_${k}`)}</h3>
             <p className="mt-1 text-sm">{t(`trust.b_${k}Body`)}</p></div>
         </li>))}</ul>
-      <p className="mt-3 text-sm text-slate-600">{t("trust.notYet")}</p>
+      <p className="mt-3 text-sm text-slate-600">{t("trust.diaryNote")}</p>
 
       <h2 className="mt-10 text-2xl">{t("trust.protectTitle")}</h2>
       <ul className="mt-4 list-disc space-y-2 ps-6 text-sm">

@@ -78,6 +78,11 @@ export const users = pgTable("users", {
   totpRecovery: jsonb("totp_recovery").$type<string[]>(),
   referralCode: varchar("referral_code", { length: 12 }).unique(),
   referredBy: uuid("referred_by"),
+  /** Phone confirmed by an SMS code (or by an administrator who called it); the number confirmed is kept beside it. */
+  phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
+  phoneVerifiedNumber: varchar("phone_verified_number", { length: 32 }),
+  /** Government ID checked by an administrator (see id_verifications). */
+  idVerifiedAt: timestamp("id_verified_at", { withTimezone: true }),
   ...ts,
 }, (t) => [index("users_referred_by_idx").on(t.referredBy), uniqueIndex("users_email_uq").on(sql`lower(${t.email})`), index("users_role_idx").on(t.primaryRole)]);
 
@@ -417,10 +422,17 @@ export const reviews = pgTable("reviews", {
   reportedAt: timestamp("reported_at", { withTimezone: true }),
   reportReason: text("report_reason"),
   hidden: boolean("hidden").notNull().default(false),
+  /** The reviewee's one public reply. */
+  reply: text("reply"),
+  repliedAt: timestamp("replied_at", { withTimezone: true }),
+  /** Private feedback: only administrators see it. 0–10 "would you recommend"; feeds the Job Success Score. */
+  privateScore: smallint("private_score"),
+  privateNote: text("private_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex("reviews_once_uq").on(t.contractId, t.reviewerId),
   index("reviews_reviewee_idx").on(t.revieweeId),
+  check("reviews_private_chk", sql`${t.privateScore} IS NULL OR ${t.privateScore} BETWEEN 0 AND 10`),
   check("reviews_range_chk", sql`${t.rating} BETWEEN 1 AND 5 AND ${t.professionalism} BETWEEN 1 AND 5 AND ${t.communication} BETWEEN 1 AND 5 AND ${t.quality} BETWEEN 1 AND 5 AND ${t.onTime} BETWEEN 1 AND 5`),
 ]);
 
@@ -697,3 +709,51 @@ export const platformSettings = pgTable("platform_settings", {
   value: jsonb("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* ---------- Hourly work diary ---------- */
+/** Time a freelancer logged on an hourly contract. submissionId is set once the hours are sent to the client. */
+export const timeEntries = pgTable("time_entries", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  contractId: uuid("contract_id").notNull().references(() => contracts.id, { onDelete: "cascade" }),
+  freelancerId: uuid("freelancer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  workDate: date("work_date").notNull(),
+  minutes: integer("minutes").notNull(),
+  memo: varchar("memo", { length: 500 }).notNull(),
+  source: varchar("source", { length: 10 }).notNull().default("manual"),
+  submissionId: uuid("submission_id").references(() => workSubmissions.id, { onDelete: "set null" }),
+  ...ts,
+}, (t) => [index("time_entries_contract_idx").on(t.contractId, t.workDate), check("time_entries_minutes_chk", sql`${t.minutes} BETWEEN 1 AND 1440`)]);
+
+/** A running timer (at most one per person per contract). Stopping it turns it into a time entry. */
+export const timeTimers = pgTable("time_timers", {
+  contractId: uuid("contract_id").notNull().references(() => contracts.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  memo: varchar("memo", { length: 500 }),
+}, (t) => [primaryKey({ columns: [t.contractId, t.userId] })]);
+
+/* ---------- Phone and ID verification ---------- */
+export const phoneCodes = pgTable("phone_codes", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  phone: varchar("phone", { length: 32 }).notNull(),
+  codeHash: text("code_hash").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  attempts: smallint("attempts").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** An ID check request. The pictures are private (administrators only) and deleted once a decision is made. */
+export const idVerifications = pgTable("id_verifications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  docType: varchar("doc_type", { length: 30 }).notNull(),
+  nameOnDoc: varchar("name_on_doc", { length: 120 }).notNull(),
+  status: verificationStatusEnum("status").notNull().default("pending"),
+  frontKey: text("front_key"), frontMime: varchar("front_mime", { length: 60 }),
+  backKey: text("back_key"), backMime: varchar("back_mime", { length: 60 }),
+  selfieKey: text("selfie_key"), selfieMime: varchar("selfie_mime", { length: 60 }),
+  rejectReason: text("reject_reason"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  ...ts,
+}, (t) => [index("idv_status_idx").on(t.status, t.createdAt), uniqueIndex("idv_one_pending_uq").on(t.userId).where(sql`status = 'pending'`)]);

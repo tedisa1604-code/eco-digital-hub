@@ -51,6 +51,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
   const accountLinks = [
     { href: isClient ? "/dashboard/client/profile" : "/dashboard/freelancer/profile", label: isClient ? t("dashNav.accountSettings") : t("dashNav.profileSettings") },
     { href: "/dashboard/security", label: t("dashNav.security") },
+    { href: "/dashboard/verification", label: t("dashNav.verification") },
     { href: "/dashboard/interviews", label: t("dashNav.interviews") },
     { href: "/dashboard/invite", label: t("dashNav.invite") },
     { href: "/dashboard/support", label: t("dashNav.support") },

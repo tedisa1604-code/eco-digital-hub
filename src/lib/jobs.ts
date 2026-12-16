@@ -3,6 +3,7 @@ import { and, desc, asc, eq, gte, lte, sql, ilike, inArray, count, type SQL } fr
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { jobQuerySchema } from "./validators";
+import { reviewVisibleSql } from "./reputation";
 
 export const PAGE_SIZE = 12;
 export type JobQuery = z.infer<typeof jobQuerySchema>;
@@ -75,7 +76,7 @@ export async function getJob(id: string, viewer: { id: string; roles: string[] }
   const [{ clientJobs }] = await db.select({ clientJobs: count() }).from(schema.jobs)
     .where(and(eq(schema.jobs.clientId, job.clientId), sql`${schema.jobs.status} <> 'draft'`));
   const [cr] = await db.select({ avg: sql<string | null>`round(avg(${schema.reviews.rating})::numeric, 1)`, n: count() }).from(schema.reviews)
-    .where(and(eq(schema.reviews.revieweeId, job.clientId), eq(schema.reviews.hidden, false)));
+    .where(and(eq(schema.reviews.revieweeId, job.clientId), reviewVisibleSql("reviews")));
   const [{ hires }] = await db.select({ hires: count() }).from(schema.contracts).where(eq(schema.contracts.clientId, job.clientId));
   // "Payment verified" = this client has at least one payment confirmed by the provider or by an admin's bank check.
   const [{ paid }] = await db.select({ paid: count() }).from(schema.payments).where(and(eq(schema.payments.payerId, job.clientId), eq(schema.payments.status, "completed")));

@@ -13,7 +13,7 @@ Common rules for every endpoint:
 - **Rate limits:** stored in Postgres per user or IP; going over returns **429**. The column shows the count allowed per window.
 - **Status codes:** 200/201 success · 400 bad JSON · 401 not signed in · 403 not allowed · 404 not found · 409 conflict with current state · 413 too large · 415 wrong file type · 422 invalid fields · 429 too many requests · 500 server error (details only in the server log).
 
-135 endpoints in 109 routes.
+149 endpoints in 120 routes.
 
 ## admin
 
@@ -31,6 +31,9 @@ Common rules for every endpoint:
 | POST | `/api/admin/disputes/:id` | roles: admin | disputeResolveSchema | — |
 | GET | `/api/admin/export/:type` | roles: admin | — | — |
 | PATCH | `/api/admin/fees/:id` | roles: admin | inline schema | — |
+| GET | `/api/admin/id-verifications` | roles: admin | — | — |
+| POST | `/api/admin/id-verifications/:id` | roles: admin | idDecisionSchema | — |
+| GET | `/api/admin/id-verifications/:id/file/:which` | roles: admin | — | — |
 | GET | `/api/admin/jobs` | roles: admin, moderator | — | — |
 | POST | `/api/admin/jobs/:id` | roles: admin, moderator | inline schema | — |
 | POST | `/api/admin/jobs/:id/feature` | roles: admin | inline schema | — |
@@ -44,6 +47,7 @@ Common rules for every endpoint:
 | POST | `/api/admin/support/:id` | roles: admin | ticketReplySchema | — |
 | GET | `/api/admin/users` | roles: admin | — | — |
 | PATCH | `/api/admin/users/:id` | roles: admin | inline schema | — |
+| POST | `/api/admin/users/:id/phone` | roles: admin | inline schema | — |
 | POST | `/api/admin/users/:id/role` | roles: admin | inline schema | — |
 | POST | `/api/admin/users/:id/verify` | roles: admin | inline schema | — |
 | POST | `/api/admin/users/:id/verify-email` | roles: admin | — | — |
@@ -114,6 +118,11 @@ Common rules for every endpoint:
 | POST | `/api/contracts/:id/reviews` | signed in | reviewSchema | — |
 | POST | `/api/contracts/:id/submissions` | roles: freelancer | multipart form | 30/1 h |
 | POST | `/api/contracts/:id/submissions/:sid` | roles: client | submissionReviewSchema | — |
+| GET | `/api/contracts/:id/time` | signed in | — | — |
+| POST | `/api/contracts/:id/time` | roles: freelancer | timeEntrySchema | 120/1 h |
+| DELETE | `/api/contracts/:id/time/:entryId` | roles: freelancer | — | — |
+| PATCH | `/api/contracts/:id/time/:entryId` | roles: freelancer | timeEntryEditSchema | — |
+| POST | `/api/contracts/:id/time/timer` | roles: freelancer | timerSchema | — |
 
 ## conversations
 
@@ -198,8 +207,12 @@ Common rules for every endpoint:
 | POST | `/api/me/email-prefs` | signed in | inline schema | — |
 | GET | `/api/me/export` | signed in | — | 5/1 h |
 | PUT | `/api/me/freelancer-profile` | roles: freelancer | freelancerProfileSchema | — |
+| GET | `/api/me/id-verification` | signed in | — | — |
+| POST | `/api/me/id-verification` | signed in | multipart form | 5/24 h |
 | PATCH | `/api/me/language` | public | inline schema | — |
 | GET | `/api/me/payments` | signed in | — | — |
+| POST | `/api/me/phone/send` | signed in | phoneStartSchema | 5/1 h; 3/1 h |
+| POST | `/api/me/phone/verify` | signed in | phoneCodeSchema | — |
 | GET | `/api/me/portfolio` | roles: freelancer | — | — |
 | POST | `/api/me/portfolio` | roles: freelancer | portfolioSchema | — |
 | DELETE | `/api/me/portfolio/:id` | roles: freelancer | — | — |
@@ -262,6 +275,7 @@ Common rules for every endpoint:
 
 | Method | Path | Who can call | Input | Rate limit |
 |---|---|---|---|---|
+| POST | `/api/reviews/:id/reply` | signed in | reviewReplySchema | 20/1 h |
 | POST | `/api/reviews/:id/report` | signed in | reportSchema | — |
 
 ## skills

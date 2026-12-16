@@ -1,4 +1,5 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { unsentEntries } from "@/lib/time";
 import { db, schema } from "@/db";
 import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { loadContract, assertStatus } from "@/lib/contracts";
@@ -28,7 +29,14 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     if (!["pending", "funded"].includes(m.status)) throw new HttpError(409, "That milestone has already been submitted or approved");
   }
   let hours: string | null = null;
-  if (c.paymentType === "hourly") {
+  let entryIds: string[] = [];
+  if (c.paymentType === "hourly" && form.get("fromDiary") === "1") {
+    // Hours come from the work diary: every entry not yet sent goes out with this submission.
+    const entries = await unsentEntries(c.id);
+    if (!entries.length) throw new HttpError(422, "Log your time in the work diary first");
+    entryIds = entries.map((e) => e.id);
+    hours = (entries.reduce((t, e) => t + e.minutes, 0) / 60).toFixed(2);
+  } else if (c.paymentType === "hourly") {
     const h = Number(form.get("hours"));
     if (!Number.isFinite(h) || h <= 0 || h > (c.weeklyHourLimit ?? 168)) throw new HttpError(422, `Enter hours between 0 and ${c.weeklyHourLimit ?? 168}`, undefined, ["errorsDyn.hoursRange", { n: c.weeklyHourLimit ?? 168 }]);
     hours = h.toFixed(2);
@@ -40,6 +48,8 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     const ins = await tx.insert(schema.workSubmissions).values({ contractId: c.id, milestoneId, message, hours,
       storageKey: stored?.storageKey, fileName: stored?.fileName, mimeType: stored?.mimeType }).returning();
     await tx.update(schema.contracts).set({ status: "submitted_for_review" }).where(eq(schema.contracts.id, c.id));
+    if (entryIds.length) await tx.update(schema.timeEntries).set({ submissionId: ins[0].id })
+      .where(and(inArray(schema.timeEntries.id, entryIds), isNull(schema.timeEntries.submissionId)));
     if (milestoneId) await tx.update(schema.milestones).set({ status: "submitted" }).where(eq(schema.milestones.id, milestoneId));
     return ins;
   });

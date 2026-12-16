@@ -213,7 +213,11 @@ const star = z.coerce.number().int().min(1).max(5);
 export const reviewSchema = z.object({
   rating: star, professionalism: star, communication: star, quality: star, onTime: star,
   comment: z.string().trim().max(3000).optional(),
+  /** Private feedback, seen only by administrators. */
+  privateScore: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().int().min(0).max(10).optional()),
+  privateNote: z.string().trim().max(1000).optional(),
 });
+export const reviewReplySchema = z.object({ reply: z.string().trim().min(2).max(1000) });
 export const reportSchema = z.object({ reason: z.string().trim().min(5).max(1000) });
 export const ticketSchema = z.object({ subject: z.string().trim().min(3).max(200), body: z.string().trim().min(10).max(5000) });
 export const ticketReplySchema = z.object({ status: z.enum(["open", "in_progress", "resolved", "closed"]), reply: z.string().trim().max(5000).optional() });
@@ -239,3 +243,19 @@ export const agencyInput = z.object({
   country: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
   city: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
 });
+
+/* ---------- Hourly work diary ---------- */
+const diaryDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Enter a valid date" });
+export const timeEntrySchema = z.object({
+  workDate: diaryDate,
+  hours: z.coerce.number().min(0.25).max(24).refine((h) => Math.abs(h * 4 - Math.round(h * 4)) < 1e-9, { error: "Use steps of a quarter hour (0.25)" }),
+  memo: z.string().trim().min(3).max(500),
+});
+export const timeEntryEditSchema = timeEntrySchema.partial();
+export const timerSchema = z.object({ action: z.enum(["start", "stop", "discard"]), memo: z.string().trim().max(500).optional() });
+
+/* ---------- Phone and ID verification ---------- */
+export const phoneStartSchema = z.object({ phone: z.string().trim().min(6).max(32) });
+export const phoneCodeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, { error: "Enter the 6-digit code" }) });
+export const ID_DOC_TYPES = ["national_id", "kebele_id", "passport", "driving_licence"] as const;
+export const idDecisionSchema = z.object({ approve: z.boolean(), reason: z.string().trim().max(500).optional() });

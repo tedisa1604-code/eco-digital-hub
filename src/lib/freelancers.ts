@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { freelancerQuerySchema } from "./validators";
 import { slugify } from "./skills";
+import { reviewVisibleSql, reputationFor, reputationOne, categoryAverages } from "./reputation";
 
 export const PAGE_SIZE = 12;
 const u = schema.users, fp = schema.freelancerProfiles;
@@ -28,14 +29,14 @@ export async function searchFreelancers(q: z.infer<typeof freelancerQuerySchema>
     db.select({ id: u.id, fullName: u.fullName, country: u.country, city: u.city, avatarUrl: u.avatarUrl,
       title: fp.title, headline: fp.headline, bio: fp.bio, hourlyRate: fp.hourlyRate, rateCurrency: fp.rateCurrency, availability: fp.availability,
       verifiedAt: fp.verifiedAt,
-      rating: sql<string | null>`(select round(avg(r.rating)::numeric, 1) from reviews r where r.reviewee_id = "users"."id" and not r.hidden)`,
+      rating: sql<string | null>`(select round(avg(r.rating)::numeric, 1) from reviews r where r.reviewee_id = "users"."id" and ${reviewVisibleSql("r")})`,
       completedJobs: sql<number>`(select count(*)::int from contracts c where c.freelancer_id = "users"."id" and c.status = 'completed')` })
       .from(u).innerJoin(fp, eq(fp.userId, u.id)).where(and(...where))
       .orderBy(sql`${order} nulls last`, desc(u.id)).limit(PAGE_SIZE).offset((q.page - 1) * PAGE_SIZE),
     db.select({ total: count() }).from(u).innerJoin(fp, eq(fp.userId, u.id)).where(and(...where)),
   ]);
-  const skills = await skillsForUsers(rows.map((r) => r.id));
-  return { items: rows.map((r) => ({ ...r, skills: skills[r.id] ?? [] })), total, page: q.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  const [skills, reps] = await Promise.all([skillsForUsers(rows.map((r) => r.id)), reputationFor(rows.map((r) => r.id))]);
+  return { items: rows.map((r) => ({ ...r, skills: skills[r.id] ?? [], rep: reps[r.id] ?? null })), total, page: q.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
 export async function skillsForUsers(ids: string[]) {
@@ -55,16 +56,17 @@ export async function getFreelancer(id: string) {
     db.query.portfolios.findMany({ where: eq(schema.portfolios.freelancerId, id), orderBy: desc(schema.portfolios.createdAt) }),
     db.select({ id: schema.categories.id, name: schema.categories.name }).from(schema.freelancerCategories)
       .innerJoin(schema.categories, eq(schema.categories.id, schema.freelancerCategories.categoryId)).where(eq(schema.freelancerCategories.userId, id)),
-    db.select({ rating: schema.reviews.rating, comment: schema.reviews.comment, createdAt: schema.reviews.createdAt, jobTitle: schema.contracts.title })
+    db.select({ id: schema.reviews.id, rating: schema.reviews.rating, comment: schema.reviews.comment, reply: schema.reviews.reply, createdAt: schema.reviews.createdAt, jobTitle: schema.contracts.title })
       .from(schema.reviews).innerJoin(schema.contracts, eq(schema.contracts.id, schema.reviews.contractId))
-      .where(and(eq(schema.reviews.revieweeId, id), eq(schema.reviews.hidden, false))).orderBy(desc(schema.reviews.createdAt)).limit(20),
+      .where(and(eq(schema.reviews.revieweeId, id), reviewVisibleSql("reviews"))).orderBy(desc(schema.reviews.createdAt)).limit(20),
   ]);
   const attachments = portfolio.length ? await db.select().from(schema.portfolioAttachments)
     .where(inArray(schema.portfolioAttachments.portfolioId, portfolio.map((p) => p.id))) : [];
   const [{ completed }] = await db.select({ completed: count() }).from(schema.contracts)
     .where(and(eq(schema.contracts.freelancerId, id), eq(schema.contracts.status, "completed")));
+  const [rep, ratings] = await Promise.all([reputationOne(id), categoryAverages(id)]);
   return {
-    ...row, skills, categories, reviews, completed,
+    ...row, skills, categories, reviews, completed, rep, ratings,
     portfolio: portfolio.map((p) => ({ ...p, attachments: attachments.filter((a) => a.portfolioId === p.id)
       .map((a) => ({ id: a.id, fileName: a.fileName, mimeType: a.mimeType })) })),
   };

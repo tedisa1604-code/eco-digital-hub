@@ -9,7 +9,7 @@ The software is complete and tested. What stands between today and a public laun
 | Area | Score | Basis |
 |---|---|---|
 | Features | 9/10 | All 46 requirements of the improvement brief are built |
-| Reliability | 8.5/10 | 138 automated tests, clean type check, no broken links |
+| Reliability | 8.5/10 | 172 automated tests, clean type check, no broken links |
 | Security | 8.5/10 | Hardening release closed every high and critical dependency issue, added request limits and link checks; no outside penetration test yet |
 | Accessibility | 8.5/10 | 38 page checks with no automated issues; no screen-reader pass yet |
 | Languages | 8.5/10 | Seven languages: English, Amharic, Tigrinya, Oromo, Arabic (right to left) and Somali complete, Afar as a Beta draft; native-speaker review still to do |
@@ -23,7 +23,7 @@ The software is complete and tested. What stands between today and a public laun
 | Status | Count | Items |
 |---|---|---|
 | Completed and tested | 36 | Accounts and roles, moderators, three languages, profiles and portfolios, jobs, search and filters, work location, featured jobs, payment-verified badge, proposals, contracts, interviews, bank and Telebirr payments with admin check, fees, history and refunds, payouts, receipts, messaging, search and blocking, reviews, two-factor sign-in, reports and moderation, home page and design, admin tools and analytics, SEO, security controls, performance basics, automated accessibility, tests, installable app |
-| Implemented, not fully tested | 6 | Agencies (no real agency has used it yet), identity verification (no ID-document check), legal pages (drafts awaiting a lawyer), the four new policies and agreements (drafts), testimonials (none yet; only real reviews are shown), deployment (no staging site; backup restore not yet rehearsed) |
+| Implemented, not fully tested | 6 | Agencies (no real agency has used it yet), identity verification (ID checks and phone checks built and tested; no real member has used them yet), legal pages (drafts awaiting a lawyer), the four new policies and agreements (drafts), testimonials (none yet; only real reviews are shown), deployment (no staging site; backup restore not yet rehearsed) |
 | Requires external integration | 4 | Chapa card and mobile payments (live key), Telebirr and CBE Birr direct connection (merchant API), phone verification by SMS (provider), Brevo email (account review) |
 | Pending development | 0 | — |
 

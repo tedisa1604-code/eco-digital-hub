@@ -4,6 +4,8 @@ import { pageUser } from "@/lib/session-guard";
 import { flat, qs, type SP } from "@/lib/params";
 import { Pagination, StatusBadge, timeAgo } from "@/components/ui";
 import { UserActions } from "@/components/admin/actions";
+import { PhoneByCall } from "@/components/dash/verification-forms";
+import { TrustBadges } from "@/components/trust-badges";
 import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +17,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: SP })
   if (["client", "freelancer", "admin"].includes(raw.role)) where.push(eq(u.primaryRole, raw.role as "client"));
   if (["active", "suspended", "deactivated"].includes(raw.status)) where.push(eq(u.status, raw.status as "active"));
   const [rows, [{ total }]] = await Promise.all([
-    db.select({ id: u.id, email: u.email, name: u.fullName, role: u.primaryRole, status: u.status, ev: u.emailVerifiedAt, country: u.country, at: u.createdAt,
+    db.select({ id: u.id, email: u.email, name: u.fullName, role: u.primaryRole, status: u.status, ev: u.emailVerifiedAt, phone: u.phone, pv: u.phoneVerifiedAt, idv: u.idVerifiedAt, country: u.country, at: u.createdAt,
       verifiedAt: schema.freelancerProfiles.verifiedAt, title: schema.freelancerProfiles.title })
       .from(u).leftJoin(schema.freelancerProfiles, eq(schema.freelancerProfiles.userId, u.id)).where(and(...where)).orderBy(desc(u.createdAt)).limit(25).offset((page - 1) * 25),
     db.select({ total: count() }).from(u).where(and(...where)),
@@ -39,7 +41,9 @@ export default async function AdminUsers({ searchParams }: { searchParams: SP })
         <tr key={r.id} className="align-top"><td className="p-3"><p className="font-semibold text-navy">{r.name}</p><p className="text-xs">{r.email}</p>{r.title && <p className="text-xs text-slate-500">{r.title}</p>}</td>
           <td className="p-3"><StatusBadge status={r.role} label={t(`labels.role.${r.role}`)} />{r.role !== "admin" && adminIds.has(r.id) && <span className="badge ms-1 bg-navy text-white">{t("labels.role.admin")}</span>}{modIds.has(r.id) && <span className="badge ms-1 bg-gold/30 text-navy">{t("labels.role.moderator")}</span>}{r.role === "freelancer" && r.verifiedAt && <span className="badge ms-1 bg-brand-light text-brand-dark">✓</span>}</td>
           <td className="p-3"><StatusBadge status={r.status} label={t(`labels.userStatus.${r.status}`)} /></td><td className="p-3">{r.ev ? t("admin.emailVerified") : t("admin.emailUnverified")}</td><td className="p-3">{timeAgo(r.at, t)}</td>
-          <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} emailVerified={!!r.ev} isAdmin={adminIds.has(r.id)} adminIsPrimary={r.role === "admin"} isModerator={modIds.has(r.id)} /></td></tr>))}</tbody>
+          <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} emailVerified={!!r.ev} isAdmin={adminIds.has(r.id)} adminIsPrimary={r.role === "admin"} isModerator={modIds.has(r.id)} />
+            {r.phone && <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs"><span className="text-slate-600" dir="ltr">{r.phone}</span><PhoneByCall userId={r.id} verified={!!r.pv} /></div>}
+            <TrustBadges rep={{ jss: null, topRated: false, idVerified: !!r.idv, phoneVerified: !!r.pv }} t={t} className="mt-1.5" /></td></tr>))}</tbody>
     </table></div>
     <Pagination page={page} pages={Math.max(1, Math.ceil(total / 25))} href={(p) => "/admin/users" + qs(raw, { page: p })} t={t} />
   </div>);

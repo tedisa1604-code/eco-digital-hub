@@ -40,3 +40,9 @@ export async function notify(userId: string, type: string, content: NotifyConten
       { unsubscribe: { url: unsubscribeUrl(userId), text: t("email.unsubscribe") } })
       .catch((e) => console.error("[notify] email failed", e));
 }
+
+/** Tells every administrator (in-app and push; no email). */
+export async function notifyAdmins(type: string, content: NotifyContent, link?: string) {
+  const admins = await db.select({ id: schema.userRoles.userId }).from(schema.userRoles).where(eq(schema.userRoles.role, "admin"));
+  for (const a of admins) await notify(a.id, type, content, link, false);
+}

@@ -6,12 +6,13 @@ Covers the code at the Phase 4 release (commit after `54c1c76`). All checks ran 
 
 | Check | Result |
 |---|---|
-| Automated tests | **138 of 138 pass** (12 test files) |
+| Automated tests | **172 of 172 pass** (13 test files) |
 | Type check (`tsc --noEmit`) | No errors |
 | Broken internal links (51 public pages crawled) | None |
 | Accessibility, public pages (19 pages × English and Amharic, WCAG 2.2 AA rules) | **0 issues** after one fix (below) |
 | Accessibility, admin and dashboard pages (19 pages, signed in) | **0 issues** |
-| Translation files | 2,180 keys in each of English, Amharic, Tigrinya, Oromo, Afar, Arabic and Somali; none missing, empty or left in English |
+| Accessibility, trust upgrade screens (profile, work diary, verification, reviews, ID checks, Trust page; English and Arabic; desktop and phone) | **0 issues**, no sideways scrolling, after one fix |
+| Translation files | 2,333 keys in each of English, Amharic, Tigrinya, Oromo, Afar, Arabic and Somali; none missing, empty or left in English |
 | Dependency audit, production packages | 0 critical, 0 high, 5 moderate (explained in §3) |
 | Live site after release | Health check OK; new pages, limits and validation confirmed (§6) |
 
@@ -31,6 +32,7 @@ Each test sends real HTTP requests to a running copy of the site and checks the 
 | `stage10.test.ts` | 4 | Work location filters, featured jobs, interviews, admin analytics and Excel export |
 | `stage11.test.ts` | 4 | Agencies, agency proposals and contracts, assignment, legal documents |
 | `stage12.test.ts` | 8 | Request size limits, http(s)-only links, translated validation, proposal edits keep answers, agency list, sitemap, "Page not found" |
+| `stage13.test.ts` | 12 | Blind reviews, one public reply, private feedback kept from the reviewee, Job Success Score and Top Rated, hourly work diary (rules, weekly limit, timer, sending and revision), phone codes (wrong tries, number change, admin call check), ID checks (pictures only, admin-only viewing, deletion after decision, rejection reason) |
 | `i18n.test.ts` | 13 | Page language, saved preference, translated errors and notifications |
 | `i18n-keys.test.ts` | 3 | Translation files match and are complete |
 
@@ -72,7 +74,7 @@ How to run: see `docs/deployment-and-backup.md` §5.
 
 ## 4. Languages
 
-- English, Amharic, Tigrinya, Afaan Oromoo, Qafar af (Afar, Beta), Arabic and Somali each have the same 2,180 keys; a test fails if any language misses a key, leaves it empty, changes a `{placeholder}` or still has English text.
+- English, Amharic, Tigrinya, Afaan Oromoo, Qafar af (Afar, Beta), Arabic and Somali each have the same 2,333 keys; a test fails if any language misses a key, leaves it empty, changes a `{placeholder}` or still has English text.
 - Tests confirm the page language tag, saved language choice across devices, translated validation and error messages, and notifications and emails in the **recipient's** language.
 - Legal pages: full English text with short Amharic and Tigrinya summaries, marked as drafts.
 - Arabic pages are laid out right to left (`dir="rtl"`); the header fit check and automated accessibility scans pass in Arabic and Somali on public, dashboard and admin pages.

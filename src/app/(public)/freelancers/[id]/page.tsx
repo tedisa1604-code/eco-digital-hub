@@ -17,6 +17,7 @@ import { ShareButtons } from "@/components/market/share";
 import { PortfolioMedia } from "@/components/market/portfolio-media";
 import { FramedAvatar } from "@/components/market/framed-avatar";
 import { JsonLd } from "@/components/json-ld";
+import { TrustBadges } from "@/components/trust-badges";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
               <FramedAvatar name={f.user.fullName} url={f.user.avatarUrl} size={112} frameText={["full_time", "part_time"].includes(p.availability) ? t("talent.openToWork") : null} />
               <div className="min-w-0">
                 <h1 className="text-2xl">{f.user.fullName} {p.verifiedAt && <span className="badge ms-1 align-middle bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h1>
+                <TrustBadges rep={f.rep} t={t} showJss={false} className="mt-1" />
                 <p className="mt-1 text-lg font-medium leading-snug text-navy">{p.headline || p.title}</p>
                 {p.headline && <p className="text-sm text-slate-600">{p.title}</p>}
                 {memberOf && <p className="mt-1 text-sm">{t(memberOf.role === "owner" ? "agency.ownerOf" : "agency.memberOf")} <Link href={`/agencies/${memberOf.agency.id}`} className="font-semibold text-brand">{memberOf.agency.name}</Link>{memberOf.agency.verifiedAt && <span className="ms-1 text-brand">✔</span>}</p>}
@@ -68,11 +70,12 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
                 {viewer && viewer.id !== f.user.id && <div className="mt-2"><ReportButton targetType="user" targetId={f.user.id} /></div>}
               </div>
             </div>
-            <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
               <div><dt className="text-slate-500">{t("talent.hourlyRate")}</dt><dd className="font-semibold text-navy">{p.hourlyRate ? `${formatMoney(p.hourlyRate, p.rateCurrency)}${t("common.perHour")}` : t("talent.rateOnRequest")}</dd></div>
               <div><dt className="text-slate-500">{t("talent.availability")}</dt><dd className="font-semibold text-navy">{t(`labels.availability.${p.availability}`)}</dd></div>
               <div><dt className="text-slate-500">{t("talent.jobsCompleted")}</dt><dd className="font-semibold text-navy">{f.completed}</dd></div>
               <div><dt className="text-slate-500">{t("talent.rating")}</dt><dd className="font-semibold text-navy">{avg ? `★ ${avg} (${f.reviews.length})` : t("talent.noReviewsYet")}</dd></div>
+              <div><dt className="text-slate-500">{t("trustBadges.jssLabel")}</dt><dd className="font-semibold text-navy">{f.rep?.jss != null ? `${f.rep.jss}%` : <span className="font-normal text-slate-600">{t("trustBadges.jssNotYet")}</span>}</dd></div>
             </dl>
             {p.bio && <><h2 className="mt-6 text-lg">{t("talent.about")}</h2><p className="mt-2 whitespace-pre-line text-sm">{p.bio}</p></>}
             <h2 className="mt-6 text-lg">{t("job.skills")}</h2>
@@ -106,9 +109,12 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
           </section>
           <section className="card p-6" aria-labelledby="rv-h">
             <h2 id="rv-h" className="text-lg">{t("talent.historyTitle")}</h2>
+            {f.ratings && <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">{([["professionalism", f.ratings.professionalism], ["communication", f.ratings.communication], ["quality", f.ratings.quality], ["onTime", f.ratings.onTime]] as const).map(([k, v]) => (
+              <div key={k}><dt className="text-slate-600">{t(`reviewsPage.${k}`)}</dt><dd className="flex items-center gap-2"><span className="h-2 flex-1 rounded-full bg-slate-100"><span className="block h-2 rounded-full bg-brand" style={{ width: `${(v / 5) * 100}%` }} /></span><span className="font-semibold text-navy">{v.toFixed(1)}</span></dd></div>))}</dl>}
             {f.reviews.length ? <ul className="mt-4 divide-y divide-slate-200">{f.reviews.map((r, i) => (
               <li key={i} className="py-3"><p className="font-semibold text-navy">{r.jobTitle}</p><p className="text-gold" aria-label={t("home.starsLabel", { n: r.rating })}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
-                {r.comment && <p className="text-sm">{r.comment}</p>}</li>))}</ul> : <p className="mt-2 text-sm">{t("talent.noHistory")}</p>}
+                {r.comment && <p className="text-sm">{r.comment}</p>}
+                {r.reply && <p className="mt-2 border-s-2 border-brand-light ps-3 text-sm text-slate-700"><span className="font-semibold text-navy">{t("reviewsPage.replyFrom", { name: f.user.fullName.split(" ")[0] })}</span> {r.reply}</p>}</li>))}</ul> : <p className="mt-2 text-sm">{t("talent.noHistory")}</p>}
           </section>
         </article>
         <aside className="space-y-4">

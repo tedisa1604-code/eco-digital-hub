@@ -8,6 +8,7 @@ import { FreelancerFilters } from "@/components/market/filters";
 import { Avatar, Empty, Pagination } from "@/components/ui";
 import { EarlyDays } from "@/components/market/early-days";
 import { FramedAvatar } from "@/components/market/framed-avatar";
+import { TrustBadges } from "@/components/trust-badges";
 
 export async function generateMetadata() { return { title: (await getT())("talent.metaTitle") }; }
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function FreelancersPage({ searchParams }: { searchParams: 
                     <div className="min-w-0">
                       <h2 className="text-base"><Link href={`/freelancers/${f.id}`} className="text-navy hover:text-brand">{f.fullName}</Link>
                         {f.verifiedAt && <span className="badge ms-2 bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h2>
+                      <TrustBadges rep={f.rep} t={t} className="my-1" />
                       <p className="line-clamp-2 text-sm font-medium text-navy">{f.headline || f.title}</p>
                       <p className="text-xs text-slate-500">{[f.city, f.country].filter(Boolean).join(", ")}</p>
                     </div>

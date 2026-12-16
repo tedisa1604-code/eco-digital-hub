@@ -33,6 +33,10 @@ In Render, open **Events**, pick the last good deploy and choose **Rollback**. M
 | `MAX_UPLOAD_MB`, `MAX_MEDIA_MB` | no | Upload limits, default 10 MB for documents and 25 MB for portfolio media |
 | `TRUSTED_PROXY_HOPS` | yes | `1` on Render; used to read the visitor's real IP for rate limits |
 | `PREVIEW_MODE` | no | Must be `false` on the live site |
+| `SMS_PROVIDER` | for phone checks | `twilio` or `africastalking`. Without it, phone checks by text message are off and admins confirm numbers by calling (Users page) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | with Twilio | Twilio account and the sending number |
+| `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` | with Africa's Talking | Account, API key and (optional) approved sender name |
+| `KEEP_AWAKE` | no | `off` stops the server visiting itself every 10 minutes |
 
 Never commit `.env`, and never paste these values into issues, chats or documents. Rotate a secret in Render, then redeploy.
 

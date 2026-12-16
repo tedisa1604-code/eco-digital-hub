@@ -23,6 +23,8 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   const next = await db.transaction(async (tx) => {
     await tx.update(schema.workSubmissions).set({ status: approve ? "approved" : "revision_requested", clientFeedback: feedback ?? null })
       .where(eq(schema.workSubmissions.id, s.id));
+    // Changes requested on hourly work: the diary entries come back so the freelancer can correct and resend them.
+    if (!approve) await tx.update(schema.timeEntries).set({ submissionId: null }).where(eq(schema.timeEntries.submissionId, s.id));
     if (s.milestoneId) await tx.update(schema.milestones).set({ status: approve ? "approved" : funded ? "funded" : "pending" }).where(eq(schema.milestones.id, s.milestoneId));
     let status: typeof c.status = approve ? "active" : "revision_requested";
     if (approve && c.paymentType === "fixed") status = "completed";

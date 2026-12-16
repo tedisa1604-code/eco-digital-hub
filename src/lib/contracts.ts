@@ -3,6 +3,7 @@ import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { HttpError } from "./api";
 import type { SessionUser } from "./auth";
+import { reviewIsVisible, REVIEW_BLIND_DAYS } from "./reputation";
 
 export type Contract = typeof schema.contracts.$inferSelect;
 
@@ -41,8 +42,12 @@ export async function contractDetail(id: string, user: Pick<SessionUser, "id" | 
   return {
     contract: c, role, client, freelancer, milestones, disputes,
     submissions: submissions.map((s) => ({ ...s, hasFile: !!s.hasFile })),
-    reviews: reviews.filter((r) => !r.hidden || role === "admin"),
+    // Blind reviews: the other side's review is sealed until you have reviewed too, or 14 days after the contract ended.
+    // Private feedback is only for administrators (and the person who wrote it).
+    reviews: reviews.filter((r) => role === "admin" || r.reviewerId === user.id || reviewIsVisible(r, reviews, c.completedAt))
+      .map((r) => role === "admin" || r.reviewerId === user.id ? r : { ...r, privateScore: null, privateNote: null }),
     otherReviewed: reviews.some((r) => r.reviewerId !== user.id),
+    sealedUntil: c.completedAt ? new Date(c.completedAt.getTime() + REVIEW_BLIND_DAYS * 86_400_000) : null,
     conversationId: conversation[0]?.id ?? null,
   };
 }

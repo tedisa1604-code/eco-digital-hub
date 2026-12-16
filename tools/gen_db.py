@@ -24,11 +24,11 @@ AREAS = [
  ("Accounts and sign-in", "users user_roles sessions auth_tokens known_devices rate_limits push_subscriptions verification_records"),
  ("Profiles and portfolio", "client_profiles freelancer_profiles freelancer_categories freelancer_skills skills categories portfolios portfolio_attachments"),
  ("Jobs and hiring", "jobs job_skills job_attachments saved_jobs proposals proposal_attachments invitations shortlists interviews"),
- ("Contracts and work", "contracts milestones work_submissions reviews disputes"),
+ ("Contracts and work", "contracts milestones work_submissions time_entries time_timers reviews disputes"),
  ("Money", "payments payment_transactions payment_accounts platform_fees withdrawals"),
  ("Agencies", "agencies agency_members"),
  ("Messaging and notifications", "conversations messages notifications"),
- ("Trust and safety", "reports user_blocks audit_logs"),
+ ("Trust and safety", "reports user_blocks audit_logs phone_codes id_verifications"),
  ("Platform", "stored_files app_settings platform_settings support_tickets contact_messages entity_views view_dedupe"),
 ]
 by = collections.defaultdict(list)

@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { reviewVisibleSql } from "./reputation";
 
 const a = schema.agencies, m = schema.agencyMembers;
 
@@ -33,7 +34,7 @@ export async function teamPerformance(agencyId: string) {
       count(*) filter (where c.status in ('active','submitted_for_review','revision_requested'))::int as active,
       count(*) filter (where c.status = 'completed')::int as completed,
       round(avg(rv.rating)::numeric, 1)::text as rating
-    from contracts c left join reviews rv on rv.contract_id = c.id and rv.reviewee_id = c.freelancer_id and not rv.hidden
+    from contracts c left join reviews rv on rv.contract_id = c.id and rv.reviewee_id = c.freelancer_id and ${reviewVisibleSql("rv")}
     where c.agency_id = ${agencyId} and c.assigned_to is not null group by c.assigned_to`);
   return new Map(r.rows.map((x) => [x.user_id, x]));
 }
@@ -57,8 +58,8 @@ export async function agencyEarnings(agencyId: string) {
 export async function agencyStats(agencyId: string, ownerId: string) {
   const [r] = (await db.execute<{ completed: number; rating: string | null; reviews: number }>(sql`
     select (select count(*)::int from contracts where agency_id = ${agencyId} and status = 'completed') as completed,
-      (select round(avg(rv.rating)::numeric, 1)::text from reviews rv join contracts c on c.id = rv.contract_id where c.agency_id = ${agencyId} and rv.reviewee_id = ${ownerId} and not rv.hidden) as rating,
-      (select count(*)::int from reviews rv join contracts c on c.id = rv.contract_id where c.agency_id = ${agencyId} and rv.reviewee_id = ${ownerId} and not rv.hidden) as reviews`)).rows;
+      (select round(avg(rv.rating)::numeric, 1)::text from reviews rv join contracts c on c.id = rv.contract_id where c.agency_id = ${agencyId} and rv.reviewee_id = ${ownerId} and ${reviewVisibleSql("rv")}) as rating,
+      (select count(*)::int from reviews rv join contracts c on c.id = rv.contract_id where c.agency_id = ${agencyId} and rv.reviewee_id = ${ownerId} and ${reviewVisibleSql("rv")}) as reviews`)).rows;
   return r;
 }
 

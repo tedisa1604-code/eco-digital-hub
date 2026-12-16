@@ -6,6 +6,8 @@ import { HttpError } from "@/lib/api";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatYear } from "@/i18n/dates";
+import { diaryFor, runningTimer, todayEAT, DIARY_STATUSES } from "@/lib/time";
+import { WorkDiary } from "@/components/dash/work-diary";
 import type { TFn } from "@/i18n/core";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -14,7 +16,7 @@ import { confirmPayment, payableItems } from "@/lib/payments/service";
 import { activeAccounts } from "@/lib/payments/manual";
 import { ManualPay } from "@/components/dash/manual-pay";
 import { Alert, Avatar, StatusBadge, timeAgo } from "@/components/ui";
-import { PayButton, ContractControls, RespondPanel, ReportReviewButton, ReviewForm, ReviewSubmission, SubmitWorkForm } from "@/components/dash/contract-actions";
+import { PayButton, ContractControls, RespondPanel, ReportReviewButton, ReviewForm, ReviewSubmission, SubmitWorkForm, ReplyToReview } from "@/components/dash/contract-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
   }
   let d;
   try { d = await contractDetail(contractId, user); } catch (e) { if (e instanceof HttpError) notFound(); throw e; }
-  const { contract: c, role, client, freelancer, milestones, submissions, reviews, disputes, conversationId, otherReviewed } = d;
+  const { contract: c, role, client, freelancer, milestones, submissions, reviews, disputes, conversationId, otherReviewed, sealedUntil } = d;
   const ongoing = ["active", "submitted_for_review", "revision_requested"].includes(c.status);
   const myReview = reviews.find((r) => r.reviewerId === user.id);
   const theirReview = reviews.find((r) => r.reviewerId !== user.id);
@@ -40,6 +42,9 @@ export default async function ContractPage({ params, searchParams }: { params: P
   const pendingSubmission = submissions.find((s) => s.status === "submitted");
   const approvedHours = submissions.filter((s) => s.status === "approved" && s.hours).reduce((t, s) => t + Number(s.hours), 0);
   const openDispute = disputes.find((x) => ["open", "under_review"].includes(x.status));
+  const diary = c.paymentType === "hourly" ? await diaryFor(c.id) : null;
+  const timer = diary && role === "freelancer" ? await runningTimer(c.id, user.id) : null;
+  const diaryDates = Object.fromEntries((diary?.weeks ?? []).flatMap((w) => [w.start, w.end, ...w.entries.map((e) => e.workDate)]).map((d) => [d, formatDate(d, locale)]));
   // Agency contract: which agency, and which team member is doing the work.
   const [agencyInfo] = c.agencyId ? await db.select({ id: schema.agencies.id, name: schema.agencies.name }).from(schema.agencies).where(eq(schema.agencies.id, c.agencyId)) : [];
   const [assignee] = c.assignedTo ? await db.select({ id: schema.users.id, name: schema.users.fullName }).from(schema.users).where(eq(schema.users.id, c.assignedTo)) : [];
@@ -144,8 +149,11 @@ export default async function ContractPage({ params, searchParams }: { params: P
               <span className="flex items-center gap-3 text-sm">{formatMoney(m.amount, c.currency)}<StatusBadge status={m.status === "approved" ? "accepted" : m.status} label={t(`labels.milestoneStatus.${m.status}`)} /></span>
             </li>))}</ol></section>)}
 
+      {diary && <WorkDiary contractId={c.id} weeks={JSON.parse(JSON.stringify(diary.weeks))} canEdit={role === "freelancer" && DIARY_STATUSES.includes(c.status)}
+        weeklyHourLimit={c.weeklyHourLimit} timer={timer ? { startedAt: timer.startedAt.toISOString(), memo: timer.memo } : null} today={todayEAT()} dates={diaryDates} />}
+
       {role === "freelancer" && ["active", "revision_requested"].includes(c.status) && (c.paymentType !== "milestone" || openMilestones.length > 0) &&
-        <SubmitWorkForm contractId={c.id} paymentType={c.paymentType} milestones={openMilestones} weeklyHourLimit={c.weeklyHourLimit} />}
+        <SubmitWorkForm contractId={c.id} paymentType={c.paymentType} milestones={openMilestones} weeklyHourLimit={c.weeklyHourLimit} unsentMinutes={diary?.unsentMinutes ?? 0} />}
 
       <section className="card p-6" aria-labelledby="ws-h">
         <h2 id="ws-h" className="mb-3 text-lg">{t("contracts.submissions")}</h2>
@@ -170,17 +178,22 @@ export default async function ContractPage({ params, searchParams }: { params: P
       {c.status === "completed" && (
         <section className="space-y-4" aria-label={t("contracts.reviewsLabel")}>
           {role !== "admin" && !myReview && other && (payments.length > 0
-            ? <ReviewForm contractId={c.id} otherName={other.fullName} />
+            ? <ReviewForm contractId={c.id} otherName={other.fullName} sealed={otherReviewed} />
             : <Alert kind="info">{t("contracts.reviewNeedsPayment")}</Alert>)}
           {reviews.map((r) => (
             <div key={r.id} className="card p-5 text-sm">
               <p className="font-semibold text-navy">{r.reviewerId === user.id ? t("contracts.yourReview") : t("contracts.theirReview", { name: r.reviewerId === c.clientId ? client?.fullName : freelancer?.fullName })} <Stars n={r.rating} t={t} />{r.hidden && <span className="badge ms-2 bg-red-100 text-red-800">{t("contracts.hidden")}</span>}</p>
               <p className="mt-1 text-xs text-slate-500">{t("contracts.ratingBreakdown", { p: r.professionalism, c: r.communication, q: r.quality, o: r.onTime })}</p>
               {r.comment && <p className="mt-2">{r.comment}</p>}
+              {role === "admin" && r.privateScore != null && <p className="mt-2 rounded bg-slate-50 p-2 text-xs text-slate-700">{t("reviewsPrivate.adminLine", { n: r.privateScore })}{r.privateNote ? ` · ${r.privateNote}` : ""}</p>}
+              {r.reviewerId === user.id && r.privateScore != null && <p className="mt-2 text-xs text-slate-600">{t("reviewsPrivate.yours", { n: r.privateScore })}</p>}
+              {r.reply && <p className="mt-2 border-s-2 border-brand-light ps-3 text-slate-700"><span className="font-semibold text-navy">{t("reviewsPage.replyLabel")}</span> {r.reply}</p>}
+              {r.revieweeId === user.id && !r.reply && !r.hidden && <div className="mt-3"><ReplyToReview reviewId={r.id} /></div>}
               {r.revieweeId === user.id && !r.reportedAt && <div className="mt-2"><ReportReviewButton reviewId={r.id} /></div>}
               {r.revieweeId === user.id && r.reportedAt && <p className="mt-2 text-xs text-slate-500">{t("contracts.reported")}</p>}
             </div>))}
           {myReview && !theirReview && !otherReviewed && <p className="text-sm">{t("contracts.waitingReview", { name: other?.fullName })}</p>}
+          {role !== "admin" && !myReview && otherReviewed && !theirReview && <Alert kind="info">{t("reviewsPage.sealedContract", { name: other?.fullName ?? "", date: sealedUntil ? formatDate(sealedUntil, locale) : "" })}</Alert>}
         </section>)}
     </div>
   );

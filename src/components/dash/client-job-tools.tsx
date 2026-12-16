@@ -6,6 +6,7 @@ import { useT } from "@/i18n/client";
 import { ScheduleInterview } from "@/components/dash/interviews";
 import { Alert, Avatar, StatusBadge } from "@/components/ui";
 import { MessageButton } from "./contract-actions";
+import { TrustBadges, type TrustRep } from "@/components/trust-badges";
 
 export function JobStatusControls({ jobId, status }: { jobId: string; status: string }) {
   const { t } = useT();
@@ -58,7 +59,7 @@ export function AttachmentManager({ jobId, items: init }: { jobId: string; items
 }
 
 type P = { agency?: { id: string | null; name: string | null; verifiedAt: string | Date | null } | null; id: string; status: string; bidAmount: string; currency: string; deliveryDays: number; coverLetter: string; answers: string[]; createdAt: string;
-  freelancer: { id: string; fullName: string; country: string | null; avatarUrl: string | null; title: string | null; headline?: string | null; verifiedAt: string | null } };
+  freelancer: { id: string; fullName: string; country: string | null; avatarUrl: string | null; title: string | null; headline?: string | null; verifiedAt: string | null }; rep?: TrustRep | null };
 
 export function ProposalPipeline({ proposals, questions, jobId, hiring }: { proposals: P[]; questions: string[]; jobId: string; hiring: boolean }) {
   const { t } = useT();
@@ -93,6 +94,7 @@ export function ProposalPipeline({ proposals, questions, jobId, hiring }: { prop
           <div className="flex items-center gap-3">
             <Avatar name={p.freelancer.fullName} url={p.freelancer.avatarUrl} />
             <div><a href={`/freelancers/${p.freelancer.id}`} className="font-semibold text-navy">{p.freelancer.fullName}</a>{p.freelancer.verifiedAt && <span className="badge ms-2 bg-brand-light text-brand-dark">{t("talent.verified")}</span>}
+              <TrustBadges rep={p.rep} t={t} className="my-1" />
               <p className="text-sm">{p.freelancer.headline || p.freelancer.title} · {p.freelancer.country}</p>
               {p.agency?.id && <p className="text-xs"><span className="badge bg-gold/25 text-navy">{t("agency.badge")}</span> <a href={`/agencies/${p.agency.id}`} className="font-semibold text-brand">{p.agency.name}</a>{p.agency.verifiedAt && " ✔"}</p>}</div>
           </div>

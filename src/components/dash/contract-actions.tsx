@@ -103,8 +103,8 @@ export function RespondPanel({ contractId }: { contractId: string }) {
 }
 
 /* ---------- Freelancer: submit work ---------- */
-export function SubmitWorkForm({ contractId, paymentType, milestones, weeklyHourLimit }: {
-  contractId: string; paymentType: string; milestones: { id: string; title: string }[]; weeklyHourLimit: number | null;
+export function SubmitWorkForm({ contractId, paymentType, milestones, weeklyHourLimit, unsentMinutes = 0 }: {
+  contractId: string; paymentType: string; milestones: { id: string; title: string }[]; weeklyHourLimit: number | null; unsentMinutes?: number;
 }) {
   const { t } = useT();
   const a = useAction();
@@ -115,12 +115,17 @@ export function SubmitWorkForm({ contractId, paymentType, milestones, weeklyHour
         {paymentType === "milestone" && (
           <Field label={t("contracts.milestone")} htmlFor="milestoneId" required>
             <select id="milestoneId" name="milestoneId" className="input">{milestones.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select></Field>)}
-        {paymentType === "hourly" && (
-          <Field label={t("contracts.hoursWorked", { max: weeklyHourLimit ?? "—" })} htmlFor="hours" required>
-            <input id="hours" name="hours" type="number" step="0.25" min="0.25" max={weeklyHourLimit ?? 168} className="input" /></Field>)}
+        {/* Hourly: the hours are everything in the work diary that hasn't been sent yet. */}
+        {paymentType === "hourly" && <>
+          <input type="hidden" name="fromDiary" value="1" />
+          <p className="rounded-lg bg-brand-light p-3 text-sm text-navy">{unsentMinutes > 0
+            ? t("diary.toSend", { h: `${Math.floor(unsentMinutes / 60)}:${String(unsentMinutes % 60).padStart(2, "0")}` })
+            : t("diary.nothingToSend")}</p>
+          {weeklyHourLimit != null && <p className="text-xs text-slate-600">{t("diary.limit", { n: weeklyHourLimit })}</p>}
+        </>}
         <Field label={t("contracts.messageToClient")} htmlFor="message" required><textarea id="message" name="message" rows={4} className="input" placeholder={t("contracts.messagePlaceholder")} /></Field>
         <Field label={t("contracts.attachFile")} htmlFor="file" hint={t("contracts.attachHint")}><input id="file" name="file" type="file" className="block text-sm" /></Field>
-        <button className="btn-primary" disabled={a.busy}>{a.busy ? t("contracts.submitting") : t("common.submit")}</button>
+        <button className="btn-primary" disabled={a.busy || (paymentType === "hourly" && unsentMinutes === 0)}>{a.busy ? t("contracts.submitting") : t("common.submit")}</button>
       </form>
     </Panel>
   );
@@ -189,18 +194,42 @@ function Stars({ name, label }: { name: string; label: string }) {
   );
 }
 
-export function ReviewForm({ contractId, otherName }: { contractId: string; otherName: string }) {
+export function ReviewForm({ contractId, otherName, sealed = false }: { contractId: string; otherName: string; sealed?: boolean }) {
   const { t } = useT();
   const a = useAction();
   return (
     <Panel title={t("contracts.reviewTitle", { name: otherName })}>
-      <form className="space-y-4" onSubmit={(ev) => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.currentTarget)); a.run(() => api(`/api/contracts/${contractId}/reviews`, { body: f })); }}>
+      <form className="space-y-4" onSubmit={(ev) => { ev.preventDefault(); const f = Object.fromEntries([...new FormData(ev.currentTarget)].filter(([, v]) => v !== "")); a.run(() => api(`/api/contracts/${contractId}/reviews`, { body: f })); }}>
         {a.error && <Alert>{a.error}</Alert>}
         <div className="space-y-3">{CRITERIA.map(([k, l]) => <Stars key={k} name={k} label={t(`contracts.${l}`)} />)}</div>
-        <Field label={t("contracts.writtenFeedback")} htmlFor="comment"><textarea id="comment" name="comment" rows={4} maxLength={3000} className="input" /></Field>
+        <Field label={t("contracts.writtenFeedback")} htmlFor="comment" hint={t("reviewsPrivate.publicHint")}><textarea id="comment" name="comment" rows={4} maxLength={3000} className="input" /></Field>
+        <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <legend className="px-1 text-sm font-semibold text-navy">{t("reviewsPrivate.title")}</legend>
+          <p className="text-sm text-slate-700">{t("reviewsPrivate.intro", { name: otherName })}</p>
+          <Field label={t("reviewsPrivate.scoreLabel", { name: otherName })} htmlFor="privateScore">
+            <select id="privateScore" name="privateScore" className="input max-w-xs" defaultValue=""><option value="">{t("reviewsPrivate.skip")}</option>
+              {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((n) => <option key={n} value={n}>{n === 10 ? t("reviewsPrivate.score10") : n === 0 ? t("reviewsPrivate.score0") : String(n)}</option>)}</select></Field>
+          <Field label={t("reviewsPrivate.noteLabel")} htmlFor="privateNote"><textarea id="privateNote" name="privateNote" rows={2} maxLength={1000} className="input" /></Field>
+        </fieldset>
+        <p className="text-xs text-slate-600">{sealed ? t("reviewsPrivate.blindSealed", { name: otherName }) : t("reviewsPrivate.blind", { name: otherName })}</p>
         <button className="btn-primary" disabled={a.busy}>{a.busy ? t("contracts.posting") : t("contracts.postReview")}</button>
       </form>
     </Panel>
+  );
+}
+
+export function ReplyToReview({ reviewId }: { reviewId: string }) {
+  const { t } = useT();
+  const a = useAction(); const [open, setOpen] = useState(false);
+  if (!open) return <button type="button" className="text-sm font-semibold text-brand underline underline-offset-2" onClick={() => setOpen(true)}>{t("reviewsPage.replyButton")}</button>;
+  return (
+    <form className="space-y-2" onSubmit={(ev) => { ev.preventDefault(); const reply = String(new FormData(ev.currentTarget).get("reply") ?? ""); a.run(() => api(`/api/reviews/${reviewId}/reply`, { body: { reply } })); }}>
+      {a.error && <Alert>{a.error}</Alert>}
+      <label htmlFor={`reply-${reviewId}`} className="label">{t("reviewsPage.replyFieldLabel")}</label>
+      <textarea id={`reply-${reviewId}`} name="reply" rows={3} minLength={2} maxLength={1000} required className="input" />
+      <p className="text-xs text-slate-600">{t("reviewsPage.replyHint")}</p>
+      <div className="flex gap-2"><button className="btn-primary min-h-[36px] py-1" disabled={a.busy}>{t("reviewsPage.replyPost")}</button><button type="button" className="btn-secondary min-h-[36px] py-1" onClick={() => setOpen(false)}>{t("common.cancel")}</button></div>
+    </form>
   );
 }
 
