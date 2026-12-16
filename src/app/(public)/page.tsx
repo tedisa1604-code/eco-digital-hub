@@ -48,7 +48,7 @@ export default async function Home() {
       {/* Lets Google show the site name, logo and a search box for it. */}
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "Organization", "@id": `${site}/#org`, name: "Eco Digital Hub", url: `${site}/`, logo: `${site}/icon.svg` },
-        { "@type": "WebSite", name: "Eco Digital Hub", url: `${site}/`, inLanguage: ["en", "am", "ti"], publisher: { "@id": `${site}/#org` },
+        { "@type": "WebSite", name: "Eco Digital Hub", url: `${site}/`, inLanguage: ["en", "am", "ti", "om"], publisher: { "@id": `${site}/#org` },
           potentialAction: { "@type": "SearchAction", target: `${site}/freelancers?q={search_term_string}`, "query-input": "required name=search_term_string" } },
       ] }} />
       {/* Hero */}

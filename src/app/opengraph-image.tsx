@@ -14,7 +14,7 @@ export default function OgImage() {
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, maxWidth: 950 }}>Hire skilled freelancers. Find meaningful work.</div>
-        <div style={{ fontSize: 32, color: "#DDF5ED" }}>Ethiopia's marketplace for digital talent · English · Amharic · Tigrinya</div>
+        <div style={{ fontSize: 32, color: "#DDF5ED" }}>Ethiopia's marketplace for digital talent · English · Amharic · Tigrinya · Afaan Oromoo</div>
       </div>
       <div style={{ display: "flex", height: 12, width: 260, background: "#E9B44C", borderRadius: 6 }} />
     </div>,

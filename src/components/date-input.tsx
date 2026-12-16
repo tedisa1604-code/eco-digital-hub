@@ -7,7 +7,7 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "value" 
   value?: string; defaultValue?: string; onValueChange?: (v: string) => void;
 };
 
-/** Native date picker (Gregorian, as browsers provide) that also shows the chosen day in the Ethiopian calendar for Amharic and Tigrinya. */
+/** Native date picker (Gregorian, as browsers provide) that also shows the chosen day in the Ethiopian calendar for Amharic, Tigrinya and Oromo. */
 export function DateInput({ value, defaultValue, onValueChange, className = "input", ...rest }: Props) {
   const { locale } = useT();
   const [inner, setInner] = useState(defaultValue ?? "");

@@ -427,8 +427,8 @@
     "trust1Body": "ካብ ሓቀኛ ክፍሊት ዝመጹ ባጃት",
     "trust2Title": "ባንክን ቴሌብርን",
     "trust2Body": "ብናይ ሃገር ውሽጢ መንገዲ ክፈሉ",
-    "trust3Title": "3 ቋንቋታት",
-    "trust3Body": "English, አማርኛ, ትግርኛ",
+    "trust3Title": "4 ቋንቋታት",
+    "trust3Body": "English, አማርኛ, ትግርኛ, Afaan Oromoo",
     "andMore": "ካልኦትን…"
   },
   "jobs": {
@@ -1174,7 +1174,12 @@
     "title": "መፍለጢታት",
     "markAll": "ኩሉ ከም ዝተነበበ ምልክት ግበር",
     "unread": "ዘይተነበቡ፦",
-    "empty": "ክሳብ ሕጂ መፍለጢ የለን"
+    "empty": "ክሳብ ሕጂ መፍለጢ የለን",
+    "unreadHeading": "ዘይተነበቡ ({n})",
+    "readHeading": "ዝተነበቡ",
+    "newBadge": "ሓድሽ",
+    "markRead": "ከም ዝተነበበ ምልክት ግበር",
+    "allCaughtUp": "ኩሉ ኣንቢብኩም ኢኹም።"
   },
   "security": {
     "title": "ድሕነት ሕሳብ",
@@ -1948,7 +1953,8 @@
     "draftNotice": "ብክኢላ ሕጊ ዝግምገም ዘሎ ንድፊ። እዚ ጽሑፍ ብብቑዕ ክኢላ ሕጊ ይግምገም ስለ ዘሎ ቅድሚ መወዳእታ ሕትመት ክቕየር ይኽእል።",
     "summaryTitle": "ጽማቕ",
     "summaryNotice": "እዚ ሓጺር ጽማቕ እዩ። ኣብ ታሕቲ ዘሎ ምሉእ እንግሊዝኛ ጽሑፍ እቲ ኣሳሪ ቅዳሕ እዩ።",
-    "readEnglish": "ምሉእ ጽሑፍ ኣንብቡ (እንግሊዝኛ) ↓"
+    "readEnglish": "ምሉእ ጽሑፍ ኣንብቡ (እንግሊዝኛ) ↓",
+    "englishOnly": "እዚ ሰነድ ንግዚኡ ብእንግሊዝኛ ጥራይ ይርከብ። ኣብ ታሕቲ ዘሎ ናይ እንግሊዝኛ ጽሑፍ እዩ ዝሰርሕ።"
   },
   "share": {
     "label": "ኣካፍል",

@@ -2,12 +2,13 @@ import type { MetadataRoute } from "next";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { LEGAL_SLUGS } from "@/lib/legal";
+import { LOCALES } from "@/i18n/config";
 import { listPublicAgencies } from "@/lib/agencies";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 const base = () => (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
-const langs = (url: string) => ({ languages: { en: `${url}?lang=en`, am: `${url}?lang=am`, ti: `${url}?lang=ti` } });
+const langs = (url: string) => ({ languages: Object.fromEntries(LOCALES.map((l) => [l, `${url}?lang=${l}`])) });
 
 /** Public pages, open jobs, and freelancers who allow search engines. Private areas are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

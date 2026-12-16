@@ -1,3 +1,4 @@
+import { LOCALES, LOCALE_NAMES } from "@/i18n/config";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
@@ -42,7 +43,7 @@ export default async function AdminSystem() {
       <p className="text-sm">{t("adminSystem.backupBody")}</p>
       <a href="/api/admin/backup" className="btn-secondary inline-flex no-underline">{t("adminSystem.backupDownload")}</a></section>
     <section className="card p-5"><h2 className="mb-3 text-lg">{t("adminSystem.languages")}</h2>
-      <ul className="grid gap-3 sm:grid-cols-4 text-sm">{["en", "am", "ti", null].map((l) => <li key={String(l)} className="rounded-lg bg-canvas p-3"><p className="text-slate-500">{l ? ({ en: "English", am: "አማርኛ", ti: "ትግርኛ" } as Record<string, string>)[l] : t("adminSystem.langUnset")}</p>
+      <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6 text-sm">{[...LOCALES, null].map((l) => <li key={String(l)} className="rounded-lg bg-canvas p-3"><p className="text-slate-500">{l ? LOCALE_NAMES[l] : t("adminSystem.langUnset")}</p>
         <p className="text-xl font-bold text-navy">{langs.find((x) => x.lang === l)?.n ?? 0}</p></li>)}</ul></section>
     <section className="card space-y-3 p-5"><h2 className="text-lg">{t("adminSystem.security")}</h2>
       <p className="text-sm">{t("adminSystem.failed24", { n: failed24.n })}</p>

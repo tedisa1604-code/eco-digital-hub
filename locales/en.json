@@ -427,8 +427,8 @@
     "trust1Body": "Badges from real payments",
     "trust2Title": "Bank & telebirr",
     "trust2Body": "Pay the local way",
-    "trust3Title": "3 languages",
-    "trust3Body": "English, አማርኛ, ትግርኛ",
+    "trust3Title": "4 languages",
+    "trust3Body": "English, አማርኛ, ትግርኛ, Afaan Oromoo",
     "andMore": "And more…"
   },
   "jobs": {
@@ -1174,7 +1174,12 @@
     "title": "Notifications",
     "markAll": "Mark all as read",
     "unread": "Unread:",
-    "empty": "No notifications yet"
+    "empty": "No notifications yet",
+    "unreadHeading": "Unread ({n})",
+    "readHeading": "Read",
+    "newBadge": "New",
+    "markRead": "Mark as read",
+    "allCaughtUp": "You're all caught up."
   },
   "security": {
     "title": "Account security",
@@ -1948,7 +1953,8 @@
     "draftNotice": "Draft under legal review. This text is being reviewed by a qualified lawyer and may change before final publication.",
     "summaryTitle": "Summary",
     "summaryNotice": "This is a short summary. The full English text below is the binding version.",
-    "readEnglish": "Read the full text (English) ↓"
+    "readEnglish": "Read the full text (English) ↓",
+    "englishOnly": "This document is available in English only for now. The English text below applies."
   },
   "share": {
     "label": "Share",

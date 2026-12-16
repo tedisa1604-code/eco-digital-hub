@@ -4,27 +4,30 @@ import { Agent, PW, pool, registerVerified } from "./helpers";
 import en from "../locales/en.json";
 import am from "../locales/am.json";
 import ti from "../locales/ti.json";
+import om from "../locales/om.json";
 
-const M = { en, am, ti } as const;
+const M = { en, am, ti, om } as const;
+/** React escapes apostrophes and ampersands in HTML; Oromo text uses apostrophes (e.g. "baay'ee"). */
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;");
 const langOf = (html: string) => html.match(/<html[^>]*\slang="([a-z]+)"/)?.[1];
 
 describe("Public pages in each language", () => {
-  for (const l of ["en", "am", "ti"] as const) {
+  for (const l of ["en", "am", "ti", "om"] as const) {
     it(`renders the home page in ${l}`, async () => {
       const a = new Agent(); a.lang = l;
       const r = await a.get("/");
       expect(r.status).toBe(200);
       expect(langOf(r.data)).toBe(l);
-      expect(r.data).toContain(M[l].nav.findWork);
-      expect(r.data).toContain(M[l].home.faqTitle);
-      for (const x of ["en", "am", "ti"]) expect(r.data).toMatch(new RegExp(`hreflang="${x}" href="[^"]*\\?lang=${x}"`, "i"));
+      expect(r.data).toContain(esc(M[l].nav.findWork));
+      expect(r.data).toContain(esc(M[l].home.faqTitle));
+      for (const x of ["en", "am", "ti", "om"]) expect(r.data).toMatch(new RegExp(`hreflang="${x}" href="[^"]*\\?lang=${x}"`, "i"));
     });
     it(`renders log in, sign up, jobs and talent pages in ${l}`, async () => {
       const a = new Agent(); a.lang = l;
-      expect((await a.get("/login")).data).toContain(M[l].auth.loginTitle);
-      expect((await a.get("/register")).data).toContain(M[l].auth.joinTitle);
-      expect((await a.get("/jobs")).data).toContain(M[l].jobs.filtersLabel);
-      expect((await a.get("/freelancers")).data).toContain(M[l].talent.filtersLabel);
+      expect((await a.get("/login")).data).toContain(esc(M[l].auth.loginTitle));
+      expect((await a.get("/register")).data).toContain(esc(M[l].auth.joinTitle));
+      expect((await a.get("/jobs")).data).toContain(esc(M[l].jobs.filtersLabel));
+      expect((await a.get("/freelancers")).data).toContain(esc(M[l].talent.filtersLabel));
     });
   }
   it("?lang= switches the page and sets the cookie for visitors", async () => {
@@ -85,7 +88,7 @@ describe("Saved language preference", () => {
 
 describe("Messages from the server", () => {
   it("translates API errors for the visitor's language", async () => {
-    for (const l of ["en", "am", "ti"] as const) {
+    for (const l of ["en", "am", "ti", "om"] as const) {
       const a = new Agent(); a.lang = l;
       const r = await a.post("/api/auth/login", { email: `nobody-${l}-${Date.now()}@test.example`, password: "WrongPassw0rd!" });
       expect(r.status).toBe(401);

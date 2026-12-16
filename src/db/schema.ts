@@ -33,7 +33,7 @@ export const withdrawalStatusEnum = pgEnum("withdrawal_status", ["requested", "a
 export const disputeStatusEnum = pgEnum("dispute_status", ["open", "under_review", "resolved", "closed"]);
 export const verificationStatusEnum = pgEnum("verification_status", ["pending", "approved", "rejected"]);
 export const ticketStatusEnum = pgEnum("ticket_status", ["open", "in_progress", "resolved", "closed"]);
-export const languageEnum = pgEnum("language", ["en", "am", "ti"]);
+export const languageEnum = pgEnum("language", ["en", "am", "ti", "om"]);
 export const authTokenTypeEnum = pgEnum("auth_token_type", ["email_verification", "password_reset"]);
 
 const ts = {

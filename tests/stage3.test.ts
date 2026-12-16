@@ -117,6 +117,11 @@ describe("Ethiopian calendar", () => {
     await client.a.patch("/api/me/language", { language: "ti" });
     r = await client.a.get(`/dashboard/contracts/${id}`);
     expect(r.data).toContain("ታሕሳስ 12፣ 2019 ዓ.ም.");
+    expect((await client.a.patch("/api/me/language", { language: "om" })).status).toBe(200);
+    r = await client.a.get(`/dashboard/contracts/${id}`);
+    expect(r.data).toContain("1 Fulbaana 2019"); // Oromo: Ethiopian calendar with Oromo month names
+    expect(r.data).toContain("12 Muddee 2019");
+    expect((await pool.query("select preferred_language from users where id=$1", [client.id])).rows[0].preferred_language).toBe("om");
     await client.a.patch("/api/me/language", { language: "en" });
     r = await client.a.get(`/dashboard/contracts/${id}`);
     expect(r.data).toContain("21 December 2026");

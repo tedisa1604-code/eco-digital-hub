@@ -1,8 +1,9 @@
-/** Static checks on the translation files: same keys, nothing empty, placeholders intact, no English left in am/ti. */
+/** Static checks on the translation files: same keys, nothing empty, placeholders intact, no English left in am/ti/om. */
 import { describe, it, expect } from "vitest";
 import en from "../locales/en.json";
 import am from "../locales/am.json";
 import ti from "../locales/ti.json";
+import om from "../locales/om.json";
 
 type D = { [k: string]: string | D };
 const flat = (d: D, p = "", o: Record<string, string> = {}) => { for (const [k, v] of Object.entries(d)) typeof v === "object" ? flat(v, p + k + ".", o) : (o[p + k] = v); return o; };
@@ -10,9 +11,9 @@ const E = flat(en as D);
 const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
 const ETHIOPIC = /[ሀ-፿]/;
 // Strings that are legitimately the same in every language (brand, codes, symbols).
-const SAME_OK = new Set(["brand.name", "admin.ip", "jobs.band.50plus", "portfolioPage.linkHint", "onboarding.stepOf", "common.perHour"]);
+const SAME_OK = new Set(["brand.name", "admin.ip", "jobs.band.50plus", "portfolioPage.linkHint", "onboarding.stepOf", "common.perHour", "home.trust3Body", "payouts.m_telebirr"]);
 
-describe.each([["am", am], ["ti", ti]] as const)("%s translation", (_l, dict) => {
+describe.each([["am", am], ["ti", ti], ["om", om]] as const)("%s translation", (_l, dict) => {
   const T = flat(dict as D);
   it("has exactly the English keys", () => {
     expect(Object.keys(T).filter((k) => !(k in E))).toEqual([]);
@@ -21,8 +22,9 @@ describe.each([["am", am], ["ti", ti]] as const)("%s translation", (_l, dict) =>
   it("has no empty values and keeps every {placeholder}", () => {
     for (const k of Object.keys(E)) { expect(T[k].trim(), k).not.toBe(""); expect(ph(T[k]), k).toBe(ph(E[k])); }
   });
-  it("is written in Ge'ez script (no untranslated English)", () => {
-    const untranslated = Object.keys(E).filter((k) => !SAME_OK.has(k) && /[a-z]{3,}/i.test(E[k]) && !ETHIOPIC.test(T[k]));
+  it("has no untranslated English", () => {
+    // Amharic and Tigrinya must be in Ge'ez script; Oromo is written in Latin script, so it must simply differ from the English.
+    const untranslated = Object.keys(E).filter((k) => !SAME_OK.has(k) && /[a-z]{3,}/i.test(E[k]) && (_l === "om" ? T[k] === E[k] : !ETHIOPIC.test(T[k])));
     expect(untranslated).toEqual([]);
   });
 });

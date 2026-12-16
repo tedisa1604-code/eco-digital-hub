@@ -6,6 +6,7 @@ import { MobileMenu } from "./mobile-menu";
 import { LogoutButton } from "./logout-button";
 import { LanguageSelect } from "./language-select";
 import { NavLinks } from "./nav-links";
+import { getLocale } from "@/i18n/server";
 
 export async function Header() {
   const [user, t] = await Promise.all([getCurrentUser(), getT()]);
@@ -14,6 +15,9 @@ export async function Header() {
     { href: "/", label: t("nav.home") }, { href: "/freelancers", label: t("nav.findTalent") }, { href: "/jobs", label: t("nav.findWork") },
     { href: "/categories", label: t("nav.categories") }, { href: "/about", label: t("nav.about") }, { href: "/pricing", label: t("nav.pricing") }, { href: "/contact", label: t("nav.contact") },
   ];
+  // Oromo menu labels are much longer than the header's 1280px width allows on one line, so Oromo always uses the menu button.
+  const long = (await getLocale()) === "om";
+  const [show, hide, flex] = long ? ["hidden", "", "hidden"] : ["hidden xl:block", "xl:hidden", "hidden items-center gap-2 xl:flex"];
   return (
     <>
     {process.env.PREVIEW_MODE === "true" && <div className="bg-gold px-4 py-2 text-center text-sm font-medium text-navy">{t("preview.banner")}</div>}
@@ -21,10 +25,10 @@ export async function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>
       <div className="container-page flex h-[72px] items-center justify-between gap-2 sm:gap-4">
         <Link href="/" aria-label={t("nav.homeAria")}><Logo /></Link>
-        <nav aria-label={t("nav.main")} className="hidden xl:block">
+        <nav aria-label={t("nav.main")} className={show}>
           <NavLinks nav={nav} />
         </nav>
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className={flex}>
           <LanguageSelect compact />
           {user ? (<>
             <Link href={dash!} className="btn-secondary whitespace-nowrap no-underline">{t("common.dashboard")}</Link>
@@ -34,7 +38,7 @@ export async function Header() {
             <Link href="/register" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-brand px-5 font-semibold text-white no-underline hover:bg-brand-dark">{t("nav.signUp")}</Link>
           </>)}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden">
+        <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${hide}`}>
           <LanguageSelect compact />
           <MobileMenu nav={nav} loggedIn={!!user} dashHref={dash} />
         </div>

@@ -106,3 +106,21 @@ describe("Agency list, sitemap and 404", () => {
     expect(r.data).toMatch(/noindex/);
   });
 });
+
+describe("Notifications page", () => {
+  it("shows unread and read notifications in separate, labelled groups and marks one as read", async () => {
+    await pool.query("delete from notifications where user_id=$1", [fl.id]);
+    const ids = (await pool.query(`insert into notifications (user_id, type, title, body) values ($1,'test','Unread one ${run}','x'),($1,'test','Old one ${run}','y') returning id`, [fl.id])).rows.map((r) => r.id as string);
+    await pool.query("update notifications set read_at=now() where id=$1", [ids[1]]);
+    let html = (await fl.a.get("/dashboard/notifications")).data as string;
+    const unreadAt = html.indexOf("Unread (1)"), readAt = html.indexOf(">Read<");
+    expect(unreadAt).toBeGreaterThan(-1); expect(readAt).toBeGreaterThan(unreadAt);
+    expect(html.indexOf(`Unread one ${run}`)).toBeLessThan(readAt);
+    expect(html.indexOf(`Old one ${run}`)).toBeGreaterThan(readAt);
+    expect(html).toContain(">New<");
+    expect((await fl.a.post("/api/notifications", { ids: [ids[0]] })).status).toBe(200);
+    html = (await fl.a.get("/dashboard/notifications")).data as string;
+    expect(html).toContain("Unread (0)");
+    expect(html).toContain("You&#x27;re all caught up.");
+  });
+});

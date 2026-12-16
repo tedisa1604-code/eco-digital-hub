@@ -20,6 +20,7 @@ export default async function LegalPage({ params }: P) {
     <h1 className="text-3xl">{sum?.title ?? en.title}</h1>
     <p className="mt-2 text-sm text-slate-500">{t("legal.updated", { date: formatDate(LEGAL_UPDATED, locale) })}</p>
     <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{t("legal.draftNotice")}</p>
+    {!sum && locale !== "en" && <p className="mt-4 rounded-lg bg-brand-light p-4 text-sm text-navy">{t("legal.englishOnly")}</p>}
     {sum && <section className="card mt-6 space-y-3 p-6" aria-labelledby="sum-h">
       <h2 id="sum-h" className="text-xl">{t("legal.summaryTitle")}</h2>
       <ul className="list-disc space-y-2 pl-5">{sum.points.map((p, i) => <li key={i}>{p}</li>)}</ul>

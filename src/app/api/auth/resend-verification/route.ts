@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -13,7 +14,7 @@ import { DEFAULT_LOCALE } from "@/i18n/config";
  */
 export const POST = handler(async (req) => {
   const me = await getCurrentUser();
-  let target: { id: string; email: string; lang: "en" | "am" | "ti" | null; verified: boolean } | null = null;
+  let target: { id: string; email: string; lang: Locale | null; verified: boolean } | null = null;
   if (me) {
     target = { id: me.id, email: me.email, lang: me.preferredLanguage, verified: false };
     const [v] = await db.select({ at: schema.users.emailVerifiedAt }).from(schema.users).where(eq(schema.users.id, me.id));
