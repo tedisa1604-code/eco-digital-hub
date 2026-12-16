@@ -7,8 +7,8 @@ import { useT } from "@/i18n/client";
 
 const DURATIONS = [7, 14, 30, 90, 180, 365];
 
-export function SubmitProposal({ jobId, currency, hourly, feePercent, questions, portfolio, suggested }: {
-  jobId: string; currency: string; hourly: boolean; feePercent: number; questions: string[]; portfolio: { id: string; title: string }[]; suggested: string;
+export function SubmitProposal({ jobId, currency, hourly, feePercent, questions, portfolio, suggested, agencyName = null }: {
+  jobId: string; currency: string; hourly: boolean; feePercent: number; questions: string[]; portfolio: { id: string; title: string }[]; suggested: string; agencyName?: string | null;
 }) {
   const { t } = useT();
   const [bid, setBid] = useState(suggested);
@@ -21,7 +21,7 @@ export function SubmitProposal({ jobId, currency, hourly, feePercent, questions,
       e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setError(null); setFe({});
       try {
         await api(`/api/jobs/${jobId}/proposals`, { body: { bidAmount: bid, deliveryDays: Number(f.get("duration")), coverLetter: f.get("coverLetter"),
-          answers: questions.map((_, i) => f.get(`q${i}`) ?? ""), portfolioIds: f.getAll("portfolioIds") } });
+          answers: questions.map((_, i) => f.get(`q${i}`) ?? ""), portfolioIds: f.getAll("portfolioIds"), asAgency: f.get("asAgency") === "on" } });
         location.href = "/dashboard/freelancer/proposals?sent=1";
       } catch (er) { if (er instanceof ApiError) { setError(er.message); setFe(er.fields ?? {}); } else setError(t("common.networkError")); setBusy(false); window.scrollTo({ top: 0, behavior: "smooth" }); }
     }}>
@@ -62,6 +62,9 @@ export function SubmitProposal({ jobId, currency, hourly, feePercent, questions,
               <div className="grid gap-2 sm:grid-cols-2">{portfolio.map((p) => (
                 <label key={p.id} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm"><input type="checkbox" name="portfolioIds" value={p.id} className="h-4 w-4 accent-brand" />{p.title}</label>))}</div>
             </fieldset>)}
+          {agencyName && <label className="flex items-start gap-3 rounded-lg border border-brand/30 bg-brand-light p-3 text-sm">
+            <input type="checkbox" name="asAgency" className="mt-0.5 h-4 w-4 accent-brand" />
+            <span><strong className="text-navy">{t("agency.sendAs", { name: agencyName })}</strong><span className="block text-xs text-slate-600">{t("agency.sendAsHint")}</span></span></label>}
         </div>
       </section>
 

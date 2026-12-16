@@ -44,6 +44,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       { href: "/dashboard/reviews", label: t("dashNav.reviews") },
       { href: "/dashboard/payments", label: t("dashNav.payments") },
       { href: "/dashboard/payouts", label: t("dashNav.payouts") },
+      { href: "/dashboard/agency", label: t("dashNav.agency") },
     ] },
   ];
   const accountLinks = [

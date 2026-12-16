@@ -57,7 +57,7 @@ export function AttachmentManager({ jobId, items: init }: { jobId: string; items
   </div>);
 }
 
-type P = { id: string; status: string; bidAmount: string; currency: string; deliveryDays: number; coverLetter: string; answers: string[]; createdAt: string;
+type P = { agency?: { id: string | null; name: string | null; verifiedAt: string | Date | null } | null; id: string; status: string; bidAmount: string; currency: string; deliveryDays: number; coverLetter: string; answers: string[]; createdAt: string;
   freelancer: { id: string; fullName: string; country: string | null; avatarUrl: string | null; title: string | null; headline?: string | null; verifiedAt: string | null } };
 
 export function ProposalPipeline({ proposals, questions, jobId, hiring }: { proposals: P[]; questions: string[]; jobId: string; hiring: boolean }) {
@@ -93,7 +93,8 @@ export function ProposalPipeline({ proposals, questions, jobId, hiring }: { prop
           <div className="flex items-center gap-3">
             <Avatar name={p.freelancer.fullName} url={p.freelancer.avatarUrl} />
             <div><a href={`/freelancers/${p.freelancer.id}`} className="font-semibold text-navy">{p.freelancer.fullName}</a>{p.freelancer.verifiedAt && <span className="badge ml-2 bg-brand-light text-brand-dark">{t("talent.verified")}</span>}
-              <p className="text-sm">{p.freelancer.headline || p.freelancer.title} · {p.freelancer.country}</p></div>
+              <p className="text-sm">{p.freelancer.headline || p.freelancer.title} · {p.freelancer.country}</p>
+              {p.agency?.id && <p className="text-xs"><span className="badge bg-gold/25 text-navy">{t("agency.badge")}</span> <a href={`/agencies/${p.agency.id}`} className="font-semibold text-brand">{p.agency.name}</a>{p.agency.verifiedAt && " ✔"}</p>}</div>
           </div>
           <div className="text-sm sm:text-right"><p className="font-semibold text-navy">{formatMoney(p.bidAmount, p.currency)} · {t("job.days", { n: p.deliveryDays })}</p>
             <StatusBadge status={p.status} label={t(`labels.proposalStatus.${p.status}`)} /></div>

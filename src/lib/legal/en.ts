@@ -36,7 +36,7 @@ Using the Platform to browse, create a profile, post jobs and send proposals is 
 - Clients pay through the methods offered on the contract page. Today these are bank or telebirr transfers to the accounts listed on that page, followed by uploading the transfer receipt, and, when enabled, online card or mobile-money checkout through Chapa.
 - A transfer is only marked as paid after an Eco Digital Hub administrator has checked it against the receiving account, or after Chapa confirms it to our server. Until then it is shown as waiting for review. Never treat a payment as complete because of a screenshot alone.
 - Send money only to the accounts shown on the Platform. We will never ask you by phone, SMS, Telegram or email to pay into a different account. Report any such request to us.
-- Payments to Freelancers are currently arranged by our team after the Client has approved the work. The Freelancer's Payments page shows confirmed earnings and payments waiting for review.
+- A Freelancer's share of a confirmed payment becomes available to withdraw after the Client approves the work. The Freelancer requests a payout to a bank or telebirr account in their own name, and our team sends it and records the transaction reference. Details are in the Payment Policy.
 - Clients and Freelancers must not ask for or make payments outside the Platform for work found on the Platform. This protects both sides and keeps records for disputes and taxes.
 - Each user is responsible for their own taxes, including any income tax or VAT due on the services they provide or buy.
 
@@ -282,5 +282,154 @@ Both parties are notified of the decision. Our decision is final for payments re
 
 ## 6. Misuse
 Opening disputes in bad faith, or giving false evidence, breaks the Terms of Service and can lead to account suspension.`,
+  },
+  "payment-policy": {
+    title: "Payment Policy",
+    body: `This policy explains how money moves on Eco Digital Hub: how Clients pay, when a payment counts as received, how Freelancers withdraw their earnings, and what fees apply. It is part of the Terms of Service.
+
+## 1. Currencies
+Contracts are priced in Ethiopian birr (ETB) by default. Some contracts may be priced in US dollars (USD) where a payment method for that currency is shown. Every amount on the Platform shows its currency.
+
+## 2. How Clients pay
+- Bank or telebirr transfer: the contract page lists Eco Digital Hub's receiving accounts. The Client transfers the amount shown and uploads the transfer receipt with its transaction reference.
+- Online checkout through Chapa (card or mobile money), when it is switched on.
+- Pay only into the accounts shown on the Platform. Our staff will never ask you to pay into a different account by phone, SMS, Telegram or email.
+
+## 3. When a payment counts as received
+- A transfer is marked as paid only after an Eco Digital Hub administrator has found the money in the receiving account and matched the reference, or after Chapa confirms the payment to our server. A screenshot alone is never proof of payment.
+- If a transfer cannot be found, the payment is rejected and the Client is told why. Nothing is charged by us for a rejected payment.
+- Every confirmed payment has a receipt that the Client, the Freelancer and our administrators can open from the Payments page.
+
+## 4. Fees
+- The Client pays a service fee on top of the work amount, and the Freelancer pays a service fee out of the work amount. At the time of writing these are 3% (Client) and 5% (Freelancer); the current rates are always on the Pricing page.
+- Before paying, the Client sees the work amount, the Client fee and the total. The Freelancer's statement shows the fee and the amount they receive.
+- We give at least 30 days' notice of a fee change on the Pricing page. A change never affects a payment already made.
+
+## 5. When Freelancers can withdraw
+- The Freelancer's share of a confirmed payment becomes available once the Client approves the work: the milestone it paid for, or the whole contract for payments that are not tied to a milestone.
+- Until then the Payouts page shows it as "waiting for approval". If a dispute is opened, the money stays where it is until the dispute is decided.
+
+## 6. Payouts
+- The Freelancer requests a payout from the Payouts page to a bank account or telebirr number in their own name. We check the name before sending.
+- The minimum payout is 100 ETB (or 5 USD). Only one payout request per currency can be open at a time, and a request can never be larger than the available balance.
+- An administrator sends the money and records the bank or telebirr transaction reference, which the Freelancer sees on the Payouts page. We aim to send payouts within 3 working days of the request.
+- If we cannot send a payout (for example the account name does not match), the request is rejected with a reason and the money returns to the available balance.
+- Agency contracts are paid to the agency's owner, who is responsible for paying their team.
+
+## 7. Refunds
+Refunds are covered by the Refund Policy and the Disputes and Refunds Policy.
+
+## 8. Payments outside the Platform
+Asking for or making payments outside the Platform for work found on the Platform is not allowed. It removes the records that protect both sides in a dispute and can lead to account suspension.
+
+## 9. Records and taxes
+We keep payment and payout records for as long as Ethiopian law requires. Each user is responsible for their own taxes, including any income tax or VAT on the services they provide or buy. Our receipts are not tax invoices.
+
+## 10. Regulatory note
+How a marketplace may receive and pass on payments in Ethiopia is regulated. This policy describes how the Platform works today and will be updated if the law or our licensing requires a different arrangement.`,
+  },
+  "refund-policy": {
+    title: "Refund Policy",
+    body: `This policy explains when a Client can get money back. Disputes themselves are handled under the Disputes and Refunds Policy, which this policy follows.
+
+## 1. When a refund is possible
+- The Freelancer did not deliver the agreed work.
+- The delivered work clearly does not match the agreed scope, and it was not fixed after a reasonable request.
+- The contract was cancelled before any work was delivered, by agreement of both sides or by our decision in a dispute.
+- A payment was taken twice or for the wrong amount because of an error.
+
+## 2. When a refund is not possible
+- Work the Client has already approved, except in cases of fraud.
+- A payment that was rejected after review was never accepted by us, so there is nothing to refund on the Platform. Contact the bank or wallet you used if the money left your account.
+- Charges made by your own bank, card issuer or mobile-money provider.
+
+## 3. How to ask
+Talk to the Freelancer first through the contract's messages. If you cannot agree, open a dispute from the contract page and explain what went wrong, with evidence. Do not reverse a card or mobile-money payment without first contacting us; it slows everything down.
+
+## 4. How refunds are paid
+- Approved refunds are sent back to the account the payment came from, or another account in the Client's name, by bank or telebirr transfer (or back through Chapa for Chapa payments).
+- The Client service fee is refunded in proportion to the refunded work amount.
+- The refund and its transaction reference appear on both parties' Payments pages, and the payment's receipt shows that it was refunded.
+- We aim to send approved refunds within 10 working days of the decision.
+
+## 5. Partial refunds
+When part of the work was delivered and useful, a refund may cover only the undelivered part. The decision explains how the amount was worked out.`,
+  },
+  "freelancer-agreement": {
+    title: "Freelancer Agreement",
+    body: `This agreement applies to everyone who offers services on Eco Digital Hub as a Freelancer, including the owners and members of agencies. It adds to the Terms of Service.
+
+## 1. You work independently
+You are an independent professional, not an employee or agent of Eco Digital Hub or of your Clients. You decide how, when and where you do the work, within what you agree with the Client. You are responsible for your own tools, taxes, licences and insurance.
+
+## 2. Your profile and proposals
+- Your name, photo, skills, experience, portfolio and reviews must be true and your own. Do not show other people's work as yours.
+- Send proposals only for work you can do, by the time you promise, at the price you quote.
+
+## 3. Contracts
+- A contract starts when you accept the Client's offer. Its scope, price, milestones and deadline are what you agreed on the Platform.
+- Deliver the work through the contract page so the Client can approve it or ask for specific changes. Keep the Client informed of problems early.
+- Do not start work outside the agreed scope without agreeing it in the contract first.
+
+## 4. Getting paid
+- You are paid only for work under a contract on the Platform. Your share becomes available to withdraw after the Client approves the work, as set out in the Payment Policy.
+- The Freelancer service fee is deducted from each payment. The current rate is on the Pricing page.
+- Request payouts only to a bank account or telebirr number in your own name.
+
+## 5. Ownership of work
+Unless the contract says otherwise, ownership of the work you deliver passes to the Client when the Client has paid for it in full. Until then it stays yours. You may show the work in your portfolio only if the Client agrees or the contract allows it. Do not deliver work that copies someone else's without permission.
+
+## 6. Confidentiality
+Keep the Client's private information, files and business details confidential, during and after the contract. Use them only to do the work.
+
+## 7. Agencies
+- An agency owner signs contracts on behalf of the agency, receives the payments and is responsible to the Client for the work, whoever on the team does it.
+- The owner is responsible for paying team members and for the agreements between them. Eco Digital Hub is not a party to those agreements.
+- Team members must follow this agreement and the Community Guidelines when working on agency contracts.
+
+## 8. Staying on the Platform
+Do not ask Clients you met on the Platform to pay or contract outside it for work found here. Do not share contact details in proposals to move work off the Platform.
+
+## 9. Reviews and disputes
+Reviews can only be left after a completed contract with a confirmed payment. Never offer anything for a review. If a disagreement cannot be solved, follow the Disputes and Refunds Policy.
+
+## 10. Ending this agreement
+You can close your account at any time from the Security page once your contracts are finished. We may suspend or close accounts that break the Terms or this agreement, as the Terms describe.`,
+  },
+  "client-agreement": {
+    title: "Client Agreement",
+    body: `This agreement applies to everyone who hires on Eco Digital Hub as a Client, whether as an individual or for an organisation. It adds to the Terms of Service.
+
+## 1. Posting jobs
+- Describe real work honestly: what you need, the budget, the timeline and where the work is done (remote, on-site or hybrid). Do not post fake jobs, jobs that ask Freelancers to pay you, or unlawful work.
+- If you hire for an organisation, you confirm you are allowed to act for it.
+
+## 2. Choosing and hiring
+- Compare proposals, profiles, portfolios and reviews. You may message Freelancers and schedule interviews through the Platform.
+- When you send an offer and the Freelancer accepts it, a contract is formed between you and the Freelancer (or the agency, for agency proposals). Eco Digital Hub is not a party to that contract.
+- With an agency, the contract is with the agency's owner, who may assign the work to a member of their team. You will see who is assigned.
+
+## 3. Paying
+- Pay only through the contract page, using the methods and accounts shown there. Before paying you see the work amount, the Client service fee and the total.
+- A payment counts only once it is confirmed, as explained in the Payment Policy.
+
+## 4. Reviewing work
+- Review submitted work promptly. Approve it if it meets the agreed scope, or ask for specific changes. Approving releases the Freelancer's share of the payment for withdrawal.
+- Do not use delivered work you have not paid for.
+
+## 5. Ownership of work
+Unless the contract says otherwise, you own the work when you have paid for it in full. Give the Freelancer what they need to do the job, and only material you have the right to share.
+
+## 6. Staying on the Platform
+Do not pay or contract outside the Platform for work found here, and do not ask Freelancers to.
+
+## 7. Treating Freelancers fairly
+Be respectful and clear. Do not ask for free sample work beyond a reasonable short test. Leave honest reviews; never threaten a bad review to get extra work.
+
+## 8. Refunds and disputes
+If something goes wrong, talk to the Freelancer first. If you cannot agree, open a dispute; refunds follow the Refund Policy and the Disputes and Refunds Policy.
+
+## 9. Ending this agreement
+You can close your account from the Security page once your contracts are finished. We may suspend or close accounts that break the Terms or this agreement.`,
   },
 };

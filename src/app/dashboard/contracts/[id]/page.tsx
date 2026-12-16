@@ -40,6 +40,9 @@ export default async function ContractPage({ params, searchParams }: { params: P
   const pendingSubmission = submissions.find((s) => s.status === "submitted");
   const approvedHours = submissions.filter((s) => s.status === "approved" && s.hours).reduce((t, s) => t + Number(s.hours), 0);
   const openDispute = disputes.find((x) => ["open", "under_review"].includes(x.status));
+  // Agency contract: which agency, and which team member is doing the work.
+  const [agencyInfo] = c.agencyId ? await db.select({ id: schema.agencies.id, name: schema.agencies.name }).from(schema.agencies).where(eq(schema.agencies.id, c.agencyId)) : [];
+  const [assignee] = c.assignedTo ? await db.select({ id: schema.users.id, name: schema.users.fullName }).from(schema.users).where(eq(schema.users.id, c.assignedTo)) : [];
   const allPayments = await db.select({ p: schema.payments, provider: schema.paymentAccounts.provider }).from(schema.payments)
     .leftJoin(schema.paymentAccounts, eq(schema.paymentAccounts.id, schema.payments.paymentAccountId))
     .where(eq(schema.payments.contractId, c.id)).orderBy(desc(schema.payments.createdAt));
@@ -60,6 +63,9 @@ export default async function ContractPage({ params, searchParams }: { params: P
           <div>
             <h1 className="text-2xl">{c.title}</h1>
             <p className="mt-1 text-sm"><StatusBadge status={c.status === "pending_acceptance" ? "submitted" : c.status} label={t(`labels.contractStatus.${c.status}`)} /> · {t(`labels.paymentType.${c.paymentType}`)}</p>
+            {agencyInfo && <p className="mt-2 text-sm">{t("agency.contractVia")} <Link href={`/agencies/${agencyInfo.id}`} className="font-semibold text-brand">{agencyInfo.name}</Link>
+              {" · "}{assignee ? <>{t("agency.workedOnBy")} <Link href={`/freelancers/${assignee.id}`} className="font-semibold text-navy">{assignee.name}</Link></> : t("agency.notAssignedYet")}
+              {role === "freelancer" && <> · <Link href="/dashboard/agency" className="text-brand">{t("agency.manageAssignment")}</Link></>}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             {conversationId && role !== "admin" && <Link href={`/dashboard/messages/${conversationId}`} className="btn-secondary no-underline">{t("contracts.messages")}</Link>}

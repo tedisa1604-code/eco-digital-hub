@@ -20,9 +20,11 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
   const p = schema.proposals;
   const proposals = await db.select({ id: p.id, status: p.status, bidAmount: p.bidAmount, currency: p.currency, deliveryDays: p.deliveryDays,
     coverLetter: p.coverLetter, answers: p.answers, createdAt: p.createdAt,
+    agency: { id: schema.agencies.id, name: schema.agencies.name, verifiedAt: schema.agencies.verifiedAt },
     freelancer: { id: schema.users.id, fullName: schema.users.fullName, country: schema.users.country, avatarUrl: schema.users.avatarUrl,
       title: schema.freelancerProfiles.title, headline: schema.freelancerProfiles.headline, verifiedAt: schema.freelancerProfiles.verifiedAt } })
     .from(p).innerJoin(schema.users, eq(schema.users.id, p.freelancerId)).leftJoin(schema.freelancerProfiles, eq(schema.freelancerProfiles.userId, p.freelancerId))
+    .leftJoin(schema.agencies, eq(schema.agencies.id, p.agencyId))
     .where(and(eq(p.jobId, job.id), sql`${p.status} <> 'withdrawn'`)).orderBy(desc(p.createdAt));
   return (
     <div className="space-y-6">

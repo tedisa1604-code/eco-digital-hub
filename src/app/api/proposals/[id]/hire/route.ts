@@ -22,7 +22,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
 
   const contract = await db.transaction(async (tx) => {
     const [c] = await tx.insert(schema.contracts).values({
-      jobId: job.id, proposalId: p.id, clientId: user.id, freelancerId: p.freelancerId,
+      jobId: job.id, proposalId: p.id, clientId: user.id, freelancerId: p.freelancerId, agencyId: p.agencyId ?? null,
       title: input.title ?? job.title, description: input.description ?? job.description,
       amount: input.amount.toFixed(2), currency: p.currency, paymentType: input.paymentType,
       weeklyHourLimit: input.paymentType === "hourly" ? input.weeklyHourLimit : null,

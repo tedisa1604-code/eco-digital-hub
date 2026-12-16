@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { myAgency, canManage } from "@/lib/agencies";
 import { handler, body, ok, requireUser, limit, HttpError } from "@/lib/api";
 import { proposalSchema } from "@/lib/validators";
 import { getJob, applicationsClosed } from "@/lib/jobs";
@@ -46,7 +47,16 @@ export const POST = handler<Ctx>(async (req, { params }) => {
     .where(and(eq(schema.proposals.jobId, data.job.id), eq(schema.proposals.freelancerId, user.id)));
   if (existing && existing.status !== "withdrawn") throw new HttpError(409, "You've already submitted a proposal for this job");
 
+  // Sending as an agency: only its owner or a manager can; the contract will then belong to the agency.
+  let agencyId: string | null = null;
+  if (input.asAgency) {
+    const mine = await myAgency(user.id);
+    if (!mine || !canManage(mine.role)) throw new HttpError(403, "Only an agency owner or manager can send a proposal as the agency");
+    if (mine.role !== "owner") throw new HttpError(409, "Agency proposals are sent by the owner, who signs the contract");
+    agencyId = mine.agency.id;
+  }
   const values = {
+    agencyId,
     coverLetter: input.coverLetter, bidAmount: input.bidAmount.toFixed(2), currency: data.job.currency,
     deliveryDays: input.deliveryDays, answers: input.answers.slice(0, qs.length), portfolioIds: input.portfolioIds,
     status: "submitted" as const, viewedAt: null,

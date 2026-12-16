@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
+import { myAgency } from "@/lib/agencies";
 import { getJob, applicationsClosed } from "@/lib/jobs";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
@@ -16,6 +17,8 @@ export async function generateMetadata() { return { title: (await getT())("apply
 export default async function Apply({ params }: { params: Promise<{ id: string }> }) {
   const id = (await params).id;
   const user = await getCurrentUser();
+  const mineAgency = user ? await myAgency(user.id) : null;
+  const agencyName = mineAgency?.role === "owner" ? mineAgency.agency.name : null;
   if (!user) redirect(`/login?next=/jobs/${id}/apply`);
   if (!user.roles.includes("freelancer")) redirect(`/jobs/${id}`);
   const t = await getT(); const locale = await getLocale();
@@ -54,7 +57,7 @@ export default async function Apply({ params }: { params: Promise<{ id: string }
       <div className="mt-6">
         {blocked ? <Alert kind="warning">{blocked} {!profile?.title && <Link href="/onboarding/freelancer" className="font-semibold underline">{t("apply.completeProfile")}</Link>}</Alert>
           : <SubmitProposal jobId={job.id} currency={job.currency} hourly={job.projectType === "hourly"} feePercent={Number(fee?.percent ?? 0)}
-              questions={job.screeningQuestions} portfolio={portfolio}
+              questions={job.screeningQuestions} portfolio={portfolio} agencyName={agencyName}
               suggested={job.projectType === "hourly" ? (profile?.rateCurrency === job.currency && profile?.hourlyRate ? profile.hourlyRate : job.budgetMax) : job.budgetMax} />}
       </div>
     </div>

@@ -142,3 +142,14 @@ export function JobFeature({ id, featured }: { id: string; featured: boolean }) 
     {a.err && <span role="alert" className="text-xs text-red-700">{a.err}</span>}
   </div>;
 }
+
+/** Admin: verify or un-verify an agency. */
+export function AgencyVerify({ id, verified }: { id: string; verified: boolean }) {
+  const { t } = useT();
+  const a = useAct();
+  return <span className="inline-flex items-center gap-2">
+    {verified && <span className="text-xs font-semibold text-brand">✔</span>}
+    <button className={`${verified ? "btn-secondary" : "btn-primary"} min-h-[32px] px-2 py-1 text-xs`} disabled={a.busy}
+      onClick={() => a.run(() => api(`/api/admin/agencies/${id}`, { body: { verified: !verified } }))}>{t(verified ? "agency.unverify" : "agency.verify")}</button>
+    {a.err && <span role="alert" className="text-xs text-red-700">{a.err}</span>}</span>;
+}

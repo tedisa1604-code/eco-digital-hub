@@ -269,6 +269,8 @@ export const proposals = pgTable("proposals", {
   deliveryDays: integer("delivery_days").notNull(),
   answers: jsonb("answers").$type<string[]>().notNull().default([]),
   portfolioIds: uuid("portfolio_ids").array().notNull().default(sql`'{}'::uuid[]`),
+  /** Sent on behalf of an agency (by its owner or a manager). */
+  agencyId: uuid("agency_id"),
   status: proposalStatusEnum("status").notNull().default("submitted"),
   viewedAt: timestamp("viewed_at", { withTimezone: true }),
   ...ts,
@@ -350,6 +352,9 @@ export const contracts = pgTable("contracts", {
   proposalId: uuid("proposal_id").references(() => proposals.id, { onDelete: "set null" }),
   clientId: uuid("client_id").notNull().references(() => users.id),
   freelancerId: uuid("freelancer_id").notNull().references(() => users.id),
+  /** Agency contract: the owner signs; assignedTo is the team member doing the work. */
+  agencyId: uuid("agency_id"),
+  assignedTo: uuid("assigned_to"),
   title: varchar("title", { length: 160 }).notNull(),
   description: text("description"),
   amount: money("amount").notNull(),
@@ -589,6 +594,36 @@ export const knownDevices = pgTable("known_devices", {
   firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.userId, t.fingerprint] })]);
+
+/* ---------- Agencies ---------- */
+/** A team of freelancers under one name. Owned by a freelancer; contracts are signed by the owner and the work is assigned to members. */
+export const agencies = pgTable("agencies", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerId: uuid("owner_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 120 }).notNull(),
+  tagline: varchar("tagline", { length: 160 }),
+  description: text("description"),
+  website: varchar("website", { length: 300 }),
+  country: varchar("country", { length: 80 }),
+  city: varchar("city", { length: 80 }),
+  /** Set by an admin after checking the agency is real (registration or a trade licence, and its team). */
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  ...ts,
+});
+
+export const agencyRoleEnum = pgEnum("agency_role", ["owner", "manager", "member"]);
+export const agencyMemberStatusEnum = pgEnum("agency_member_status", ["invited", "active", "declined", "left", "removed"]);
+export const agencyMembers = pgTable("agency_members", {
+  agencyId: uuid("agency_id").notNull().references(() => agencies.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: agencyRoleEnum("role").notNull().default("member"),
+  status: agencyMemberStatusEnum("status").notNull().default("invited"),
+  invitedBy: uuid("invited_by").references(() => users.id),
+  joinedAt: timestamp("joined_at", { withTimezone: true }),
+  ...ts,
+}, (t) => [primaryKey({ columns: [t.agencyId, t.userId] }), index("agency_members_user_idx").on(t.userId, t.status),
+  // A freelancer can be an active member of only one agency at a time.
+  uniqueIndex("agency_one_active_uq").on(t.userId).where(sql`${t.status} = 'active'`)]);
 
 /** Daily view counts for freelancer profiles and jobs (owner's own visits and bots are not counted). */
 export const entityViews = pgTable("entity_views", {

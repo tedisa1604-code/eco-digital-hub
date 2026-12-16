@@ -109,6 +109,7 @@ export const proposalSchema = z.object({
   deliveryDays: z.coerce.number().int().min(1).max(730),
   answers: z.array(z.string().trim().max(3000)).max(5).default([]),
   portfolioIds: z.array(z.string().uuid()).max(5).default([]),
+  asAgency: z.boolean().default(false),
 });
 
 export const proposalEditSchema = proposalSchema.partial();
@@ -219,3 +220,13 @@ export const CONTRACT_LABELS = {
   dispute: { open: "Open", under_review: "Under review", resolved: "Resolved", closed: "Closed" },
   ticket: { open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
 } as const;
+
+/** Agency profile (create and edit). */
+export const agencyInput = z.object({
+  name: z.string().trim().min(2).max(120),
+  tagline: z.string().trim().max(160).optional().or(z.literal("").transform(() => undefined)),
+  description: z.string().trim().max(5000).optional().or(z.literal("").transform(() => undefined)),
+  website: z.string().trim().url().max(300).refine((u) => u.startsWith("https://") || u.startsWith("http://")).optional().or(z.literal("").transform(() => undefined)),
+  country: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
+  city: z.string().trim().max(80).optional().or(z.literal("").transform(() => undefined)),
+});

@@ -1,9 +1,9 @@
 import { EN } from "./legal/en";
 import { SUMMARIES } from "./legal/summaries";
 
-export const LEGAL_SLUGS = ["terms", "privacy", "cookies", "community-guidelines", "freelancer-guidelines", "client-guidelines", "disputes-refunds"] as const;
+export const LEGAL_SLUGS = ["terms", "privacy", "cookies", "community-guidelines", "freelancer-guidelines", "client-guidelines", "disputes-refunds", "payment-policy", "refund-policy", "freelancer-agreement", "client-agreement"] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];
-export const LEGAL_UPDATED = "2026-12-14";
+export const LEGAL_UPDATED = "2026-12-16";
 export const isLegalSlug = (s: string): s is LegalSlug => (LEGAL_SLUGS as readonly string[]).includes(s);
 export const legalEnglish = (slug: LegalSlug) => EN[slug];
 export const legalSummary = (slug: LegalSlug, locale: string) => (locale === "am" || locale === "ti" ? SUMMARIES[locale][slug] : null);
