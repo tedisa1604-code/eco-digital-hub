@@ -11,7 +11,7 @@ Covers the code at the Phase 4 release (commit after `54c1c76`). All checks ran 
 | Broken internal links (51 public pages crawled) | None |
 | Accessibility, public pages (19 pages × English and Amharic, WCAG 2.2 AA rules) | **0 issues** after one fix (below) |
 | Accessibility, admin and dashboard pages (19 pages, signed in) | **0 issues** |
-| Translation files | 2,157 keys in each of English, Amharic and Tigrinya; none missing, empty or left in English |
+| Translation files | 2,180 keys in each of English, Amharic, Tigrinya, Oromo and Afar; none missing, empty or left in English |
 | Dependency audit, production packages | 0 critical, 0 high, 5 moderate (explained in §3) |
 | Live site after release | Health check OK; new pages, limits and validation confirmed (§6) |
 
@@ -72,10 +72,10 @@ How to run: see `docs/deployment-and-backup.md` §5.
 
 ## 4. Languages
 
-- English, Amharic and Tigrinya each have the same 2,157 keys; a test fails if any language misses a key, leaves it empty, changes a `{placeholder}` or still has English text.
+- English, Amharic, Tigrinya, Afaan Oromoo and Qafar af (Afar, Beta) each have the same 2,180 keys; a test fails if any language misses a key, leaves it empty, changes a `{placeholder}` or still has English text.
 - Tests confirm the page language tag, saved language choice across devices, translated validation and error messages, and notifications and emails in the **recipient's** language.
 - Legal pages: full English text with short Amharic and Tigrinya summaries, marked as drafts.
-- Not tested: review of the Amharic and Tigrinya wording by native speakers. This should happen before launch.
+- Not tested: review of the Amharic, Tigrinya and Oromo wording by native speakers. Afar is a first draft shown with a Beta notice; an Afar speaker should correct it using the review spreadsheet, loaded with `tools/import_translations.py`.
 
 ## 5. Accessibility
 

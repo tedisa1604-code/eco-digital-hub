@@ -122,6 +122,10 @@ describe("Ethiopian calendar", () => {
     expect(r.data).toContain("1 Fulbaana 2019"); // Oromo: Ethiopian calendar with Oromo month names
     expect(r.data).toContain("12 Muddee 2019");
     expect((await pool.query("select preferred_language from users where id=$1", [client.id])).rows[0].preferred_language).toBe("om");
+    expect((await client.a.patch("/api/me/language", { language: "aa" })).status).toBe(200);
+    r = await client.a.get(`/dashboard/contracts/${id}`);
+    expect(r.data).toContain("1 Maskaram 2019"); // Afar: Ethiopian calendar with Afar month names
+    expect(r.data).toContain("This Afar translation is a first draft"); // Beta notice on dashboard pages
     await client.a.patch("/api/me/language", { language: "en" });
     r = await client.a.get(`/dashboard/contracts/${id}`);
     expect(r.data).toContain("21 December 2026");

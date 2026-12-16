@@ -5,6 +5,7 @@ import { unreadTotal } from "@/lib/messaging";
 import { DashShell } from "@/components/dash/shell";
 import { TopNav, type MenuGroup } from "@/components/dash/top-nav";
 import { VerifyBanner } from "@/components/dash/verify-banner";
+import { BetaNotice } from "@/components/beta-notice";
 import { getT } from "@/i18n/server";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -59,6 +60,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }, ...(user.roles.includes("admin") ? [{ href: "/admin", label: t("dashNav.adminOverview") }] : user.roles.includes("moderator") ? [{ href: "/admin/moderation", label: t("dashNav.moderation") }] : [])]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
         accountLinks={accountLinks} unreadMessages={msgs} unreadNotifications={notes} homeHref={isClient ? "/dashboard/client" : "/dashboard/freelancer"} />
       <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+        <div className="-mx-4 -mt-6 mb-6 sm:-mx-6 lg:-mt-8"><BetaNotice /></div>
         {!user.emailVerified && <VerifyBanner />}
         {children}
       </main>

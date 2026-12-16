@@ -159,7 +159,7 @@ Send privacy questions and requests through the Contact page. Please do not send
 
 ## Cookies we use
 - edh_session — keeps you signed in. It is created when you sign in and removed when you sign out or it expires (up to 14 days if you choose to stay signed in; otherwise when you close the browser). It cannot be read by scripts on the page. Essential.
-- edh_lang — remembers whether you chose English, Amharic, Tigrinya or Afaan Oromoo. It lasts up to one year. Functional.
+- edh_lang — remembers whether you chose English, Amharic, Tigrinya, Afaan Oromoo or Qafar af (Afar). It lasts up to one year. Functional.
 
 ## Other storage
 Payment pages run by Chapa, if you use online checkout, may set their own cookies under Chapa's policy. Bank logos are copied to our own server, so loading a page does not send your data to the logo site.

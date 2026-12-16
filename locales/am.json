@@ -427,8 +427,8 @@
     "trust1Body": "ከእውነተኛ ክፍያ የሚገኙ ባጆች",
     "trust2Title": "ባንክና ቴሌብር",
     "trust2Body": "በአገር ውስጥ መንገድ ይክፈሉ",
-    "trust3Title": "4 ቋንቋዎች",
-    "trust3Body": "English, አማርኛ, ትግርኛ, Afaan Oromoo",
+    "trust3Title": "5 ቋንቋዎች",
+    "trust3Body": "English, አማርኛ, ትግርኛ, Oromoo, Qafar af",
     "andMore": "ሌሎችም…"
   },
   "jobs": {
@@ -2380,5 +2380,9 @@
     "view": "ኤጀንሲውን ይመልከቱ",
     "start": "ኤጀንሲ ይጀምሩ",
     "teamCount": "{n} የቡድን አባላት"
+  },
+  "beta": {
+    "notice": "የአፋርኛ ትርጉም፦",
+    "report": "ስህተት ይጠቁሙ"
   }
 }

@@ -1,7 +1,7 @@
 import { INTL_TAG, type Locale } from "./config";
 
 /**
- * Dates for display. English uses the Gregorian calendar; Amharic, Tigrinya and Oromo use the
+ * Dates for display. English uses the Gregorian calendar; Amharic, Tigrinya, Oromo and Afar use the
  * Ethiopian calendar (e.g. "ታኅሣሥ 5፣ 2019 ዓ.ም."), all in Addis Ababa time.
  * Date-only values ("2026-12-21") are treated as calendar days, never shifted by time zone.
  */
@@ -14,12 +14,14 @@ const tag = (l: Locale) => (ethiopic(l) ? `${INTL_TAG[l]}-u-ca-ethiopic` : INTL_
 const ERA = "ዓ.ም.";
 
 /**
- * Oromo uses the Ethiopian calendar too, written in Latin script. The date library has no Ethiopian month names
- * for it (it gives the European ones), so the 13 months and the weekdays are listed here.
+ * Oromo and Afar use the Ethiopian calendar too, written in Latin script. The date library has no Ethiopian month
+ * names for them, so the 13 months and the weekdays are listed here.
  */
 const LATIN: Partial<Record<Locale, { months: string[]; days: string[] }>> = {
   om: { months: ["Fulbaana", "Onkoloolessa", "Sadaasa", "Muddee", "Amajjii", "Guraandhala", "Bitootessa", "Elba", "Caamsaa", "Waxabajjii", "Adoolessa", "Hagayya", "Qaammee"],
         days: ["Dilbata", "Wiixata", "Qibxata", "Roobii", "Kamiisa", "Jimaata", "Sanbata"] },
+  aa: { months: ["Maskaram", "Tiqimti", "Hidaar", "Taahsas", "Tir", "Yakatiit", "Magaabit", "Miyaazya", "Ginbot", "Sane", "Hamle", "Nahaase", "Paagume"],
+        days: ["Acaada", "Etleeni", "Talaata", "Arbaqa", "Kamiisi", "Gumqata", "Sabti"] },
 };
 /** Ethiopian-calendar day, month (1–13), year and weekday (0 = Sunday) in Addis Ababa time. */
 function ethParts(d: Date) {

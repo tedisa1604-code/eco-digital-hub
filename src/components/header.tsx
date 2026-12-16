@@ -6,7 +6,9 @@ import { MobileMenu } from "./mobile-menu";
 import { LogoutButton } from "./logout-button";
 import { LanguageSelect } from "./language-select";
 import { NavLinks } from "./nav-links";
+import { BetaNotice } from "./beta-notice";
 import { getLocale } from "@/i18n/server";
+import { LONG_NAV_LOCALES } from "@/i18n/config";
 
 export async function Header() {
   const [user, t] = await Promise.all([getCurrentUser(), getT()]);
@@ -15,11 +17,12 @@ export async function Header() {
     { href: "/", label: t("nav.home") }, { href: "/freelancers", label: t("nav.findTalent") }, { href: "/jobs", label: t("nav.findWork") },
     { href: "/categories", label: t("nav.categories") }, { href: "/about", label: t("nav.about") }, { href: "/pricing", label: t("nav.pricing") }, { href: "/contact", label: t("nav.contact") },
   ];
-  // Oromo menu labels are much longer than the header's 1280px width allows on one line, so Oromo always uses the menu button.
-  const long = (await getLocale()) === "om";
+  // Oromo and Afar menu labels are longer than the header's 1280px width allows on one line, so they always use the menu button.
+  const long = LONG_NAV_LOCALES.includes(await getLocale());
   const [show, hide, flex] = long ? ["hidden", "", "hidden"] : ["hidden xl:block", "xl:hidden", "hidden items-center gap-2 xl:flex"];
   return (
     <>
+    <BetaNotice />
     {process.env.PREVIEW_MODE === "true" && <div className="bg-gold px-4 py-2 text-center text-sm font-medium text-navy">{t("preview.banner")}</div>}
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>

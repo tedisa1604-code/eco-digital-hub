@@ -124,3 +124,16 @@ describe("Notifications page", () => {
     expect(html).toContain("You&#x27;re all caught up.");
   });
 });
+
+describe("Beta languages", () => {
+  it("shows the Beta notice and the (Beta) label for Afar only", async () => {
+    const aa = new Agent(); aa.lang = "aa";
+    const html = (await aa.get("/")).data as string;
+    expect(html).toContain('lang="aa"');
+    expect(html).toContain("This Afar translation is a first draft");
+    expect(html).toContain('href="/contact"');
+    const en = (await new Agent().get("/")).data as string;
+    expect(en).not.toContain("This Afar translation is a first draft");
+    expect((await new Agent().get("/dashboard/settings")).status).toBeLessThan(500);
+  });
+});

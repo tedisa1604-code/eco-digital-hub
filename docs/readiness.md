@@ -12,7 +12,7 @@ The software is complete and tested. What stands between today and a public laun
 | Reliability | 8.5/10 | 138 automated tests, clean type check, no broken links |
 | Security | 8.5/10 | Hardening release closed every high and critical dependency issue, added request limits and link checks; no outside penetration test yet |
 | Accessibility | 8.5/10 | 38 page checks with no automated issues; no screen-reader pass yet |
-| Languages | 8.5/10 | Three complete languages; native-speaker review still to do |
+| Languages | 8.5/10 | Five languages: English, Amharic, Tigrinya and Oromo complete, Afar as a Beta draft; native-speaker review still to do |
 | Speed and hosting | 6/10 | Fast when awake; free plan sleeps and has no database backups |
 | Launch readiness | 6.5/10 | Outside dependencies and an almost empty marketplace |
 | **Software overall** | **8.7/10** | |
@@ -42,7 +42,7 @@ Must be done before inviting the public or taking real payments:
 
 ## Should do soon after
 
-- Native-speaker review of the Amharic and Tigrinya text.
+- Native-speaker review of the Amharic, Tigrinya and Oromo text, and correction of the Afar draft (review spreadsheet + `tools/import_translations.py`).
 - Manual screen-reader and keyboard check of sign-up, posting a job, applying and paying.
 - Turn on two-factor sign-in for every admin account, and on GitHub and Render.
 - Custom domain and matching email sender domain.

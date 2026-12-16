@@ -427,8 +427,8 @@
     "trust1Body": "Mallattoowwan kaffaltii dhugaa irraa",
     "trust2Title": "Baankii fi telebirr",
     "trust2Body": "Karaa biyya keessaatiin kaffali",
-    "trust3Title": "Afaan 4",
-    "trust3Body": "English, አማርኛ, ትግርኛ, Afaan Oromoo",
+    "trust3Title": "Afaan 5",
+    "trust3Body": "English, አማርኛ, ትግርኛ, Oromoo, Qafar af",
     "andMore": "Kanneen biroo…"
   },
   "jobs": {
@@ -2380,5 +2380,9 @@
     "view": "Ejensii ilaali",
     "start": "Ejensii jalqabi",
     "teamCount": "Miseensota garee {n}"
+  },
+  "beta": {
+    "notice": "Hiikkaa Afaan Afaar:",
+    "report": "Dogoggora gabaasi"
   }
 }
