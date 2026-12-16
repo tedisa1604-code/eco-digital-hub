@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -7,7 +8,7 @@ import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { Avatar, timeAgo } from "@/components/ui";
 import { HeroSearch } from "@/components/market/hero-search";
-import { HeroVisual } from "@/components/market/hero-visual";
+import { CategoryIcon, HOME_CATEGORY_SLUGS } from "@/components/market/category-icons";
 import { catName } from "@/i18n/categories";
 import { EarlyDays } from "@/components/market/early-days";
 import { JsonLd } from "@/components/json-ld";
@@ -22,7 +23,7 @@ export default async function Home() {
   const [categories, jobs, freelancers, stories] = await Promise.all([
     db.select({ id: schema.categories.id, name: schema.categories.name, slug: schema.categories.slug,
       openJobs: sql<number>`(select count(*)::int from jobs j where j.category_id = "categories"."id" and j.status = 'open' and not j.removed_by_admin)` })
-      .from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(schema.categories.sortOrder).limit(12),
+      .from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(schema.categories.sortOrder),
     searchJobs({ page: 1, sort: "newest" }),
     searchFreelancers({ page: 1, sort: "relevance" }),
     db.select({ comment: schema.reviews.comment, rating: schema.reviews.rating, title: schema.contracts.title, name: schema.users.fullName })
@@ -32,6 +33,15 @@ export default async function Home() {
       .orderBy(desc(schema.reviews.createdAt)).limit(3),
   ]);
 
+  // Heading with one highlighted word; the word order differs by language, so the sentence carries a {highlight} slot.
+  const [titleA, titleB = ""] = t("home.heroTitle2", { highlight: "\u0000" }).split("\u0000");
+  const homeCats = HOME_CATEGORY_SLUGS.map((slug) => categories.find((c) => c.slug === slug)).filter((c): c is (typeof categories)[number] => !!c);
+  const I = "h-7 w-7";
+  const TRUST = [
+    { title: t("home.trust1Title"), body: t("home.trust1Body"), icon: <svg viewBox="0 0 24 24" className={I} aria-hidden><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> },
+    { title: t("home.trust2Title"), body: t("home.trust2Body"), icon: <svg viewBox="0 0 24 24" className={I} aria-hidden><path d="M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> },
+    { title: t("home.trust3Title"), body: t("home.trust3Body"), icon: <svg viewBox="0 0 24 24" className={I} aria-hidden><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg> },
+  ];
   const site = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
   return (
     <>
@@ -43,39 +53,69 @@ export default async function Home() {
       ] }} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/40 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
-        <div className="container-page relative grid items-center gap-10 py-20 md:py-28 lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_480px]">
-          <div className="min-w-0">
-          <p className="badge bg-white/10 text-gold">{t("home.badge")}</p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight text-white md:text-6xl">{t("home.heroTitle")}</h1>
-          <p className="mt-5 max-w-2xl text-lg text-slate-200">{t("home.heroSubtitle")}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/freelancers" className="btn-gold px-6 text-base no-underline">{t("home.findTalent")}</Link>
-            <Link href="/jobs" className="btn border border-white/30 bg-white/5 px-6 text-base text-white no-underline hover:bg-white/10">{t("home.findWork")}</Link>
-          </div>
-          <HeroSearch />
-          </div>
-          <HeroVisual />
+        <div aria-hidden className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
+        {/* Photo: fills the right half on large screens, sits under the text on small ones. */}
+        <div className="absolute inset-y-0 right-0 hidden w-[56%] xl:block">
+          <Image src="/images/hero-photo.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="56vw" className="object-cover object-left" />
         </div>
+        <div className="container-page relative pb-20 pt-14 md:pt-20 xl:pb-24 xl:pt-20">
+          <div className="max-w-2xl xl:max-w-[620px]">
+            <h1 className="text-4xl font-bold leading-[1.08] text-white md:text-6xl xl:text-[3.4rem]">
+              {titleA}<span className="text-[#2DD4BF]">{t("home.heroHighlight")}</span>{titleB}
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-slate-100 md:text-xl xl:max-w-[520px]">{t("home.heroSubtitle2")}</p>
+            <div className="xl:max-w-[520px]"><HeroSearch /></div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href="/dashboard/client/jobs/new" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0A8370] px-6 text-base font-semibold text-white no-underline hover:bg-brand">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                {t("home.postJob")} <span aria-hidden>→</span>
+              </Link>
+              <Link href="/freelancers" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-white/80 px-6 text-base font-semibold text-white no-underline hover:bg-white/10">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.6 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                {t("home.findTalent")}
+              </Link>
+            </div>
+            {/* Real facts about the platform, not usage numbers we don't have yet. */}
+            <ul className="mt-10 grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/25 xl:max-w-[530px]">
+              {TRUST.map((x, i) => (
+                <li key={x.title} className={`flex items-start gap-2.5 ${i ? "sm:pl-4" : ""} sm:pr-3`}>
+                  <span className="mt-0.5 text-[#2DD4BF]">{x.icon}</span>
+                  <span><span className="block text-[15px] font-semibold leading-tight text-white">{x.title}</span><span className="mt-0.5 block text-sm leading-snug text-slate-200">{x.body}</span></span>
+                </li>))}
+            </ul>
+          </div>
+          <div className="relative mx-auto mt-10 aspect-[892/649] max-w-2xl overflow-hidden rounded-2xl xl:hidden">
+            <Image src="/images/hero-photo.webp" alt="" fill sizes="100vw" className="object-cover" />
+          </div>
+        </div>
+        <svg aria-hidden viewBox="0 0 1440 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full text-canvas md:h-14"><path d="M0 40C240 10 480 0 720 22s480 34 720 8V60H0Z" fill="currentColor" /></svg>
       </section>
 
-      {/* Categories */}
-      <section className="container-page py-16" aria-labelledby="cat-h">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="cat-h" className="text-2xl md:text-3xl">{t("home.popularCategories")}</h2>
-          <Link href="/categories" className="text-sm font-semibold text-brand">{t("home.allCategories")}</Link>
-        </div>
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.map((c) => (
-            <li key={c.id}>
-              <Link href={`/jobs?category=${c.id}`} className="card block h-full p-4 no-underline transition hover:border-brand hover:shadow">
-                <span className="font-semibold text-navy">{catName(c.name, locale)}</span>
-                <span className="mt-1 block text-xs text-slate-500">{t(c.openJobs === 1 ? "home.openJobs_one" : "home.openJobs_other", { n: c.openJobs })}</span>
+      {/* Popular categories */}
+      <section className="container-page relative -mt-2 py-12" aria-labelledby="cat-h">
+        <div className="grid items-center gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <div>
+            <h2 id="cat-h" className="text-3xl leading-tight md:text-4xl">{t("home.popularCategories")}</h2>
+            <span aria-hidden className="mt-3 block h-1 w-24 rounded-full bg-brand" />
+          </div>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+            {homeCats.map((c) => (
+              <li key={c.id}>
+                <Link href={`/jobs?category=${c.id}`} className="card flex h-full flex-col items-center justify-center gap-2 px-2 py-5 text-center no-underline transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
+                  <CategoryIcon slug={c.slug} className="h-9 w-9 text-navy" />
+                  <span className="text-sm font-medium leading-tight text-navy">{catName(c.name, locale)}</span>
+                  {c.openJobs > 0 && <span className="text-xs text-slate-600">{t(c.openJobs === 1 ? "home.openJobs_one" : "home.openJobs_other", { n: c.openJobs })}</span>}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/categories" className="card flex h-full flex-col items-center justify-center gap-2 px-2 py-5 text-center no-underline transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
+                <CategoryIcon slug="more" className="h-9 w-9 text-navy" />
+                <span className="text-sm font-medium leading-tight text-navy">{t("home.andMore")}</span>
               </Link>
             </li>
-          ))}
-        </ul>
+          </ul>
+        </div>
       </section>
 
       {/* Featured freelancers */}

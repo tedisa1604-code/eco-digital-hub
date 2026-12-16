@@ -250,7 +250,10 @@
     "main": "ቀንዲ",
     "mobile": "ሞባይል",
     "homeAria": "መበገሲ ገጽ Eco Digital Hub",
-    "pricing": "ዋጋታት"
+    "pricing": "ዋጋታት",
+    "contact": "ርኸቡና",
+    "about": "ብዛዕባና",
+    "signUp": "ተመዝገቡ"
   },
   "footer": {
     "forClients": "ንዓማዊል",
@@ -414,7 +417,19 @@
     "quickRemote": "ናይ ርሑቕ ስራሓት",
     "quickEntry": "ንጀመርቲ",
     "quickOnsite": "ኣብ ቦታ ዝስርሑ ስራሓት",
-    "quickHourly": "ብሰዓት"
+    "quickHourly": "ብሰዓት",
+    "heroTitle2": "ናይ ኢትዮጵያ {highlight} ናይ ፍሪላንስ ዕዳጋ",
+    "heroHighlight": "እሙን",
+    "heroSubtitle2": "ክኢላታት ሞያውያን ርኸቡ ወይ ንፕሮጀክትታትኩም ተቖጸሩ። ብሓባር ንስራሕ፣ ንዕበ፣ ንዕወት።",
+    "heroPhotoAlt": "ክልተ መንእሰያት ሞያውያን ኣብ ደገ ላፕቶፕ እናረኣዩ ክፍሽሑ፣ ድሕሪኦም ጥንታዊ ሓወልትን ቀጠልያ ጎቦታትን",
+    "postJob": "ስራሕ ለጥፉ",
+    "trust1Title": "ዝተረጋገጹ ክፍሊታት",
+    "trust1Body": "ካብ ሓቀኛ ክፍሊት ዝመጹ ባጃት",
+    "trust2Title": "ባንክን ቴሌብርን",
+    "trust2Body": "ብናይ ሃገር ውሽጢ መንገዲ ክፈሉ",
+    "trust3Title": "3 ቋንቋታት",
+    "trust3Body": "English, አማርኛ, ትግርኛ",
+    "andMore": "ካልኦትን…"
   },
   "jobs": {
     "metaTitle": "ስራሕ ርኸቡ",

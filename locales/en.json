@@ -250,7 +250,10 @@
     "main": "Main",
     "mobile": "Mobile",
     "homeAria": "Eco Digital Hub home",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "about": "About",
+    "signUp": "Sign Up"
   },
   "footer": {
     "forClients": "For clients",
@@ -414,7 +417,19 @@
     "quickRemote": "Remote jobs",
     "quickEntry": "Entry-level",
     "quickOnsite": "On-site jobs",
-    "quickHourly": "Hourly"
+    "quickHourly": "Hourly",
+    "heroTitle2": "Ethiopia’s {highlight} Freelance Marketplace",
+    "heroHighlight": "Trusted",
+    "heroSubtitle2": "Find skilled professionals or get hired for your projects. Work, grow and succeed together.",
+    "heroPhotoAlt": "Two young professionals smiling at a laptop outdoors, with an ancient obelisk and green hills behind them",
+    "postJob": "Post a Job",
+    "trust1Title": "Verified payments",
+    "trust1Body": "Badges from real payments",
+    "trust2Title": "Bank & telebirr",
+    "trust2Body": "Pay the local way",
+    "trust3Title": "3 languages",
+    "trust3Body": "English, አማርኛ, ትግርኛ",
+    "andMore": "And more…"
   },
   "jobs": {
     "metaTitle": "Find Work",

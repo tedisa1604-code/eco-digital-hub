@@ -6,8 +6,8 @@ export function Logo({ light = false }: { light?: boolean }) {
         <path d="M9 21c0-7 5-11 14-12-1 8-5 13-12 13" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
         <path d="M9 23l7-7" stroke="#E9B44C" strokeWidth="2.2" strokeLinecap="round" />
       </svg>
-      <span className={`text-base font-bold tracking-tight min-[380px]:text-lg ${light ? "text-white" : "text-navy"}`}>
-        Eco<span className={light ? "text-[#5FD3B8]" : "text-brand"}>Digital</span>Hub
+      <span className={`text-[15px] font-extrabold uppercase tracking-tight min-[400px]:text-lg xl:text-xl ${light ? "text-white" : "text-navy"}`}>
+        <span className={light ? "text-[#5FD3B8]" : "text-brand"}>Eco</span> Digital Hub
       </span>
     </span>
   );

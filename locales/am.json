@@ -250,7 +250,10 @@
     "main": "ዋና",
     "mobile": "ሞባይል",
     "homeAria": "የEco Digital Hub መነሻ ገጽ",
-    "pricing": "ዋጋዎች"
+    "pricing": "ዋጋዎች",
+    "contact": "ያግኙን",
+    "about": "ስለ እኛ",
+    "signUp": "ይመዝገቡ"
   },
   "footer": {
     "forClients": "ለደንበኞች",
@@ -414,7 +417,19 @@
     "quickRemote": "የርቀት ሥራዎች",
     "quickEntry": "ለጀማሪዎች",
     "quickOnsite": "በቦታው የሚሠሩ ሥራዎች",
-    "quickHourly": "በሰዓት"
+    "quickHourly": "በሰዓት",
+    "heroTitle2": "የኢትዮጵያ {highlight} የፍሪላንስ የገበያ ቦታ",
+    "heroHighlight": "ታማኝ",
+    "heroSubtitle2": "የተካኑ ባለሙያዎችን ያግኙ ወይም ለፕሮጀክቶችዎ ይቀጠሩ። አብረን እንሥራ፣ እንደግ፣ እንሳካ።",
+    "heroPhotoAlt": "ሁለት ወጣት ባለሙያዎች ከቤት ውጭ ላፕቶፕ እያዩ ፈገግ ሲሉ፣ ከኋላቸው ጥንታዊ ሐውልትና አረንጓዴ ኮረብቶች",
+    "postJob": "ሥራ ይለጥፉ",
+    "trust1Title": "የተረጋገጡ ክፍያዎች",
+    "trust1Body": "ከእውነተኛ ክፍያ የሚገኙ ባጆች",
+    "trust2Title": "ባንክና ቴሌብር",
+    "trust2Body": "በአገር ውስጥ መንገድ ይክፈሉ",
+    "trust3Title": "3 ቋንቋዎች",
+    "trust3Body": "English, አማርኛ, ትግርኛ",
+    "andMore": "ሌሎችም…"
   },
   "jobs": {
     "metaTitle": "ሥራ ያግኙ",
