@@ -20,7 +20,7 @@ export async function DashShell({ user, nav, children, area }: { user: SessionUs
   const items = nav.map((n) => (n.href.endsWith("/notifications") ? { ...n, badge: unread } : n.href === "/dashboard/messages" ? { ...n, badge: msgs } : n));
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>
       <SideNav items={items} header={<Link href="/" aria-label={t("nav.homeAria")}><Logo /></Link>} languageSelect={<LanguageSelect />}
         footer={<div className="flex items-center gap-3 border-t border-slate-200 p-4">
           <Avatar name={user.fullName} url={user.avatarUrl} size={36} />

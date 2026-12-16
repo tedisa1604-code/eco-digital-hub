@@ -16,7 +16,7 @@ export function HeroSearch() {
           </button>))}
       </div>
       <div className="flex items-center rounded-full bg-white p-1.5 shadow-lg ring-1 ring-white/20 focus-within:ring-4 focus-within:ring-[#5FD3B8]/60">
-        <svg viewBox="0 0 24 24" className="ml-3 h-6 w-6 shrink-0 text-navy" aria-hidden><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 24 24" className="ms-3 h-6 w-6 shrink-0 text-navy" aria-hidden><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         <label htmlFor="hero-q" className="sr-only">{kind === "talent" ? t("home.searchTalentLabel") : t("home.searchJobsLabel")}</label>
         <input id="hero-q" name="q" className="h-11 min-w-0 flex-1 border-0 bg-transparent px-3 text-base text-navy placeholder:text-slate-500 focus:outline-none focus:ring-0"
           placeholder={kind === "talent" ? t("home.searchTalentPlaceholder") : t("home.searchJobsPlaceholder")} />

@@ -38,7 +38,7 @@ export default async function AgencyPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="text-2xl">{ag.name} {ag.verifiedAt && <span className="badge ml-1 bg-brand-light align-middle text-brand-dark">✔ {t("agency.verified")}</span>}</h1>
+        <div><h1 className="text-2xl">{ag.name} {ag.verifiedAt && <span className="badge ms-1 bg-brand-light align-middle text-brand-dark">✔ {t("agency.verified")}</span>}</h1>
           <p className="text-sm text-slate-500">{t(`agency.r_${mine.role}`)} · <Link href={`/agencies/${ag.id}`} className="font-semibold text-brand">{t("agency.viewPublic")}</Link></p></div>
       </div>
       <Invitations />
@@ -50,20 +50,20 @@ export default async function AgencyPage() {
       </div>}
 
       <section className="card p-5" aria-labelledby="team-h"><h2 id="team-h" className="mb-3 text-lg">{t("agency.team")}</h2>
-        <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
+        <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-start text-sm">
           <thead className="text-xs uppercase text-slate-500"><tr><th scope="col" className="p-2">{t("agency.member")}</th><th scope="col" className="p-2">{t("agency.role")}</th>
-            <th scope="col" className="p-2 text-right">{t("agency.assigned")}</th><th scope="col" className="p-2 text-right">{t("agency.completed")}</th><th scope="col" className="p-2 text-right">{t("agency.rating")}</th>{manage && <th scope="col" className="p-2"><span className="sr-only">{t("agency.actions")}</span></th>}</tr></thead>
+            <th scope="col" className="p-2 text-end">{t("agency.assigned")}</th><th scope="col" className="p-2 text-end">{t("agency.completed")}</th><th scope="col" className="p-2 text-end">{t("agency.rating")}</th>{manage && <th scope="col" className="p-2"><span className="sr-only">{t("agency.actions")}</span></th>}</tr></thead>
           <tbody className="divide-y divide-slate-100">{team.map((m) => { const p = perf.get(m.userId); return (
             <tr key={m.userId}><td className="p-2"><span className="flex items-center gap-2"><Avatar name={m.name} url={m.avatarUrl} size={32} />
               <span><Link href={`/freelancers/${m.userId}`} className="font-semibold text-navy">{m.name}</Link><span className="block text-xs text-slate-500">{m.headline || m.title}</span></span></span></td>
               <td className="p-2">{m.status === "invited" ? <StatusBadge status="submitted" label={t("agency.invited")} /> : t(`agency.r_${m.role}`)}</td>
-              <td className="p-2 text-right">{p?.assigned ?? 0}</td><td className="p-2 text-right">{p?.completed ?? 0}</td><td className="p-2 text-right">{p?.rating ? `★ ${p.rating}` : "—"}</td>
+              <td className="p-2 text-end">{p?.assigned ?? 0}</td><td className="p-2 text-end">{p?.completed ?? 0}</td><td className="p-2 text-end">{p?.rating ? `★ ${p.rating}` : "—"}</td>
               {manage && <td className="p-2">{m.role !== "owner" && m.userId !== user.id && (isOwner || m.role === "member") && <MemberActions userId={m.userId} role={m.role} status={m.status} isOwner={isOwner} />}</td>}</tr>); })}</tbody></table></div>
         {manage && <div className="mt-5 border-t border-slate-200 pt-4"><InviteMember isOwner={isOwner} /></div>}
       </section>
 
       <section className="card p-5" aria-labelledby="work-h"><h2 id="work-h" className="mb-3 text-lg">{t(manage ? "agency.contracts" : "agency.myAssignments")}</h2>
-        {visible.length ? <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
+        {visible.length ? <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-start text-sm">
           <thead className="text-xs uppercase text-slate-500"><tr><th scope="col" className="p-2">{t("agency.contract")}</th><th scope="col" className="p-2">{t("agency.client")}</th>
             <th scope="col" className="p-2">{t("agency.deadline")}</th><th scope="col" className="p-2">{t("agency.assignedTo")}</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{visible.map((c) => (

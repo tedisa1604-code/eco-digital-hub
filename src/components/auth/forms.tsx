@@ -40,9 +40,9 @@ function PasswordInput({ id, name, autoComplete, placeholder, describedBy }: { i
   return (
     <div className="relative">
       <input id={id} name={name} type={show ? "text" : "password"} autoComplete={autoComplete} placeholder={placeholder} required aria-describedby={describedBy}
-        className="input h-12 pr-12" />
+        className="input h-12 pe-12" />
       <button type="button" onClick={() => setShow(!show)} aria-pressed={show}
-        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-slate-500 hover:text-navy">
+        className="absolute inset-y-0 end-0 flex w-12 items-center justify-center rounded-e-lg text-slate-500 hover:text-navy">
         <span className="sr-only">{show ? t("auth.hidePassword") : t("auth.showPassword")}</span>
         <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           {show ? <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8M9.9 5.1A10 10 0 0121 12a17 17 0 01-2.2 3.2M6.6 6.6A17 17 0 003 12s3.5 7 9 7a9.7 9.7 0 004.3-1" /></>
@@ -73,9 +73,9 @@ export function LoginForm() {
         <form noValidate onSubmit={(e) => { e.preventDefault(); if (/\S+@\S+\.\S+/.test(email)) setStep("password"); else s.run(async () => { throw new ApiError(422, t("auth.invalidEmail")); }); }}>
           <label htmlFor="email" className="sr-only">{t("auth.email")}</label>
           <div className="relative">
-            <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0116 0" /></svg>
+            <svg aria-hidden className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0116 0" /></svg>
             <input id="email" name="email" type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder={t("auth.emailPlaceholder")} className="input h-12 pl-10" />
+              placeholder={t("auth.emailPlaceholder")} className="input h-12 ps-10" />
           </div>
           <button className="btn-primary mt-5 h-12 w-full">{t("auth.continue")}</button>
         </form>
@@ -139,10 +139,10 @@ function RoleCard({ value, checked, onSelect, title, icon }: { value: string; ch
     <label className={`relative flex cursor-pointer flex-col gap-6 rounded-xl border-2 p-6 transition ${checked ? "border-brand bg-brand-light/40" : "border-slate-200 hover:border-slate-400"}`}>
       <input type="radio" name="role" value={value} checked={checked} onChange={onSelect} className="peer sr-only" />
       <span aria-hidden className="text-navy">{icon}</span>
-      <span aria-hidden className={`absolute right-5 top-5 flex h-6 w-6 items-center justify-center rounded-full border-2 ${checked ? "border-brand bg-brand" : "border-slate-400"} peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2`}>
+      <span aria-hidden className={`absolute end-5 top-5 flex h-6 w-6 items-center justify-center rounded-full border-2 ${checked ? "border-brand bg-brand" : "border-slate-400"} peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2`}>
         {checked && <span className="h-2.5 w-2.5 rounded-full bg-white" />}
       </span>
-      <span className="pr-8 text-xl font-semibold leading-snug text-navy sm:text-2xl">{title}</span>
+      <span className="pe-8 text-xl font-semibold leading-snug text-navy sm:text-2xl">{title}</span>
     </label>
   );
 }

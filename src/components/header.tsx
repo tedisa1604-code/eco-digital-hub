@@ -25,7 +25,7 @@ export async function Header() {
     <BetaNotice />
     {process.env.PREVIEW_MODE === "true" && <div className="bg-gold px-4 py-2 text-center text-sm font-medium text-navy">{t("preview.banner")}</div>}
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t("common.skipToContent")}</a>
       <div className="container-page flex h-[72px] items-center justify-between gap-2 sm:gap-4">
         <Link href="/" aria-label={t("nav.homeAria")}><Logo /></Link>
         <nav aria-label={t("nav.main")} className={show}>

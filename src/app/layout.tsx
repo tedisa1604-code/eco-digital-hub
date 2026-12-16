@@ -8,13 +8,17 @@ import "@fontsource/noto-sans-ethiopic/400.css";
 import "@fontsource/noto-sans-ethiopic/500.css";
 import "@fontsource/noto-sans-ethiopic/600.css";
 import "@fontsource/noto-sans-ethiopic/700.css";
+import "@fontsource/noto-sans-arabic/400.css";
+import "@fontsource/noto-sans-arabic/500.css";
+import "@fontsource/noto-sans-arabic/600.css";
+import "@fontsource/noto-sans-arabic/700.css";
 import "./globals.css";
 import { getLocale, getMessages, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { Suspense } from "react";
 import { NavLoader } from "@/components/nav-loader";
 import { PwaSetup } from "@/components/app/pwa";
-import { LOCALES } from "@/i18n/config";
+import { LOCALES, RTL_LOCALES } from "@/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -43,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
   const url = `${base.replace(/\/$/, "")}${h.get("x-pathname") ?? "/"}`;
   return (
-    <html lang={locale} dir="ltr">
+    <html lang={locale} dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"}>
       <head>
         {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={`${url}?lang=${l}`} />)}
         <link rel="alternate" hrefLang="x-default" href={url} />

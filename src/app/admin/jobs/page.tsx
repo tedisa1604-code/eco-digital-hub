@@ -30,10 +30,10 @@ export default async function AdminJobs({ searchParams }: { searchParams: SP }) 
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="removed" value="1" defaultChecked={raw.removed === "1"} className="h-4 w-4 accent-brand" />{t("admin.removedOnly")}</label>
       <button className="btn-primary">{t("common.filter")}</button>
     </form>
-    <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+    <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-start text-sm">
       <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("admin.job")}</th><th scope="col" className="p-3">{t("admin.client")}</th><th scope="col" className="p-3">{t("admin.status")}</th><th scope="col" className="p-3">{t("admin.budget")}</th><th scope="col" className="p-3">{t("admin.posted")}</th><th scope="col" className="p-3">{t("admin.moderation")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((r) => (
-        <tr key={r.id}><td className="p-3"><Link href={`/jobs/${r.id}`} className="font-semibold text-navy">{r.title}</Link>{r.removed && <span className="badge ml-2 bg-red-100 text-red-800">{t("admin.removed")}</span>}{r.featured && <span className="badge ml-2 bg-gold/30 text-navy">★ {t("jobs.featured")}</span>}</td>
+        <tr key={r.id}><td className="p-3"><Link href={`/jobs/${r.id}`} className="font-semibold text-navy">{r.title}</Link>{r.removed && <span className="badge ms-2 bg-red-100 text-red-800">{t("admin.removed")}</span>}{r.featured && <span className="badge ms-2 bg-gold/30 text-navy">★ {t("jobs.featured")}</span>}</td>
           <td className="p-3">{r.client}</td><td className="p-3"><StatusBadge status={r.status} label={t(`labels.jobStatus.${r.status}`)} /></td><td className="p-3">{t("admin.upTo", { amount: formatMoney(r.max, r.cur) })}</td><td className="p-3">{timeAgo(r.at, t)}</td>
           <td className="p-3"><JobModeration id={r.id} removed={r.removed} />{isAdmin && r.status === "open" && !r.removed && <JobFeature id={r.id} featured={r.featured} />}</td></tr>))}</tbody>
     </table></div>

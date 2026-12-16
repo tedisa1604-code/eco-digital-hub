@@ -32,7 +32,7 @@ export function ManualPay({ contractId, items, accounts }: { contractId: string;
       {items.length > 1 && <fieldset><legend className="mb-2 text-sm font-semibold text-navy">1. {t("manualPay.step1")}</legend>
         <div className="space-y-2">{items.map((i, n) => (
           <label key={i.milestoneId ?? "all"} className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 text-sm ${n === item ? "border-brand bg-brand-light" : "border-slate-200"}`}>
-            <span><input type="radio" name="_item" className="mr-2 accent-brand" checked={n === item} onChange={() => setItem(n)} />{i.title}</span><span className="font-semibold">{i.amountLabel}</span>
+            <span><input type="radio" name="_item" className="me-2 accent-brand" checked={n === item} onChange={() => setItem(n)} />{i.title}</span><span className="font-semibold">{i.amountLabel}</span>
           </label>))}</div></fieldset>}
 
       <fieldset><legend className="mb-2 text-sm font-semibold text-navy">{n0 + 1}. {t("manualPay.step2", { amount: items[item].amountLabel })}</legend>

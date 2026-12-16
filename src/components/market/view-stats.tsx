@@ -8,7 +8,7 @@ export function ViewStats({ label, data, t, hint }: { label: string; data: Data;
   const max = Math.max(1, ...data.series.map((d) => d.views));
   const change = data.prev7 ? Math.round(((data.last7 - data.prev7) / data.prev7) * 100) : null;
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 text-left" aria-label={label}>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 text-start" aria-label={label}>
       <h2 className="text-base">{label}</h2>
       <div className="mt-2 flex items-end justify-between gap-3">
         <p><span className="text-2xl font-semibold text-navy">{data.last7}</span> <span className="text-sm text-slate-500">{t("views.last7")}</span></p>

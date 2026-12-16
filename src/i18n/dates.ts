@@ -1,7 +1,7 @@
-import { INTL_TAG, type Locale } from "./config";
+import { INTL_TAG, ETHIOPIAN_CALENDAR, type Locale } from "./config";
 
 /**
- * Dates for display. English uses the Gregorian calendar; Amharic, Tigrinya, Oromo and Afar use the
+ * Dates for display. English, Arabic and Somali use the Gregorian calendar; Amharic, Tigrinya, Oromo and Afar use the
  * Ethiopian calendar (e.g. "ታኅሣሥ 5፣ 2019 ዓ.ም."), all in Addis Ababa time.
  * Date-only values ("2026-12-21") are treated as calendar days, never shifted by time zone.
  */
@@ -9,7 +9,7 @@ type DateLike = Date | string | number;
 const TZ = "Africa/Addis_Ababa";
 const isDateOnly = (v: DateLike) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const toDate = (v: DateLike) => (isDateOnly(v) ? new Date(`${v}T12:00:00Z`) : new Date(v));
-const ethiopic = (l: Locale) => l !== "en";
+const ethiopic = (l: Locale) => ETHIOPIAN_CALENDAR.includes(l);
 const tag = (l: Locale) => (ethiopic(l) ? `${INTL_TAG[l]}-u-ca-ethiopic` : INTL_TAG[l]);
 const ERA = "ዓ.ም.";
 

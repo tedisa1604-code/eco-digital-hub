@@ -33,11 +33,11 @@ export default async function AdminUsers({ searchParams }: { searchParams: SP })
       <button className="btn-primary">{t("common.filter")}</button>
     </form>
     <p className="text-sm">{t(total === 1 ? "admin.usersCount_one" : "admin.usersCount_other", { n: total })}</p>
-    <div className="card overflow-x-auto"><table className="w-full min-w-[860px] text-left text-sm">
+    <div className="card overflow-x-auto"><table className="w-full min-w-[860px] text-start text-sm">
       <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("admin.user")}</th><th scope="col" className="p-3">{t("admin.role")}</th><th scope="col" className="p-3">{t("admin.status")}</th><th scope="col" className="p-3">{t("admin.email")}</th><th scope="col" className="p-3">{t("admin.joined")}</th><th scope="col" className="p-3">{t("admin.actions")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((r) => (
         <tr key={r.id} className="align-top"><td className="p-3"><p className="font-semibold text-navy">{r.name}</p><p className="text-xs">{r.email}</p>{r.title && <p className="text-xs text-slate-500">{r.title}</p>}</td>
-          <td className="p-3"><StatusBadge status={r.role} label={t(`labels.role.${r.role}`)} />{r.role !== "admin" && adminIds.has(r.id) && <span className="badge ml-1 bg-navy text-white">{t("labels.role.admin")}</span>}{modIds.has(r.id) && <span className="badge ml-1 bg-gold/30 text-navy">{t("labels.role.moderator")}</span>}{r.role === "freelancer" && r.verifiedAt && <span className="badge ml-1 bg-brand-light text-brand-dark">✓</span>}</td>
+          <td className="p-3"><StatusBadge status={r.role} label={t(`labels.role.${r.role}`)} />{r.role !== "admin" && adminIds.has(r.id) && <span className="badge ms-1 bg-navy text-white">{t("labels.role.admin")}</span>}{modIds.has(r.id) && <span className="badge ms-1 bg-gold/30 text-navy">{t("labels.role.moderator")}</span>}{r.role === "freelancer" && r.verifiedAt && <span className="badge ms-1 bg-brand-light text-brand-dark">✓</span>}</td>
           <td className="p-3"><StatusBadge status={r.status} label={t(`labels.userStatus.${r.status}`)} /></td><td className="p-3">{r.ev ? t("admin.emailVerified") : t("admin.emailUnverified")}</td><td className="p-3">{timeAgo(r.at, t)}</td>
           <td className="p-3"><UserActions id={r.id} status={r.status} isFreelancer={r.role === "freelancer"} verified={!!r.verifiedAt} isSelf={r.id === me.id} emailVerified={!!r.ev} isAdmin={adminIds.has(r.id)} adminIsPrimary={r.role === "admin"} isModerator={modIds.has(r.id)} /></td></tr>))}</tbody>
     </table></div>

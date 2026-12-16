@@ -12,7 +12,7 @@ export async function BetaNotice() {
   const t = await getT();
   return (
     <aside aria-label="Beta" className="bg-gold/25 px-4 py-2 text-center text-sm text-navy">
-      <strong className="mr-1 rounded bg-navy px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Beta</strong>{" "}
+      <strong className="me-1 rounded bg-navy px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Beta</strong>{" "}
       {t("beta.notice")}{" "}
       <span lang="en">This Afar translation is a first draft and may contain mistakes.</span>{" "}
       <Link href="/contact" className="font-semibold text-navy underline underline-offset-2">{t("beta.report")}</Link>

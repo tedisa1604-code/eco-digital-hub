@@ -8,6 +8,6 @@ export default async function LegalIndex() {
   return (<div className="container-page max-w-3xl py-12">
     <h1 className="text-3xl">{t("legal.indexTitle")}</h1>
     <p className="mt-3">{t("legal.indexIntro")}</p>
-    <ul className="card mt-6 divide-y divide-slate-100">{LEGAL_SLUGS.map((s) => <li key={s}><Link href={`/legal/${s}`} className="flex items-center justify-between p-4 font-semibold text-navy no-underline hover:bg-canvas">{legalTitle(s, locale)}<span aria-hidden className="text-brand">→</span></Link></li>)}</ul>
+    <ul className="card mt-6 divide-y divide-slate-100">{LEGAL_SLUGS.map((s) => <li key={s}><Link href={`/legal/${s}`} className="flex items-center justify-between p-4 font-semibold text-navy no-underline hover:bg-canvas">{legalTitle(s, locale)}<span aria-hidden className="text-brand rtl:rotate-180">→</span></Link></li>)}</ul>
   </div>);
 }

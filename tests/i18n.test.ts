@@ -6,14 +6,16 @@ import am from "../locales/am.json";
 import ti from "../locales/ti.json";
 import om from "../locales/om.json";
 import aa from "../locales/aa.json";
+import ar from "../locales/ar.json";
+import so from "../locales/so.json";
 
-const M = { en, am, ti, om, aa } as const;
+const M = { en, am, ti, om, aa, ar, so } as const;
 /** React escapes apostrophes and ampersands in HTML; Oromo text uses apostrophes (e.g. "baay'ee"). */
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;");
 const langOf = (html: string) => html.match(/<html[^>]*\slang="([a-z]+)"/)?.[1];
 
 describe("Public pages in each language", () => {
-  for (const l of ["en", "am", "ti", "om", "aa"] as const) {
+  for (const l of ["en", "am", "ti", "om", "aa", "ar", "so"] as const) {
     it(`renders the home page in ${l}`, async () => {
       const a = new Agent(); a.lang = l;
       const r = await a.get("/");
@@ -21,7 +23,7 @@ describe("Public pages in each language", () => {
       expect(langOf(r.data)).toBe(l);
       expect(r.data).toContain(esc(M[l].nav.findWork));
       expect(r.data).toContain(esc(M[l].home.faqTitle));
-      for (const x of ["en", "am", "ti", "om", "aa"]) expect(r.data).toMatch(new RegExp(`hreflang="${x}" href="[^"]*\\?lang=${x}"`, "i"));
+      for (const x of ["en", "am", "ti", "om", "aa", "ar", "so"]) expect(r.data).toMatch(new RegExp(`hreflang="${x}" href="[^"]*\\?lang=${x}"`, "i"));
     });
     it(`renders log in, sign up, jobs and talent pages in ${l}`, async () => {
       const a = new Agent(); a.lang = l;
@@ -89,7 +91,7 @@ describe("Saved language preference", () => {
 
 describe("Messages from the server", () => {
   it("translates API errors for the visitor's language", async () => {
-    for (const l of ["en", "am", "ti", "om", "aa"] as const) {
+    for (const l of ["en", "am", "ti", "om", "aa", "ar", "so"] as const) {
       const a = new Agent(); a.lang = l;
       const r = await a.post("/api/auth/login", { email: `nobody-${l}-${Date.now()}@test.example`, password: "WrongPassw0rd!" });
       expect(r.status).toBe(401);

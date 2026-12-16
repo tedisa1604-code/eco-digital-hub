@@ -21,8 +21,8 @@ export function BrandLoader({ labels, full = false }: { labels: [string, string,
         </svg>
         <div className="edh-orbit absolute inset-0">
           <span className="absolute left-1/2 top-[3px] h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-brand shadow" />
-          <span className="absolute bottom-[18px] left-[13px] h-3 w-3 rounded-full bg-gold shadow" />
-          <span className="absolute bottom-[18px] right-[13px] h-2.5 w-2.5 rounded-full bg-navy shadow" />
+          <span className="absolute bottom-[18px] start-[13px] h-3 w-3 rounded-full bg-gold shadow" />
+          <span className="absolute bottom-[18px] end-[13px] h-2.5 w-2.5 rounded-full bg-navy shadow" />
         </div>
         <svg width="72" height="72" viewBox="0 0 32 32" className="edh-tile absolute left-1/2 top-1/2 -ml-9 -mt-9 drop-shadow-md">
           <rect width="32" height="32" rx="8" fill="#087C69" />

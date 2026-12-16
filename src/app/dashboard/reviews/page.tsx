@@ -16,7 +16,7 @@ export default async function Reviews() {
   const visible = received.filter((x) => !x.r.hidden);
   const avg = (k: "rating" | "professionalism" | "communication" | "quality" | "onTime") => visible.length ? (visible.reduce((s, x) => s + x.r[k], 0) / visible.length).toFixed(1) : "—";
   const List = ({ rows, who }: { rows: typeof received; who: string }) => rows.length ? <ul className="card divide-y divide-slate-100">{rows.map(({ r: x, title, name }) => (
-    <li key={x.id} className="p-4 text-sm"><p className="font-semibold text-navy"><Link href={`/dashboard/contracts/${x.contractId}`} className="text-navy">{title}</Link> <span className="text-gold">{"★".repeat(x.rating)}</span>{x.hidden && <span className="badge ml-2 bg-red-100 text-red-800">{t("reviewsPage.hiddenByAdmin")}</span>}</p>
+    <li key={x.id} className="p-4 text-sm"><p className="font-semibold text-navy"><Link href={`/dashboard/contracts/${x.contractId}`} className="text-navy">{title}</Link> <span className="text-gold">{"★".repeat(x.rating)}</span>{x.hidden && <span className="badge ms-2 bg-red-100 text-red-800">{t("reviewsPage.hiddenByAdmin")}</span>}</p>
       <p className="text-xs text-slate-500">{t(who, { name })} · {timeAgo(x.createdAt, t)}</p>{x.comment && <p className="mt-1">{x.comment}</p>}</li>))}</ul> : <Empty title={t("reviewsPage.emptyTitle")}>{t("reviewsPage.emptyBody")}</Empty>;
   return (<div className="max-w-4xl space-y-6">
     <h1 className="text-2xl">{t("reviewsPage.title")}</h1>

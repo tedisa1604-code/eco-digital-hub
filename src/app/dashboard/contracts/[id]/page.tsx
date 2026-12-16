@@ -174,7 +174,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
             : <Alert kind="info">{t("contracts.reviewNeedsPayment")}</Alert>)}
           {reviews.map((r) => (
             <div key={r.id} className="card p-5 text-sm">
-              <p className="font-semibold text-navy">{r.reviewerId === user.id ? t("contracts.yourReview") : t("contracts.theirReview", { name: r.reviewerId === c.clientId ? client?.fullName : freelancer?.fullName })} <Stars n={r.rating} t={t} />{r.hidden && <span className="badge ml-2 bg-red-100 text-red-800">{t("contracts.hidden")}</span>}</p>
+              <p className="font-semibold text-navy">{r.reviewerId === user.id ? t("contracts.yourReview") : t("contracts.theirReview", { name: r.reviewerId === c.clientId ? client?.fullName : freelancer?.fullName })} <Stars n={r.rating} t={t} />{r.hidden && <span className="badge ms-2 bg-red-100 text-red-800">{t("contracts.hidden")}</span>}</p>
               <p className="mt-1 text-xs text-slate-500">{t("contracts.ratingBreakdown", { p: r.professionalism, c: r.communication, q: r.quality, o: r.onTime })}</p>
               {r.comment && <p className="mt-2">{r.comment}</p>}
               {r.revieweeId === user.id && !r.reportedAt && <div className="mt-2"><ReportReviewButton reviewId={r.id} /></div>}

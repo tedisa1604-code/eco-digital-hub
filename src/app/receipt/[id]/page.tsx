@@ -39,13 +39,13 @@ export default async function Receipt({ params }: Props) {
   const ref = r.p.payerReference ?? r.p.providerReference ?? r.p.providerRef;
   const showClient = isAdmin || asClient, showFreelancer = isAdmin || asFreelancer;
   const Line = ({ k, v, strong }: { k: string; v: string; strong?: boolean }) => (
-    <div className={`flex justify-between gap-4 py-2 ${strong ? "border-t-2 border-navy font-semibold text-navy" : "border-t border-slate-200"}`}><dt>{k}</dt><dd className="text-right">{v}</dd></div>);
+    <div className={`flex justify-between gap-4 py-2 ${strong ? "border-t-2 border-navy font-semibold text-navy" : "border-t border-slate-200"}`}><dt>{k}</dt><dd className="text-end">{v}</dd></div>);
   return (
     <main className="min-h-screen bg-canvas px-4 py-10 print:bg-white print:p-0">
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-sm print:shadow-none">
         <div className="flex items-start justify-between gap-4">
           <Logo />
-          <div className="text-right"><p className="text-xl font-bold text-navy">{t("receipt.title")}</p><p className="font-mono text-sm">{number}</p>
+          <div className="text-end"><p className="text-xl font-bold text-navy">{t("receipt.title")}</p><p className="font-mono text-sm">{number}</p>
             <p className="text-sm text-slate-500">{formatDate(r.p.verifiedAt ?? r.p.createdAt, locale)}</p></div>
         </div>
         {r.p.status === "refunded" && <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">{t("receipt.refunded", { date: r.p.refundedAt ? formatDate(r.p.refundedAt, locale) : "", ref: r.p.refundReference ?? "—" })}</p>}

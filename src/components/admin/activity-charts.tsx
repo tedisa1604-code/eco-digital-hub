@@ -40,13 +40,13 @@ export function ActivityCharts({ rows, t, monthLabel }: { rows: Row[]; t: TFn; m
       <h2 id="act-h" className="text-lg">{t("analytics.title")}</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{(["users", "jobs", "contracts", "volume"] as const).map((k) => <Chart key={k} k={k} />)}</div>
       <details className="card p-4 text-sm"><summary className="cursor-pointer font-semibold text-brand">{t("analytics.table")}</summary>
-        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[560px] text-left">
+        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[560px] text-start">
           <thead className="text-xs uppercase text-slate-500"><tr><th scope="col" className="p-2">{t("analytics.month")}</th>
-            {(["users", "jobs", "contracts", "volume"] as const).map((k) => <th key={k} scope="col" className="p-2 text-right">{t(`analytics.${k}`)}</th>)}
-            <th scope="col" className="p-2 text-right">{t("analytics.fees")}</th></tr></thead>
+            {(["users", "jobs", "contracts", "volume"] as const).map((k) => <th key={k} scope="col" className="p-2 text-end">{t(`analytics.${k}`)}</th>)}
+            <th scope="col" className="p-2 text-end">{t("analytics.fees")}</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{rows.map((r) => <tr key={r.month}><th scope="row" className="p-2 font-medium">{monthLabel(r.month)}</th>
-            {(["users", "jobs", "contracts", "volume"] as const).map((k) => <td key={k} className="p-2 text-right">{fmt(k, r[k])}</td>)}
-            <td className="p-2 text-right">ETB {r.fees.toLocaleString("en-US", { maximumFractionDigits: 0 })}</td></tr>)}</tbody></table></div>
+            {(["users", "jobs", "contracts", "volume"] as const).map((k) => <td key={k} className="p-2 text-end">{fmt(k, r[k])}</td>)}
+            <td className="p-2 text-end">ETB {r.fees.toLocaleString("en-US", { maximumFractionDigits: 0 })}</td></tr>)}</tbody></table></div>
       </details>
     </section>);
 }

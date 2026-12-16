@@ -63,18 +63,18 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
           {[undefined, ...STATUSES].map((s) => <Link key={s ?? "all"} href={s ? `/admin/payments?status=${s}` : "/admin/payments"}
             className={`rounded-full px-3 py-1 no-underline ring-1 ${status === s ? "bg-brand text-white ring-brand" : "ring-slate-300 text-navy"}`}>{s ? t(`paymentsPage.st_${s}`) : t("common.all")}</Link>)}
         </nav>
-        {list.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+        {list.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[760px] text-start text-sm">
           <thead className="bg-canvas text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("paymentsPage.date")}</th><th scope="col" className="p-3">{t("paymentsPage.for")}</th>
-            <th scope="col" className="p-3">{t("paymentsPage.method")}</th><th scope="col" className="p-3 text-right">{t("paymentsPage.amount")}</th>
-            <th scope="col" className="p-3 text-right">{t("adminPay.fee")}</th><th scope="col" className="p-3">{t("paymentsPage.status")}</th></tr></thead>
+            <th scope="col" className="p-3">{t("paymentsPage.method")}</th><th scope="col" className="p-3 text-end">{t("paymentsPage.amount")}</th>
+            <th scope="col" className="p-3 text-end">{t("adminPay.fee")}</th><th scope="col" className="p-3">{t("paymentsPage.status")}</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{list.map((r) => <tr key={r.id} className="align-top">
             <td className="p-3 whitespace-nowrap">{formatDate(r.verifiedAt ?? r.createdAt, locale)}</td>
             <td className="p-3"><Link href={`/dashboard/contracts/${r.contractId}`} className="font-semibold text-brand">{r.contractTitle}</Link>
-              <span className="block text-xs text-slate-500">{r.client} → {r.freelancer}</span></td>
+              <span className="block text-xs text-slate-500">{r.client} <span aria-hidden className="inline-block rtl:rotate-180">→</span> {r.freelancer}</span></td>
             <td className="p-3">{r.provider === "manual" ? r.account : "Chapa"}<span className="block font-mono text-xs text-slate-500">{r.reference ?? r.providerReference ?? r.providerRef}</span>
               {r.provider === "manual" && <a href={`/api/payments/${r.id}/proof`} target="_blank" rel="noopener" className="text-xs text-brand">{t("manualPay.viewReceipt")}</a>}</td>
-            <td className="p-3 text-right whitespace-nowrap">{formatMoney(r.amount, r.currency)}</td>
-            <td className="p-3 text-right whitespace-nowrap">{r.feeAmount ? formatMoney(r.feeAmount, r.currency) : "—"}</td>
+            <td className="p-3 text-end whitespace-nowrap">{formatMoney(r.amount, r.currency)}</td>
+            <td className="p-3 text-end whitespace-nowrap">{r.feeAmount ? formatMoney(r.feeAmount, r.currency) : "—"}</td>
             <td className="p-3"><StatusBadge status={r.status === "completed" ? "accepted" : r.status === "failed" ? "rejected" : r.status === "refunded" ? "withdrawn" : "submitted"} label={t(`paymentsPage.st_${r.status}`)} />
               {r.status === "refunded" && <span className="block font-mono text-xs text-slate-500">{r.refundReference}</span>}
               {r.status === "completed" && <div className="mt-2"><RefundPayment id={r.id} /></div>}</td>

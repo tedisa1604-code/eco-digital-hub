@@ -30,14 +30,14 @@ export default async function PayoutsPage() {
         {user.emailVerified ? <PayoutForm available={Object.fromEntries(Object.entries(b).map(([c, x]) => [c, x.available]))} /> : <p className="text-sm">{t("payouts.verifyFirst")}</p>}
       </section>
       <section aria-labelledby="hist-h"><h2 id="hist-h" className="mb-3 text-lg">{t("payouts.history")}</h2>
-        {list.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
+        {list.length ? <div className="card overflow-x-auto"><table className="w-full min-w-[640px] text-start text-sm">
           <thead className="bg-canvas text-xs uppercase text-slate-500"><tr>
             <th scope="col" className="p-3">{t("paymentsPage.date")}</th><th scope="col" className="p-3">{t("payouts.to")}</th>
-            <th scope="col" className="p-3 text-right">{t("payouts.amount")}</th><th scope="col" className="p-3">{t("paymentsPage.status")}</th></tr></thead>
+            <th scope="col" className="p-3 text-end">{t("payouts.amount")}</th><th scope="col" className="p-3">{t("paymentsPage.status")}</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{list.map((w) => (
             <tr key={w.id}><td className="p-3 whitespace-nowrap">{formatDate(w.createdAt, locale)}</td>
               <td className="p-3">{maskDestination(w.destination)}</td>
-              <td className="p-3 text-right whitespace-nowrap">{formatMoney(w.amount, w.currency)}</td>
+              <td className="p-3 text-end whitespace-nowrap">{formatMoney(w.amount, w.currency)}</td>
               <td className="p-3"><StatusBadge status={badge(w.status)} label={t(`payouts.st_${w.status}`)} />
                 {w.payoutReference && <span className="block font-mono text-xs text-slate-500">{w.payoutReference}</span>}
                 {w.status === "rejected" && w.adminNote && <span className="block text-xs text-slate-500">{w.adminNote}</span>}</td></tr>))}</tbody></table></div>

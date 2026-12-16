@@ -26,7 +26,7 @@ export function NotificationList({ items }: { items: Note[] }) {
         </h2>
         {unread.length ? (
           <ul className="space-y-2">{unread.map((n) => (
-            <li key={n.id} className="rounded-xl border border-brand/30 border-l-4 border-l-brand bg-brand-light p-4">
+            <li key={n.id} className="rounded-xl border border-brand/30 border-s-4 border-s-brand bg-brand-light p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-navy">

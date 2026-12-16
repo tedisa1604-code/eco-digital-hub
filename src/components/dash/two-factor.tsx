@@ -52,7 +52,7 @@ export function TwoFactorSettings({ enabled, recoveryLeft }: { enabled: boolean;
 
   return (
     <div className="space-y-4 text-sm">
-      <ol className="list-decimal space-y-1 pl-5"><li>{t("twoFactor.step1")}</li><li>{t("twoFactor.step2")}</li><li>{t("twoFactor.step3")}</li></ol>
+      <ol className="list-decimal space-y-1 ps-5"><li>{t("twoFactor.step1")}</li><li>{t("twoFactor.step2")}</li><li>{t("twoFactor.step3")}</li></ol>
       <div className="flex flex-wrap items-center gap-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={setup.qr} alt={t("twoFactor.qrAlt")} width={180} height={180} className="rounded-lg border border-slate-200" />

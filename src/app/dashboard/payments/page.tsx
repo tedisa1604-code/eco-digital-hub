@@ -36,10 +36,10 @@ export default async function PaymentsPage() {
       )))}</div>}
 
       {rows.length ? <div className="card overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left text-sm">
+        <table className="w-full min-w-[720px] text-start text-sm">
           <thead className="bg-canvas text-xs uppercase text-slate-500"><tr>
             <th scope="col" className="p-3">{t("paymentsPage.date")}</th><th scope="col" className="p-3">{t("paymentsPage.for")}</th>
-            <th scope="col" className="p-3">{t("paymentsPage.method")}</th><th scope="col" className="p-3 text-right">{t(isFl ? "paymentsPage.youReceive" : "paymentsPage.amount")}</th>
+            <th scope="col" className="p-3">{t("paymentsPage.method")}</th><th scope="col" className="p-3 text-end">{t(isFl ? "paymentsPage.youReceive" : "paymentsPage.amount")}</th>
             <th scope="col" className="p-3">{t("paymentsPage.status")}</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{rows.map((r) => (
             <tr key={r.id}>
@@ -48,7 +48,7 @@ export default async function PaymentsPage() {
                 {r.milestone && <span className="block text-xs text-slate-500">{r.milestone}</span>}
                 <span className="block text-xs text-slate-500">{isFl ? r.client : r.freelancer}</span></td>
               <td className="p-3">{r.provider === "manual" ? r.account : "Chapa"}{(r.reference || r.providerReference) && <span className="block font-mono text-xs text-slate-500">{r.reference ?? r.providerReference}</span>}</td>
-              <td className="p-3 text-right whitespace-nowrap">{formatMoney(isFl ? (r.freelancerNet ?? r.amount) : r.amount, r.currency)}
+              <td className="p-3 text-end whitespace-nowrap">{formatMoney(isFl ? (r.freelancerNet ?? r.amount) : r.amount, r.currency)}
                 {!isFl && r.feeAmount && <span className="block text-xs text-slate-500">{t("paymentsPage.inclFee")}</span>}
                 {isFl && r.feePercent && <span className="block text-xs text-slate-500">{t("paymentsPage.afterFee", { pct: Number(r.feePercent) })}</span>}</td>
               <td className="p-3"><StatusBadge status={badge(r.status, r.provider)} label={statusLabel(r.status, r.provider)} />

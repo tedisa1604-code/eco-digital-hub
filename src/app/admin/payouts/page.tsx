@@ -26,16 +26,16 @@ export default async function AdminPayouts() {
       <td className="p-3 whitespace-nowrap">{formatDate(r.w.createdAt, locale)}</td>
       <td className="p-3"><span className="font-semibold text-navy">{r.name}</span><span className="block text-xs text-slate-500">{r.email}</span></td>
       <td className="p-3 text-xs">{d ? (d.method === "bank" ? <>{d.bank}<br />{d.accountName}<br /><span className="font-mono">{d.accountNumber}</span></> : <>Telebirr<br />{d.accountName}<br /><span className="font-mono">{d.phone}</span></>) : "—"}</td>
-      <td className="p-3 text-right whitespace-nowrap font-semibold">{formatMoney(r.w.amount, r.w.currency)}
+      <td className="p-3 text-end whitespace-nowrap font-semibold">{formatMoney(r.w.amount, r.w.currency)}
         {actions && <span className="block text-xs font-normal text-slate-500">{t("payouts.adminAvailable", { amount: formatMoney((bal.get(r.w.freelancerId)?.[r.w.currency]?.available ?? 0) + Number(r.w.amount), r.w.currency) })}</span>}</td>
       <td className="p-3">{actions ? <PayoutAdmin id={r.w.id} /> : <><StatusBadge status={badge(r.w.status)} label={t(`payouts.st_${r.w.status}`)} />
         {r.w.payoutReference && <span className="block font-mono text-xs text-slate-500">{r.w.payoutReference}</span>}{r.w.adminNote && <span className="block text-xs text-slate-500">{r.w.adminNote}</span>}</>}</td>
     </tr>);
   };
   const Table = ({ list, actions }: { list: typeof rows; actions: boolean }) => (
-    <div className="card overflow-x-auto"><table className="w-full min-w-[820px] text-left text-sm">
+    <div className="card overflow-x-auto"><table className="w-full min-w-[820px] text-start text-sm">
       <thead className="bg-canvas text-xs uppercase text-slate-500"><tr><th scope="col" className="p-3">{t("paymentsPage.date")}</th><th scope="col" className="p-3">{t("payouts.freelancer")}</th>
-        <th scope="col" className="p-3">{t("payouts.to")}</th><th scope="col" className="p-3 text-right">{t("payouts.amount")}</th><th scope="col" className="p-3">{actions ? t("payouts.action") : t("paymentsPage.status")}</th></tr></thead>
+        <th scope="col" className="p-3">{t("payouts.to")}</th><th scope="col" className="p-3 text-end">{t("payouts.amount")}</th><th scope="col" className="p-3">{actions ? t("payouts.action") : t("paymentsPage.status")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{list.map((r) => <Row key={r.w.id} r={r} actions={actions} />)}</tbody></table></div>);
   return (
     <div className="space-y-6">

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const LOCALES = ["en", "am", "ti", "om", "aa"];
+const LOCALES = ["en", "am", "ti", "om", "aa", "ar", "so"];
 const PROTECTED = ["/dashboard", "/admin", "/onboarding", "/receipt"];
 /** Never shown in search results: private areas and one-time account links. */
 const NOINDEX = [...PROTECTED, "/verify-email", "/reset-password", "/forgot-password", "/messages", "/receipt"];

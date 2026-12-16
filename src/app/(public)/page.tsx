@@ -48,15 +48,17 @@ export default async function Home() {
       {/* Lets Google show the site name, logo and a search box for it. */}
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "Organization", "@id": `${site}/#org`, name: "Eco Digital Hub", url: `${site}/`, logo: `${site}/icon.svg` },
-        { "@type": "WebSite", name: "Eco Digital Hub", url: `${site}/`, inLanguage: ["en", "am", "ti", "om", "aa"], publisher: { "@id": `${site}/#org` },
+        { "@type": "WebSite", name: "Eco Digital Hub", url: `${site}/`, inLanguage: ["en", "am", "ti", "om", "aa", "ar", "so"], publisher: { "@id": `${site}/#org` },
           potentialAction: { "@type": "SearchAction", target: `${site}/freelancers?q={search_term_string}`, "query-input": "required name=search_term_string" } },
       ] }} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <div aria-hidden className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
+        <div aria-hidden className="absolute -start-24 -top-24 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
         {/* Photo: fills the right half on large screens, sits under the text on small ones. */}
-        <div className="absolute inset-y-0 right-0 hidden w-[56%] xl:block">
-          <Image src="/images/hero-photo.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="56vw" className="object-cover object-left" />
+        {/* In right-to-left languages it sits on the left, not mirrored (the mug has printed text), and fades into the navy toward the text. */}
+        <div className="absolute inset-y-0 right-0 hidden w-[56%] xl:block rtl:left-0 rtl:right-auto rtl:w-[50%]">
+          <Image src="/images/hero-photo.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="56vw" className="object-cover object-left rtl:object-[30%_center]" />
+          <div aria-hidden className="absolute inset-y-0 right-0 hidden w-48 bg-gradient-to-l from-navy to-transparent rtl:block" />
         </div>
         <div className="container-page relative pb-20 pt-14 md:pt-20 xl:pb-24 xl:pt-20">
           <div className="max-w-2xl xl:max-w-[620px]">
@@ -68,7 +70,7 @@ export default async function Home() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/dashboard/client/jobs/new" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0A8370] px-6 text-base font-semibold text-white no-underline hover:bg-brand">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-                {t("home.postJob")} <span aria-hidden>→</span>
+                {t("home.postJob")} <span aria-hidden className="inline-block rtl:rotate-180">→</span>
               </Link>
               <Link href="/freelancers" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-white/80 px-6 text-base font-semibold text-white no-underline hover:bg-white/10">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.6 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -78,9 +80,9 @@ export default async function Home() {
             {/* Real facts about the platform, not usage numbers we don't have yet. */}
             <ul className="mt-10 grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/25 xl:max-w-[530px]">
               {TRUST.map((x, i) => (
-                <li key={x.title} className={`flex items-start gap-2.5 ${i ? "sm:pl-4" : ""} sm:pr-3`}>
+                <li key={x.title} className={`flex items-start gap-2.5 ${i ? "sm:ps-4" : ""} sm:pe-3`}>
                   <span className="mt-0.5 text-[#2DD4BF]">{x.icon}</span>
-                  <span><span className="block text-[15px] font-semibold leading-tight text-white">{x.title}</span><span className="mt-0.5 block text-sm leading-snug text-slate-200">{x.body}</span></span>
+                  <span><span className="block text-[15px] font-semibold leading-tight text-white">{x.title}</span><span dir="auto" className="mt-0.5 block text-sm leading-snug text-slate-200">{x.body}</span></span>
                 </li>))}
             </ul>
           </div>

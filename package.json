@@ -15,6 +15,7 @@
     "test:e2e": "vitest run"
   },
   "dependencies": {
+    "@fontsource/noto-sans-arabic": "^5.3.1",
     "@fontsource/noto-sans-ethiopic": "^5.3.1",
     "@fontsource/poppins": "^5.3.1",
     "bcryptjs": "^2.4.3",

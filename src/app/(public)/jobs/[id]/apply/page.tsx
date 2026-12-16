@@ -46,7 +46,7 @@ export default async function Apply({ params }: { params: Promise<{ id: string }
             <p className="mt-3 line-clamp-6 whitespace-pre-line text-sm">{job.description}</p>
             <Link href={`/jobs/${job.id}`} className="mt-2 inline-block text-sm font-semibold text-brand">{t("apply.viewJob")}</Link>
           </div>
-          <ul className="space-y-3 border-slate-200 text-sm md:border-l md:pl-6">
+          <ul className="space-y-3 border-slate-200 text-sm md:border-s md:ps-6">
             <li><span className="block font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</span><span className="text-slate-500">{t("apply.experienceLevel")}</span></li>
             <li><span className="block font-semibold text-navy">{job.projectType === "hourly" ? `${formatMoney(job.budgetMin, job.currency)}–${formatMoney(job.budgetMax, job.currency)}${t("common.perHour")}` : formatMoney(job.budgetMax, job.currency)}</span>
               <span className="text-slate-500">{job.projectType === "hourly" ? t("apply.hourlyRange") : t("apply.fixedPrice")}</span></li>

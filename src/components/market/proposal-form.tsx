@@ -33,7 +33,7 @@ export function SubmitProposal({ jobId, currency, hourly, feePercent, questions,
             <div><label htmlFor="bid" className="font-semibold text-navy">{hourly ? t("apply.bidHourly") : t("apply.bidFixed")}</label>
               <p className="text-sm text-slate-600">{t("apply.bidHint")}</p></div>
             <div className="flex items-center gap-2"><span className="text-sm font-medium">{currency}</span>
-              <input id="bid" type="number" min="1" step="0.01" value={bid} onChange={(e) => setBid(e.target.value)} className="input h-11 w-40 text-right" aria-invalid={!!fe.bidAmount} />
+              <input id="bid" type="number" min="1" step="0.01" value={bid} onChange={(e) => setBid(e.target.value)} className="input h-11 w-40 text-end" aria-invalid={!!fe.bidAmount} />
               <span className="w-8 text-sm">{per}</span></div>
           </div>
           {fe.bidAmount && <p className="field-error px-6">{fe.bidAmount[0]}</p>}

@@ -13,7 +13,7 @@ export function ReportButton({ targetType, targetId, compact = false }: { target
   if (done) return <span role="status" className="text-xs font-semibold text-brand">{t("safety.reported")}</span>;
   if (!open) return <button type="button" onClick={() => setOpen(true)} className={`${compact ? "text-[11px]" : "text-xs"} font-semibold text-slate-500 underline hover:text-red-700`}>{t(`safety.report_${targetType}`)}</button>;
   return (
-    <form className="mt-2 w-full max-w-sm space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-left text-sm shadow-sm" onSubmit={async (e) => {
+    <form className="mt-2 w-full max-w-sm space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-start text-sm shadow-sm" onSubmit={async (e) => {
       e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setErr(null);
       try { await api("/api/reports", { body: { targetType, targetId, reason: f.get("reason"), details: f.get("details") || undefined } }); setDone(true); }
       catch (er) { setErr(er instanceof ApiError ? er.message : t("common.failed")); setBusy(false); }

@@ -47,7 +47,7 @@ export default async function Moderation() {
             </div>
             <div className="mt-3 rounded-lg bg-canvas p-3 text-sm">
               {x.targetType === "job" && (job ? <Link href={`/jobs/${job.id}`} className="font-semibold text-brand">{job.title}</Link> : t("moderation.gone"))}
-              {x.targetType === "job" && job?.removed && <span className="ml-2 text-xs font-semibold text-red-700">{t("moderation.removed")}</span>}
+              {x.targetType === "job" && job?.removed && <span className="ms-2 text-xs font-semibold text-red-700">{t("moderation.removed")}</span>}
               {x.targetType === "message" && (msg ? <><q className="whitespace-pre-wrap">{msg.body || "—"}</q>{msg.file && <span className="block text-xs text-slate-500">📎 {msg.file}</span>}</> : t("moderation.gone"))}
               {subject && <p className="mt-2 text-xs">{t("moderation.subject")}: <Link href={subjectRole === "freelancer" ? `/freelancers/${x.subjectUserId}` : isAdmin ? `/admin/users?q=${encodeURIComponent(subject)}` : "#"} className="font-semibold text-navy">{subject}</Link>
                 {" · "}{t(`labels.role.${subjectRole}`)} · {t(`moderation.acct_${subjectStatus}`)} · {t("moderation.reportsTotal", { n: counts.get(x.subjectUserId!) ?? 1 })}</p>}

@@ -34,7 +34,7 @@ export default async function TrustPage() {
       <p className="mt-3 text-sm text-slate-600">{t("trust.notYet")}</p>
 
       <h2 className="mt-10 text-2xl">{t("trust.protectTitle")}</h2>
-      <ul className="mt-4 list-disc space-y-2 pl-6 text-sm">
+      <ul className="mt-4 list-disc space-y-2 ps-6 text-sm">
         {(["p1", "p2", "p3", "p4", "p5"] as const).map((k) => <li key={k}>{t(`trust.${k}`)}</li>)}
       </ul>
 

@@ -15,6 +15,14 @@
   html[lang="am"] body, html[lang="ti"] body { line-height: 1.75; }
   html[lang="am"] h1, html[lang="ti"] h1, html[lang="am"] h2, html[lang="ti"] h2, html[lang="am"] h3, html[lang="ti"] h3 { line-height: 1.45; letter-spacing: 0; }
   :lang(am), :lang(ti) { word-break: normal; overflow-wrap: anywhere; }
+  /* Arabic: Arabic font first, taller lines; no letter-spacing (it breaks joined letters). */
+  html[lang="ar"] body, html[lang="ar"] input, html[lang="ar"] textarea, html[lang="ar"] select, html[lang="ar"] button {
+    font-family: "Noto Sans Arabic", "Poppins", ui-sans-serif, system-ui, sans-serif;
+  }
+  html[lang="ar"] body { line-height: 1.8; }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4 { letter-spacing: 0; line-height: 1.5; }
+  /* Emails, links, codes and numbers stay left to right inside Arabic text. */
+  [dir="rtl"] input[type="email"], [dir="rtl"] input[type="url"], [dir="rtl"] input[type="tel"] { direction: ltr; text-align: right; }
   h1, h2, h3, h4 { @apply text-navy font-semibold tracking-tight; }
   :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2; }
   a { @apply underline-offset-2; }

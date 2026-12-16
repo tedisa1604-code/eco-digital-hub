@@ -51,7 +51,7 @@ function InstallBanner() {
   useEffect(() => { setHidden(store(DISMISS_KEY) === "1"); }, []);
   if (!canInstall || hidden) return null;
   return (
-    <div role="dialog" aria-label={t("pwa.bannerTitle")} className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl bg-navy p-3 text-white shadow-2xl md:inset-x-auto md:right-4 md:w-96">
+    <div role="dialog" aria-label={t("pwa.bannerTitle")} className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl bg-navy p-3 text-white shadow-2xl md:inset-x-auto md:end-4 md:w-96">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/maskable-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">

@@ -46,7 +46,7 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
         <div className="mt-4"><JobStatusControls jobId={job.id} status={job.status} /></div>
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-        <section className="card p-6" aria-labelledby="pr-h"><h2 id="pr-h" className="mb-4 text-lg">{t("clientJob.proposalsReceived", { n: proposals.length })}</h2>
+        <section className="card p-6" aria-labelledby="pe-h"><h2 id="pe-h" className="mb-4 text-lg">{t("clientJob.proposalsReceived", { n: proposals.length })}</h2>
           <ProposalPipeline proposals={JSON.parse(JSON.stringify(proposals))} questions={job.screeningQuestions} jobId={job.id} hiring={["open", "paused"].includes(job.status) && !job.removedByAdmin} /></section>
         <section className="card h-fit p-6" aria-labelledby="att-h"><h2 id="att-h" className="mb-3 text-lg">{t("clientJob.attachments")}</h2>
           {["closed", "completed", "cancelled"].includes(job.status) ? <p className="text-sm">{t("clientJob.filesCount", { n: d.attachments.length })}</p> : <AttachmentManager jobId={job.id} items={d.attachments} />}</section>

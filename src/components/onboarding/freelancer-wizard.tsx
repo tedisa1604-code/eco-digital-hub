@@ -68,7 +68,7 @@ export function FreelancerWizard({ initial, categories, feePercent }: { initial:
   const ta = (k: "experience" | "education" | "bio", ph: string, rows = 8) => (
     <div><label htmlFor={k} className="sr-only">{t(`onboarding.f${k[0].toUpperCase()}${k.slice(1)}`)}</label>
       <textarea id={k} rows={rows} value={v[k]} onChange={(e) => set(k, e.target.value)} placeholder={ph} className="input" maxLength={5000} />
-      <p className="mt-1 text-right text-xs text-slate-500">{v[k].length}/5000</p></div>);
+      <p className="mt-1 text-end text-xs text-slate-500">{v[k].length}/5000</p></div>);
 
   switch (step) {
     case "welcome": return (
@@ -129,7 +129,7 @@ export function FreelancerWizard({ initial, categories, feePercent }: { initial:
               <label htmlFor="cur" className="sr-only">{t("onboarding.currency")}</label>
               <select id="cur" value={v.rateCurrency} onChange={(e) => set("rateCurrency", e.target.value)} className="input h-11 w-24"><option>USD</option><option>ETB</option></select>
               <label htmlFor="rate" className="sr-only">{t("onboarding.hourlyRate")}</label>
-              <input id="rate" type="number" min="1" step="0.01" value={v.hourlyRate} onChange={(e) => set("hourlyRate", e.target.value)} className="input h-11 w-36 text-right" placeholder="0.00" />
+              <input id="rate" type="number" min="1" step="0.01" value={v.hourlyRate} onChange={(e) => set("hourlyRate", e.target.value)} className="input h-11 w-36 text-end" placeholder="0.00" />
               <span className="text-sm">{t("common.perHour")}</span></div>
           </div>
           <div className="flex items-center justify-between gap-3 p-5"><div><p className="font-semibold text-navy">{t("onboarding.serviceFee")}</p><p className="text-sm text-slate-600">{t("onboarding.serviceFeeHint", { pct: feePercent })}</p></div>

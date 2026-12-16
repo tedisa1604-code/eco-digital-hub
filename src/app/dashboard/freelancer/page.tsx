@@ -82,7 +82,7 @@ export default async function FreelancerHome({ searchParams }: { searchParams: S
           <Link href={`/freelancers/${user.id}`} className="mt-3 block text-lg font-semibold text-navy hover:text-brand">{user.fullName}</Link>
           <p className="text-sm">{f.profile?.title ?? t("feed.addTitle")}</p>
           {f.profile?.hourlyRate && <p className="mt-1 text-sm font-medium text-navy">{formatMoney(f.profile.hourlyRate, f.profile.rateCurrency)}{t("common.perHour")}</p>}
-          <div className="mt-4 text-left">
+          <div className="mt-4 text-start">
             <div className="flex justify-between text-xs"><span className="font-semibold text-navy">{t("feed.completeness")}</span><span>{c.pct}%</span></div>
             <div className="mt-1.5 h-2 rounded-full bg-slate-200" role="progressbar" aria-valuenow={c.pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("feed.completeness")}>
               <div className="h-2 rounded-full bg-brand" style={{ width: `${c.pct}%` }} /></div>

@@ -28,7 +28,7 @@ export function ContactForm({ name = "", email = "" }: { name?: string; email?: 
       <Field label={t("contactPage.subject")} htmlFor="c-subject" required><input id="c-subject" name="subject" required minLength={3} maxLength={200} className="input" /></Field>
       <Field label={t("contactPage.message")} htmlFor="c-body" required hint={t("contactPage.messageHint")}><textarea id="c-body" name="body" rows={6} required minLength={10} maxLength={5000} className="input" /></Field>
       {/* Honeypot for bots; hidden from people and screen readers. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <div aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 overflow-hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <p className="text-xs text-slate-500">{t("contactPage.privacyNote")}</p>
       <button className="btn-primary" disabled={busy}>{busy ? t("common.sending") : t("contactPage.send")}</button>
     </form>

@@ -78,7 +78,7 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
         <label htmlFor="title" className="label">{t("jobWizard.titleLabel")}</label>
         <input id="title" value={v.title} onChange={(e) => set("title", e.target.value)} maxLength={160} className="input h-12" placeholder={t("jobWizard.titlePlaceholder")} />
         <p className="mt-6 text-sm font-semibold text-navy">{t("jobWizard.examples")}</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-slate-600">
           <li>{t("jobWizard.ex1")}</li><li>{t("jobWizard.ex2")}</li><li>{t("jobWizard.ex3")}</li></ul>
         <label htmlFor="cat" className="label mt-6">{t("jobWizard.category")}</label>
         <select id="cat" value={v.categoryId} onChange={(e) => set("categoryId", e.target.value)} className="input h-12">
@@ -107,7 +107,7 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
             <label key={k} className={`relative cursor-pointer rounded-xl border-2 p-5 ${v.projectType === k ? "border-brand bg-brand-light/40" : "border-slate-200 hover:border-slate-400"}`}>
               <input type="radio" name="ptype" checked={v.projectType === k} onChange={() => set("projectType", k)} className="sr-only" />
               <span aria-hidden className="text-2xl">{e}</span><span className="mt-3 block text-lg font-semibold text-navy">{l}</span>
-              <span aria-hidden className={`absolute right-4 top-4 h-5 w-5 rounded-full border-2 ${v.projectType === k ? "border-brand bg-brand" : "border-slate-400"}`} />
+              <span aria-hidden className={`absolute end-4 top-4 h-5 w-5 rounded-full border-2 ${v.projectType === k ? "border-brand bg-brand" : "border-slate-400"}`} />
             </label>))}
         </div>
         <label htmlFor="cur" className="label mt-6">{t("jobWizard.currency")}</label>

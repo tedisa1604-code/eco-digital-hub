@@ -23,7 +23,7 @@ export function ChipsInput({ label, values, onChange, max, suggestUrl, placehold
       <div className="flex min-h-12 flex-wrap items-center gap-2 rounded-lg border border-slate-400 bg-white p-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/30">
         {values.map((v) => (
           <span key={v} className="inline-flex items-center gap-1 rounded-full bg-brand-light px-3 py-1 text-sm font-medium text-brand-dark">{v}
-            <button type="button" onClick={() => onChange(values.filter((x) => x !== v))} className="ml-1 rounded-full px-1 hover:bg-brand/20"><span aria-hidden>×</span><span className="sr-only">{t("onboarding.removeChip", { v })}</span></button>
+            <button type="button" onClick={() => onChange(values.filter((x) => x !== v))} className="ms-1 rounded-full px-1 hover:bg-brand/20"><span aria-hidden>×</span><span className="sr-only">{t("onboarding.removeChip", { v })}</span></button>
           </span>))}
         <input id={id} value={text} onChange={(e) => setText(e.target.value)} placeholder={values.length >= max ? t("onboarding.chipsMax", { max }) : placeholder} disabled={values.length >= max}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(text); } else if (e.key === "Backspace" && !text && values.length) onChange(values.slice(0, -1)); }}

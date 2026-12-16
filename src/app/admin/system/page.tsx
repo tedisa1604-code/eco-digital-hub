@@ -48,7 +48,7 @@ export default async function AdminSystem() {
     <section className="card space-y-3 p-5"><h2 className="text-lg">{t("adminSystem.security")}</h2>
       <p className="text-sm">{t("adminSystem.failed24", { n: failed24.n })}</p>
       {suspicious.length > 0 && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800"><p className="font-semibold">{t("adminSystem.suspicious")}</p>
-        <ul className="mt-1 list-disc pl-5">{suspicious.map((s) => <li key={String(s.ip)}><span className="font-mono">{s.ip ?? "?"}</span> · {s.n}</li>)}</ul></div>}
+        <ul className="mt-1 list-disc ps-5">{suspicious.map((s) => <li key={String(s.ip)}><span className="font-mono">{s.ip ?? "?"}</span> · {s.n}</li>)}</ul></div>}
       {recentFailed.length ? <ul className="divide-y divide-slate-100 text-sm">{recentFailed.map((r, i) => <li key={i} className="flex flex-wrap justify-between gap-2 py-2">
         <span className="font-mono text-xs">{r.ip ?? "?"}</span><span className="text-xs">{(r.meta as { email?: string } | null)?.email ?? ""}</span><span className="text-xs text-slate-500">{formatDateTime(r.at, locale)}</span></li>)}</ul>
         : <Empty title={t("adminSystem.noFailed")} />}

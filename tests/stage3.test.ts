@@ -126,6 +126,14 @@ describe("Ethiopian calendar", () => {
     r = await client.a.get(`/dashboard/contracts/${id}`);
     expect(r.data).toContain("1 Maskaram 2019"); // Afar: Ethiopian calendar with Afar month names
     expect(r.data).toContain("This Afar translation is a first draft"); // Beta notice on dashboard pages
+    expect((await client.a.patch("/api/me/language", { language: "ar" })).status).toBe(200);
+    r = await client.a.get(`/dashboard/contracts/${id}`);
+    expect(r.data).toContain("21 ديسمبر 2026"); // Arabic: Gregorian calendar, Latin digits
+    expect(r.data).toMatch(/<html[^>]*dir="rtl"/);
+    expect((await client.a.patch("/api/me/language", { language: "so" })).status).toBe(200);
+    r = await client.a.get(`/dashboard/contracts/${id}`);
+    expect(r.data).toContain("Diseembar 21, 2026"); // Somali: Gregorian calendar
+    expect(r.data).toMatch(/<html[^>]*dir="ltr"/);
     await client.a.patch("/api/me/language", { language: "en" });
     r = await client.a.get(`/dashboard/contracts/${id}`);
     expect(r.data).toContain("21 December 2026");

@@ -32,7 +32,7 @@ export default async function FreelancersPage({ searchParams }: { searchParams: 
                     <FramedAvatar name={f.fullName} url={f.avatarUrl} size={64} frameText={["full_time", "part_time"].includes(f.availability) ? t("talent.openToWork") : null} />
                     <div className="min-w-0">
                       <h2 className="text-base"><Link href={`/freelancers/${f.id}`} className="text-navy hover:text-brand">{f.fullName}</Link>
-                        {f.verifiedAt && <span className="badge ml-2 bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h2>
+                        {f.verifiedAt && <span className="badge ms-2 bg-brand-light text-brand-dark">{t("talent.verified")}</span>}</h2>
                       <p className="line-clamp-2 text-sm font-medium text-navy">{f.headline || f.title}</p>
                       <p className="text-xs text-slate-500">{[f.city, f.country].filter(Boolean).join(", ")}</p>
                     </div>

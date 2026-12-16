@@ -23,7 +23,7 @@ export default async function AppPage() {
             {perks.map((k) => <li key={k} className="card flex gap-3 p-4 text-sm"><span aria-hidden className="text-brand">✓</span>{t(`appPage.${k}`)}</li>)}
           </ul>
           <h2 className="mt-10 text-xl">{t("appPage.stepsTitle")}</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-6 text-sm">
+          <ol className="mt-3 list-decimal space-y-2 ps-6 text-sm">
             <li>{t("appPage.step1")}</li><li>{t("appPage.step2")}</li><li>{t("appPage.step3")}</li>
           </ol>
           <p className="mt-6 text-sm text-slate-500">{t("appPage.playSoon")}</p>

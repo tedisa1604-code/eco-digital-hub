@@ -28,7 +28,7 @@ export function SideNav({ items, header, footer, languageSelect }: { items: NavI
       <button type="button" className="btn-secondary min-h-[40px] px-3" aria-expanded={open} aria-controls="dash-nav" onClick={() => setOpen(!open)}>{open ? t("common.close") : t("common.menu")}</button>
     </div>
     {open && <div id="dash-nav" className="border-b border-slate-200 bg-white lg:hidden"><div className="px-4 pt-3">{languageSelect}</div>{list}{footer}</div>}
-    <aside className="sticky top-0 hidden h-screen flex-col border-r border-slate-200 bg-white lg:flex">
+    <aside className="sticky top-0 hidden h-screen flex-col border-e border-slate-200 bg-white lg:flex">
       <div className="flex h-16 items-center px-5">{header}</div>
       <div className="px-4 pb-2">{languageSelect}</div>
       <div className="flex-1 overflow-y-auto">{list}</div>
