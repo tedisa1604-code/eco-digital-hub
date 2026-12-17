@@ -102,12 +102,13 @@ Use a separate local or staging database for tests: they create users, jobs and 
 
 ## 7. Custom domain: ecodigitalhub.com
 
-- Registered with Cosmotown on 17 December 2026; DNS is managed there.
-- DNS records: `A @ → 216.24.57.1` and `CNAME www → eco-digital-hub.onrender.com`. In Render (**Settings → Custom Domains**) both names are added; `www` forwards to the bare domain. Render issues the HTTPS certificate itself once the records are visible.
+- Registered on 17 December 2026 through Yegara (registrar: Cosmotown). Yegara's client area (my.yegara.com) only edits name servers, so DNS is hosted on Cloudflare's free plan: name servers `delilah.ns.cloudflare.com` and `stanley.ns.cloudflare.com` are set at Yegara, and the records are edited in the Cloudflare dashboard (account tedisa1604@gmail.com).
+- DNS records (both **DNS only**, grey cloud, so Render keeps issuing the certificate): `A @ → 216.24.57.1` and `CNAME www → eco-digital-hub.onrender.com`. In Render (**Settings → Custom Domains**) both names are added; `www` forwards to the bare domain. Render issues the HTTPS certificate itself once the records are visible.
 - After the certificate shows as issued: set `APP_URL=https://ecodigitalhub.com` and `CANONICAL_HOST=ecodigitalhub.com`, then redeploy.
 - Webhooks registered at Chapa and Brevo can keep using the `onrender.com` address: API calls there are never redirected.
 - Members signed in on the old address sign in once more on the new one (sign-in cookies belong to one address).
-- Still to do outside the site: an email address at the domain (e.g. info@ecodigitalhub.com) and Brevo sender authentication for it; the Android app (PWABuilder) rebuilt for the new address.
+- Email at the domain: Cloudflare Email Routing forwards `tedros@`, `info@` and `support@ecodigitalhub.com` to tedisa1604@gmail.com (receive only; Cloudflare added its MX, SPF and DKIM records). To send as these addresses, authenticate the domain in Brevo and add it in Gmail under *Send mail as*.
+- Still to do: Brevo sender authentication for the domain; the Android app (PWABuilder) rebuilt for the new address.
 
 ## 8. Known limits of the current setup
 

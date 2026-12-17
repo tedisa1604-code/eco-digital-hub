@@ -46,7 +46,7 @@ async function main() {
   }
   await db.insert(schema.platformSettings).values([
     { key: "site_name", value: "Eco Digital Hub" },
-    { key: "support_email", value: "support@ecodigitalhub.example" },
+    { key: "support_email", value: "support@ecodigitalhub.com" },
     { key: "payments_enabled", value: false },
     { key: "usd_etb_rate", value: { rate: null, source: null, updatedAt: null } },
   ]).onConflictDoNothing();

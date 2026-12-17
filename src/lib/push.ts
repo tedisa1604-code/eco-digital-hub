@@ -24,7 +24,7 @@ export async function vapidKeys(): Promise<Keys> {
 
 const subject = () => {
   const from = process.env.EMAIL_FROM?.match(/<([^>]+)>/)?.[1] ?? process.env.EMAIL_FROM ?? process.env.ADMIN_EMAIL;
-  return from && from.includes("@") ? `mailto:${from.trim()}` : (process.env.APP_URL || "https://eco-digital-hub.onrender.com");
+  return from && from.includes("@") ? `mailto:${from.trim()}` : (process.env.APP_URL || "https://ecodigitalhub.com");
 };
 
 export type PushMessage = { title: string; body?: string | null; url?: string | null; tag?: string };
