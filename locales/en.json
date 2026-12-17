@@ -1808,7 +1808,10 @@
     "membersLink": "Go to Help and support",
     "responseTitle": "When we reply",
     "responseBody": "We usually reply within two working days, in the language you wrote in.",
-    "faqTitle": "Useful pages"
+    "faqTitle": "Useful pages",
+    "emailTitle": "Email us",
+    "emailSupport": "Help with your account",
+    "emailInfo": "General questions and partnerships"
   },
   "pricingPage": {
     "title": "Pricing",

@@ -15,6 +15,17 @@ const csp = [
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg", "bcryptjs", "exceljs", "nodemailer"],
+  async redirects() {
+    return [
+      { source: "/signup", destination: "/register", permanent: true },
+      { source: "/sign-up", destination: "/register", permanent: true },
+      { source: "/join", destination: "/register", permanent: true },
+      { source: "/signin", destination: "/login", permanent: true },
+      { source: "/sign-in", destination: "/login", permanent: true },
+      { source: "/help", destination: "/how-it-works", permanent: true },
+      { source: "/faq", destination: "/how-it-works", permanent: true },
+    ];
+  },
   async headers() {
     return [{
       source: "/:path*",

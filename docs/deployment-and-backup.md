@@ -107,7 +107,7 @@ Use a separate local or staging database for tests: they create users, jobs and 
 - After the certificate shows as issued: set `APP_URL=https://ecodigitalhub.com` and `CANONICAL_HOST=ecodigitalhub.com`, then redeploy.
 - Webhooks registered at Chapa and Brevo can keep using the `onrender.com` address: API calls there are never redirected.
 - Members signed in on the old address sign in once more on the new one (sign-in cookies belong to one address).
-- Email at the domain: Cloudflare Email Routing forwards `tedros@`, `info@` and `support@ecodigitalhub.com` to tedisa1604@gmail.com (receive only; Cloudflare added its MX, SPF and DKIM records). To send as these addresses, authenticate the domain in Brevo and add it in Gmail under *Send mail as*.
+- Email at the domain: Cloudflare Email Routing forwards `tedros@`, `info@` and `support@ecodigitalhub.com` to tedisa1604@gmail.com (receive only; Cloudflare added its MX, SPF and DKIM records). A DMARC record (`_dmarc`: `v=DMARC1; p=quarantine; adkim=r; aspf=r`) tells other mail services to treat forged mail from the domain as spam. To send as these addresses, authenticate the domain in Brevo and add it in Gmail under *Send mail as*.
 - Still to do: Brevo sender authentication for the domain; the Android app (PWABuilder) rebuilt for the new address.
 
 ## 8. Known limits of the current setup

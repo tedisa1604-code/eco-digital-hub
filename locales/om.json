@@ -1808,7 +1808,10 @@
     "membersLink": "Gara Gargaarsaa deemi",
     "responseTitle": "Yoom deebisna",
     "responseBody": "Yeroo baay'ee guyyaa hojii lama keessatti, afaan ati ittiin barreessiteen deebisna.",
-    "faqTitle": "Fuulota gargaaran"
+    "faqTitle": "Fuulota gargaaran",
+    "emailTitle": "Imeeliin nu quunnamaa",
+    "emailSupport": "Gargaarsa herrega keessanii",
+    "emailInfo": "Gaaffiiwwan waliigalaa fi tumsa"
   },
   "pricingPage": {
     "title": "Gatii",

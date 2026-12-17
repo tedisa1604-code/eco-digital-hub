@@ -1808,7 +1808,10 @@
     "membersLink": "U gudub Caawimaad iyo taageero",
     "responseTitle": "Goorta aan jawaabno",
     "responseBody": "Caadi ahaan waxaan ku jawaabnaa laba maalmood oo shaqo gudahood, luqadda aad ku qortay.",
-    "faqTitle": "Bogag waxtar leh"
+    "faqTitle": "Bogag waxtar leh",
+    "emailTitle": "Iimayl noogu soo dir",
+    "emailSupport": "Caawimaad xisaabtaada",
+    "emailInfo": "Su'aalaha guud iyo iskaashiga"
   },
   "pricingPage": {
     "title": "Qiimaha",

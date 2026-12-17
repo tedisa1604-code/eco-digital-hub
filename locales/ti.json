@@ -1808,7 +1808,10 @@
     "membersLink": "ናብ ሓገዝን ደገፍን ኪዱ",
     "responseTitle": "መዓስ ንምልስ",
     "responseBody": "መብዛሕትኡ ግዜ ኣብ ውሽጢ ክልተ መዓልታት ስራሕ፣ በቲ ዝጸሓፍኩምሉ ቋንቋ ንምልስ።",
-    "faqTitle": "ጠቐምቲ ገጻት"
+    "faqTitle": "ጠቐምቲ ገጻት",
+    "emailTitle": "ብኢመይል ርኸቡና",
+    "emailSupport": "ሓገዝ ንኣካውንትኹም",
+    "emailInfo": "ሓፈሻዊ ሕቶታትን ሽርክናን"
   },
   "pricingPage": {
     "title": "ዋጋታት",

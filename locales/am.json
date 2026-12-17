@@ -1808,7 +1808,10 @@
     "membersLink": "ወደ እገዛና ድጋፍ ይሂዱ",
     "responseTitle": "መቼ እንመልሳለን",
     "responseBody": "ብዙውን ጊዜ በሁለት የሥራ ቀናት ውስጥ፣ በጻፉበት ቋንቋ ምላሽ እንሰጣለን።",
-    "faqTitle": "ጠቃሚ ገጾች"
+    "faqTitle": "ጠቃሚ ገጾች",
+    "emailTitle": "በኢሜይል ያግኙን",
+    "emailSupport": "ለመለያዎ እገዛ",
+    "emailInfo": "አጠቃላይ ጥያቄዎች እና አጋርነት"
   },
   "pricingPage": {
     "title": "ዋጋዎች",

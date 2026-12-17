@@ -12,7 +12,7 @@ export async function Footer() {
   return (
     <footer className="mt-16 bg-navy text-slate-300">
       <div className="container-page grid gap-10 py-12 md:grid-cols-4">
-        <div><Logo light /><p className="mt-3 text-sm">{t("brand.tagline")}</p><div className="mt-4"><LanguageSelect tone="dark" /></div></div>
+        <div><Logo light /><p className="mt-3 text-sm">{t("brand.tagline")}</p><p className="mt-3 text-sm"><a href="mailto:support@ecodigitalhub.com" dir="ltr" className="text-slate-300 underline-offset-2 hover:text-white">support@ecodigitalhub.com</a></p><div className="mt-4"><LanguageSelect tone="dark" /></div></div>
         {cols.map((c) => (
           <div key={c.h}><h2 className="text-sm font-semibold text-white">{c.h}</h2>
             <ul className="mt-3 space-y-2 text-sm">{c.l.map(([txt, h]) => <li key={h}><Link href={h} className="text-slate-300 no-underline hover:text-white">{txt}</Link></li>)}</ul>

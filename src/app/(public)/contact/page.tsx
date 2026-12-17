@@ -14,6 +14,11 @@ export default async function Page() {
       <div className="mt-8 grid gap-8 md:grid-cols-[1fr_280px]">
         <ContactForm name={user?.fullName ?? ""} email={user?.email ?? ""} />
         <aside className="space-y-4 text-sm">
+          <div className="card p-5"><h2 className="text-base">{t("contactPage.emailTitle")}</h2>
+            <dl className="mt-2 space-y-2">
+              <div><dt className="text-slate-600">{t("contactPage.emailSupport")}</dt><dd><a href="mailto:support@ecodigitalhub.com" dir="ltr" className="font-semibold text-brand">support@ecodigitalhub.com</a></dd></div>
+              <div><dt className="text-slate-600">{t("contactPage.emailInfo")}</dt><dd><a href="mailto:info@ecodigitalhub.com" dir="ltr" className="font-semibold text-brand">info@ecodigitalhub.com</a></dd></div>
+            </dl></div>
           <div className="card p-5"><h2 className="text-base">{t("contactPage.membersTitle")}</h2><p className="mt-2">{t("contactPage.membersBody")}</p>
             <Link href={user ? "/dashboard/support" : "/login"} className="mt-3 inline-block font-semibold text-brand">{t("contactPage.membersLink")} <span aria-hidden className="inline-block rtl:rotate-180">→</span></Link></div>
           <div className="card p-5"><h2 className="text-base">{t("contactPage.responseTitle")}</h2><p className="mt-2">{t("contactPage.responseBody")}</p></div>

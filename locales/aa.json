@@ -1808,7 +1808,10 @@
     "membersLink": "Catohit gex",
     "responseTitle": "Mannah gacsinna",
     "responseBody": "Mango wakti namma taamah ayroh addal, atu xagte afat gacsinnah.",
-    "faqTitle": "Cata garab"
+    "faqTitle": "Cata garab",
+    "emailTitle": "Imeelih nee xiqsit",
+    "emailSupport": "Akkawuntih catoh",
+    "emailInfo": "Inkih esserittee kee sharikinnaa"
   },
   "pricingPage": {
     "title": "Qiimat",
