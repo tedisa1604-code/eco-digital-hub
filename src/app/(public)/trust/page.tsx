@@ -4,7 +4,7 @@ import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("trust.title"), description: t("trust.lead"), alternates: { canonical: "/trust" } };
+  return { title: t("trust.title"), description: t("seo.trustDesc") };
 }
 
 const BADGES = [

@@ -5,7 +5,7 @@ import { getT } from "@/i18n/server";
 import { Alert } from "@/components/ui";
 import { chapaEnabled } from "@/lib/payments/chapa";
 
-export async function generateMetadata() { return { title: (await getT())("pricingPage.title") }; }
+export async function generateMetadata() { const t = await getT(); return { title: t("pricingPage.title"), description: t("seo.pricingDesc") }; }
 export const dynamic = "force-dynamic";
 
 /** Fees come straight from the admin's Platform Fees settings, so this page never shows a number that isn't applied. */

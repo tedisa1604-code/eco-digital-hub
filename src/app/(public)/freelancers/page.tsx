@@ -10,7 +10,7 @@ import { EarlyDays } from "@/components/market/early-days";
 import { FramedAvatar } from "@/components/market/framed-avatar";
 import { TrustBadges } from "@/components/trust-badges";
 
-export async function generateMetadata() { return { title: (await getT())("talent.metaTitle") }; }
+export async function generateMetadata() { const t = await getT(); return { title: t("seo.talentTitle"), description: t("seo.talentDesc") }; }
 export const dynamic = "force-dynamic";
 
 export default async function FreelancersPage({ searchParams }: { searchParams: SP }) {

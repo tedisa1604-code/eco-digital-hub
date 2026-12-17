@@ -1,5 +1,5 @@
 import { getT } from "@/i18n/server";
-export async function generateMetadata() { return { title: (await getT())("pages.howTitle") }; }
+export async function generateMetadata() { const t = await getT(); return { title: t("pages.howTitle"), description: t("seo.howDesc") }; }
 export default async function Page() {
   const t = await getT();
   return (

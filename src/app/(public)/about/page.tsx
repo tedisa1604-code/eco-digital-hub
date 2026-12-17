@@ -1,5 +1,5 @@
 import { getT } from "@/i18n/server";
-export async function generateMetadata() { return { title: (await getT())("pages.aboutTitle") }; }
+export async function generateMetadata() { const t = await getT(); return { title: t("pages.aboutTitle"), description: t("seo.aboutDesc") }; }
 export default async function Page() {
   const t = await getT();
   return (<div className="container-page max-w-3xl py-12"><h1 className="text-3xl">{t("pages.aboutTitle")}</h1>

@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { EarlyDays } from "@/components/market/early-days";
 
-export async function generateMetadata() { return { title: (await getT())("jobs.metaTitle") }; }
+export async function generateMetadata() { const t = await getT(); return { title: t("seo.jobsTitle"), description: t("seo.jobsDesc") }; }
 export const dynamic = "force-dynamic";
 
 export default async function JobsPage({ searchParams }: { searchParams: SP }) {

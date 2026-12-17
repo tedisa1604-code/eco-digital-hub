@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -17,6 +18,23 @@ import { ShareButtons } from "@/components/market/share";
 import { JsonLd } from "@/components/json-ld";
 
 export const dynamic = "force-dynamic";
+
+/** Search-result title and snippet for one job. Closed, draft and removed jobs are kept out of search engines. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const id = (await params).id;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { robots: { index: false } };
+  const [row] = await db.select({ title: schema.jobs.title, description: schema.jobs.description, status: schema.jobs.status,
+    removed: schema.jobs.removedByAdmin, deadline: schema.jobs.applicationDeadline, cat: schema.categories.name })
+    .from(schema.jobs).innerJoin(schema.categories, eq(schema.categories.id, schema.jobs.categoryId)).where(eq(schema.jobs.id, id));
+  if (!row || row.status === "draft" || row.removed) return { robots: { index: false } };
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const title = t("seo.jobTitle", { title: row.title, cat: catName(row.cat, locale) });
+  const plain = row.description.replace(/\s+/g, " ").trim();
+  const description = plain.length > 155 ? `${plain.slice(0, 152).replace(/\s+\S*$/, "")}…` : plain;
+  const open = row.status === "open" && !applicationsClosed(row.deadline);
+  return { title, description, robots: open ? undefined : { index: false, follow: true },
+    openGraph: { title, description, type: "article" }, twitter: { card: "summary", title, description } };
+}
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const [user, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
@@ -55,7 +73,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   return (
     <div className="container-page py-10">
       {ld && <JsonLd data={ld} />}
-      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand underline underline-offset-2">{t("job.findWork")}</Link> / <span>{catName(category.name, locale)}</span></nav>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: t("job.findWork"), item: `${base}/jobs` },
+        { "@type": "ListItem", position: 2, name: catName(category.name, locale), item: `${base}/categories/${category.slug}` },
+        { "@type": "ListItem", position: 3, name: job.title, item: `${base}/jobs/${job.id}` },
+      ] }} />
+      <nav aria-label={t("common.breadcrumb")} className="text-sm"><Link href="/jobs" className="text-brand underline underline-offset-2">{t("job.findWork")}</Link> / <Link href={`/categories/${category.slug}`} className="text-brand underline underline-offset-2">{catName(category.name, locale)}</Link></nav>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <article className="min-w-0 space-y-6">
           <div className="card p-6">

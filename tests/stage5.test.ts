@@ -338,7 +338,7 @@ describe("Search engines and job alerts", () => {
     const icon = await new Agent().req("GET", "/icon.svg"); expect(icon.status).toBe(200);
     // A cancelled job stops advertising itself to Google.
     await client.a.post(`/api/jobs/${j.id}/status`, { status: "cancelled" });
-    expect((await new Agent().get(`/jobs/${j.id}`)).data).not.toContain("application/ld+json");
+    expect((await new Agent().get(`/jobs/${j.id}`)).data).not.toContain('"@type":"JobPosting"');
   });
   it("alerts freelancers whose skills match a newly published job, once, and never the client", async () => {
     await pool.query("update freelancer_profiles set availability='full_time' where user_id=$1", [fl.id]);

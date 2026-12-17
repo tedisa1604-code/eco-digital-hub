@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ContactForm } from "@/components/contact-form";
 
-export async function generateMetadata() { return { title: (await getT())("contactPage.title") }; }
+export async function generateMetadata() { const t = await getT(); return { title: t("contactPage.title"), description: t("seo.contactDesc") }; }
 
 export default async function Page() {
   const [t, user] = await Promise.all([getT(), getCurrentUser()]);

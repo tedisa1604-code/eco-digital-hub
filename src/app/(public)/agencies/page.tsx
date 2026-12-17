@@ -5,7 +5,7 @@ import { getT } from "@/i18n/server";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t("agency.directoryTitle"), description: t("agency.directoryMeta"), alternates: { canonical: "/agencies" } };
+  return { title: t("agency.directoryTitle"), description: t("seo.agenciesDesc") };
 }
 
 export default async function AgenciesPage() {

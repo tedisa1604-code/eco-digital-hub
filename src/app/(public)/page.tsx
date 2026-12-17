@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth";
 import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { searchJobs } from "@/lib/jobs";
@@ -21,12 +22,15 @@ export default async function Home() {
   const STEPS = [1, 2, 3, 4].map((i) => ({ t: t(`home.step${i}Title`), d: t(`home.step${i}Body`) }));
   const WHY = [1, 2, 3, 4].map((i) => ({ t: t(`home.why${i}Title`), d: t(`home.why${i}Body`) }));
   const FAQ = [1, 2, 3, 4, 5].map((i) => [t(`home.faq${i}Q`), t(`home.faq${i}A`)]);
+  // Featured freelancers are shown only to signed-in clients (and admins), not to visitors or freelancers.
+  const viewer = await getCurrentUser();
+  const showTalent = !!viewer && (viewer.roles.includes("client") || viewer.roles.includes("admin"));
   const [categories, jobs, freelancers, stories] = await Promise.all([
     db.select({ id: schema.categories.id, name: schema.categories.name, slug: schema.categories.slug,
       openJobs: sql<number>`(select count(*)::int from jobs j where j.category_id = "categories"."id" and j.status = 'open' and not j.removed_by_admin)` })
       .from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(schema.categories.sortOrder),
     searchJobs({ page: 1, sort: "newest" }),
-    searchFreelancers({ page: 1, sort: "relevance" }),
+    showTalent ? searchFreelancers({ page: 1, sort: "relevance" }) : Promise.resolve(null),
     db.select({ comment: schema.reviews.comment, rating: schema.reviews.rating, title: schema.contracts.title, name: schema.users.fullName })
       .from(schema.reviews).innerJoin(schema.contracts, eq(schema.contracts.id, schema.reviews.contractId))
       .innerJoin(schema.users, eq(schema.users.id, schema.reviews.reviewerId))
@@ -48,7 +52,10 @@ export default async function Home() {
     <>
       {/* Lets Google show the site name, logo and a search box for it. */}
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
-        { "@type": "Organization", "@id": `${site}/#org`, name: "Eco Digital Hub", url: `${site}/`, logo: `${site}/icon.svg` },
+        { "@type": "Organization", "@id": `${site}/#org`, name: "Eco Digital Hub", url: `${site}/`, logo: `${site}/icons/icon-512.png`,
+          email: "info@ecodigitalhub.com", areaServed: "ET",
+          contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: "support@ecodigitalhub.com",
+            availableLanguage: ["English", "Amharic", "Tigrinya", "Oromo", "Afar", "Arabic", "Somali"] }] },
         { "@type": "WebSite", name: "Eco Digital Hub", url: `${site}/`, inLanguage: ["en", "am", "ti", "om", "aa", "ar", "so"], publisher: { "@id": `${site}/#org` },
           potentialAction: { "@type": "SearchAction", target: `${site}/freelancers?q={search_term_string}`, "query-input": "required name=search_term_string" } },
       ] }} />
@@ -121,8 +128,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Featured freelancers */}
-      <section className="bg-white py-16" aria-labelledby="fl-h">
+      {/* Featured freelancers: signed-in clients only */}
+      {freelancers && <section className="bg-white py-16" aria-labelledby="fl-h">
         <div className="container-page">
           <div className="flex items-end justify-between gap-4">
             <h2 id="fl-h" className="text-2xl md:text-3xl">{t("home.featuredFreelancers")}</h2>
@@ -146,7 +153,7 @@ export default async function Home() {
             </ul>
           ) : <p className="mt-6">{t("home.noFreelancers")} <Link href="/register?role=freelancer" className="font-semibold text-brand">{t("home.createYours")}</Link>.</p>}
         </div>
-      </section>
+      </section>}
 
       {/* Latest jobs */}
       <section className="container-page py-16" aria-labelledby="jobs-h">

@@ -23,7 +23,8 @@ describe("Public pages in each language", () => {
       expect(langOf(r.data)).toBe(l);
       expect(r.data).toContain(esc(M[l].nav.findWork));
       expect(r.data).toContain(esc(M[l].home.faqTitle));
-      for (const x of ["en", "am", "ti", "om", "aa", "ar", "so"]) expect(r.data).toMatch(new RegExp(`hreflang="${x}" href="[^"]*\\?lang=${x}"`, "i"));
+      for (const x of ["am", "ti", "om", "aa", "ar", "so"]) expect(r.data).toMatch(new RegExp(`hreflang="${x}" href="[^"]*\\?lang=${x}"`, "i"));
+      expect(r.data).toMatch(/hreflang="en" href="[^"?]*"/i); // English is the plain address
     });
     it(`renders log in, sign up, jobs and talent pages in ${l}`, async () => {
       const a = new Agent(); a.lang = l;

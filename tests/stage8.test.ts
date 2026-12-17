@@ -28,6 +28,8 @@ describe("Invite friends", () => {
     expect((await pool.query("select count(*)::int n from notifications where user_id=$1 and type='referral.joined'", [inviter.id])).rows[0].n).toBe(0);
     expect((await friend.post("/api/auth/verify-email", { token: await issueToken(email, "email_verification") })).status).toBe(200);
     expect((await pool.query("select count(*)::int n from notifications where user_id=$1 and type='referral.joined'", [inviter.id])).rows[0].n).toBe(1);
+    // Earlier local test runs this month leave other inviters on the top-10 board; clear them (local test database only).
+    await pool.query("update users set referred_by = null where referred_by is not null and referred_by <> $1", [inviter.id]);
     p = (await inviter.a.get("/dashboard/invite")).data as string;
     expect(p).toMatch(/Inviter P\.[\s\S]*\(you\)/); // on this month's leaderboard
 

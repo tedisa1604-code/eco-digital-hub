@@ -18,7 +18,7 @@ async function load(id: string) {
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ag = await load((await params).id);
-  return ag ? { title: ag.name, description: ag.tagline ?? ag.description?.slice(0, 160) ?? undefined, alternates: { canonical: `/agencies/${ag.id}` } } : {};
+  return ag ? { title: ag.name, description: ag.tagline ?? ag.description?.slice(0, 160) ?? undefined } : {};
 }
 
 /** Public agency profile: who they are, the team (members who chose to be visible), track record and work samples. */

@@ -22,14 +22,22 @@ import { LOCALES, RTL_LOCALES } from "@/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  const path = (await headers()).get("x-pathname") ?? "/";
+  const h = await headers();
+  const path = h.get("x-pathname") ?? "/";
   const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
+  // Each language version is its own page for search engines: English at the plain address, others at ?lang=xx.
+  const lang = h.get("x-lang-override");
+  const canonical = lang && lang !== "en" ? `${path}?lang=${lang}` : path;
   return {
     metadataBase: new URL(base),
-    title: { default: t("meta.title"), template: `%s · ${t("brand.name")}` },
-    description: t("meta.description"),
-    alternates: { canonical: path }, // hreflang links are rendered in <head> below (Next drops their ?lang= query)
-    openGraph: { title: t("meta.title"), description: t("meta.description"), siteName: t("brand.name") },
+    title: { default: t("seo.homeTitle"), template: `%s · ${t("brand.name")}` },
+    description: t("seo.homeDesc"),
+    alternates: { canonical }, // hreflang links are rendered in <head> below (Next drops their ?lang= query)
+    openGraph: { title: t("seo.homeTitle"), description: t("seo.homeDesc"), siteName: t("brand.name"), type: "website", url: canonical },
+    twitter: { card: "summary_large_image", title: t("seo.homeTitle"), description: t("seo.homeDesc") },
+    ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION ? { verification: {
+      ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+      ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}) } } : {}),
     applicationName: "Eco Digital Hub",
     appleWebApp: { capable: true, title: "Eco Hub", statusBarStyle: "black-translucent" },
     icons: { apple: "/icons/apple-touch-icon.png" },
@@ -49,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"}>
       <head>
-        {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={`${url}?lang=${l}`} />)}
+        {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={l === "en" ? url : `${url}?lang=${l}`} />)}
         <link rel="alternate" hrefLang="x-default" href={url} />
       </head>
       <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}<PwaSetup /></I18nProvider>
