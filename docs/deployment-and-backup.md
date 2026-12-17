@@ -21,7 +21,8 @@ In Render, open **Events**, pick the last good deploy and choose **Rollback**. M
 | Variable | Required | Purpose |
 |---|---|---|
 | `DATABASE_URL` | yes | Render Postgres internal URL |
-| `APP_URL` | yes | `https://eco-digital-hub.onrender.com` (or the custom domain later); used in emails and links |
+| `APP_URL` | yes | `https://ecodigitalhub.com`; used in emails, links, payment return pages and the keep-awake visit |
+| `CANONICAL_HOST` | yes, with the domain | `ecodigitalhub.com`. Pages opened at the old `eco-digital-hub.onrender.com` address move permanently to it (API calls such as webhooks and health checks are not moved) |
 | `SESSION_SECRET` | yes | 32+ random characters. Also protects two-factor secrets; **changing it signs everyone out and breaks existing two-factor setups** |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first deploy | First admin. Remove `ADMIN_PASSWORD` after the first start |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | for email | Brevo SMTP. Without them emails are only written to the log |
@@ -99,9 +100,14 @@ Use a separate local or staging database for tests: they create users, jobs and 
 4. Deploy; the migration runs on start.
 5. Regenerate the reference: `DATABASE_URL=… python3 tools/gen_db.py` (against a local copy).
 
-## 7. Custom domain (when ready)
+## 7. Custom domain: ecodigitalhub.com
 
-In Render: **Settings → Custom Domains**, add the domain, create the DNS records it shows, wait for the certificate, then set `APP_URL` to the new address and redeploy. Update the Chapa callback URLs, the Brevo sender domain and the Android app's address at the same time.
+- Registered with Cosmotown on 17 December 2026; DNS is managed there.
+- DNS records: `A @ → 216.24.57.1` and `CNAME www → eco-digital-hub.onrender.com`. In Render (**Settings → Custom Domains**) both names are added; `www` forwards to the bare domain. Render issues the HTTPS certificate itself once the records are visible.
+- After the certificate shows as issued: set `APP_URL=https://ecodigitalhub.com` and `CANONICAL_HOST=ecodigitalhub.com`, then redeploy.
+- Webhooks registered at Chapa and Brevo can keep using the `onrender.com` address: API calls there are never redirected.
+- Members signed in on the old address sign in once more on the new one (sign-in cookies belong to one address).
+- Still to do outside the site: an email address at the domain (e.g. info@ecodigitalhub.com) and Brevo sender authentication for it; the Android app (PWABuilder) rebuilt for the new address.
 
 ## 8. Known limits of the current setup
 

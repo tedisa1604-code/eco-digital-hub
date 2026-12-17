@@ -3,7 +3,7 @@
 Next.js 15 (App Router) + TypeScript + Tailwind CSS + PostgreSQL + Drizzle ORM.
 One deployable app: pages are server-rendered, and the REST API lives under `/api/*` in the same process.
 
-Live at https://eco-digital-hub.onrender.com. All features of the improvement brief are built and tested; see the documents below for what still depends on outside providers.
+Live at https://ecodigitalhub.com (also reachable at https://eco-digital-hub.onrender.com, which forwards to it). All features of the improvement brief are built and tested; see the documents below for what still depends on outside providers.
 
 ## Documentation
 
