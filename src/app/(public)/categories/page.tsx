@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getT, getLocale } from "@/i18n/server";
 import { catName } from "@/i18n/categories";
+import { openJobsInCategorySql } from "@/lib/jobs";
+import { talentInCategorySql } from "@/lib/freelancers";
 export async function generateMetadata() { const t = await getT(); return { title: t("seo.categoriesTitle"), description: t("seo.categoriesDesc") }; }
 export const dynamic = "force-dynamic";
 export default async function Categories() {
   const t = await getT(); const locale = await getLocale();
   const c = schema.categories;
   const rows = await db.select({ id: c.id, name: c.name, slug: c.slug, description: c.description,
-    jobs: sql<number>`(select count(*)::int from jobs j where j.category_id = "categories"."id" and j.status='open' and not j.removed_by_admin)`,
-    talent: sql<number>`(select count(*)::int from freelancer_categories fc where fc.category_id = "categories"."id")` })
+    jobs: openJobsInCategorySql,
+    talent: talentInCategorySql })
     .from(c).where(eq(c.isActive, true)).orderBy(asc(c.sortOrder));
   return (
     <div className="container-page py-10">

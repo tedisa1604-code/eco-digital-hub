@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { recordView } from "@/lib/views";
 import { myAgency } from "@/lib/agencies";
 import { getFreelancer } from "@/lib/freelancers";
+import { plainText } from "@/lib/plain-text";
 import { formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatYear } from "@/i18n/dates";
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const d = await getFreelancer((await params).id).catch(() => null);
   if (!d) return { robots: { index: false } };
-  const desc = (d.profile.title ?? "") + (d.profile.bio ? ` — ${d.profile.bio.slice(0, 150)}` : "");
+  const desc = (d.profile.title ?? "") + (d.profile.bio ? ` — ${plainText(d.profile.bio).slice(0, 150)}` : "");
   return {
     title: `${d.user.fullName}${d.profile.title ? ` · ${d.profile.title}` : ""}`, description: desc,
     // Only profiles whose owner allows it are indexed by search engines.
@@ -77,19 +78,19 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
               <div><dt className="text-slate-500">{t("talent.rating")}</dt><dd className="font-semibold text-navy">{avg ? `★ ${avg} (${f.reviews.length})` : t("talent.noReviewsYet")}</dd></div>
               <div><dt className="text-slate-500">{t("trustBadges.jssLabel")}</dt><dd className="font-semibold text-navy">{f.rep?.jss != null ? `${f.rep.jss}%` : <span className="font-normal text-slate-600">{t("trustBadges.jssNotYet")}</span>}</dd></div>
             </dl>
-            {p.bio && <><h2 className="mt-6 text-lg">{t("talent.about")}</h2><p className="mt-2 whitespace-pre-line text-sm">{p.bio}</p></>}
+            {p.bio && <><h2 className="mt-6 text-lg">{t("talent.about")}</h2><p className="mt-2 whitespace-pre-line text-sm">{plainText(p.bio)}</p></>}
             <h2 className="mt-6 text-lg">{t("job.skills")}</h2>
             <ul className="mt-2 flex flex-wrap gap-1.5">{f.skills.map((s) => <li key={s}><Link href={`/freelancers?skill=${encodeURIComponent(s)}`} className="badge bg-brand-light text-brand-dark no-underline">{s}</Link></li>)}</ul>
-            {p.serviceDescription && <><h2 className="mt-6 text-lg">{t("talent.services")}</h2><p className="mt-2 whitespace-pre-line text-sm">{p.serviceDescription}</p></>}
+            {p.serviceDescription && <><h2 className="mt-6 text-lg">{t("talent.services")}</h2><p className="mt-2 whitespace-pre-line text-sm">{plainText(p.serviceDescription)}</p></>}
             {(p.yearsExperience != null || p.workArrangement || p.employmentStatus) && <ul className="mt-6 flex flex-wrap gap-2 text-sm">
               {p.yearsExperience != null && <li className="badge bg-brand-light text-navy">{t("talent.yearsExp", { n: p.yearsExperience })}</li>}
               {p.workArrangement && <li className="badge bg-brand-light text-navy">{t(`labels.arrangement.${p.workArrangement}`)}</li>}
               {p.employmentStatus && <li className="badge bg-brand-light text-navy">{t(`labels.employment.${p.employmentStatus}`)}</li>}
             </ul>}
             {p.languages.length > 0 && <><h2 className="mt-6 text-lg">{t("talent.languages")}</h2><p className="mt-2 text-sm">{p.languages.join(", ")}</p></>}
-            {p.experience && <><h2 className="mt-6 text-lg">{t("talent.experience")}</h2><p className="mt-2 whitespace-pre-line text-sm">{p.experience}</p></>}
-            {p.education && <><h2 className="mt-6 text-lg">{t("talent.education")}</h2><p className="mt-2 whitespace-pre-line text-sm">{p.education}</p></>}
-            {p.certifications && <><h2 className="mt-6 text-lg">{t("talent.certifications")}</h2><p className="mt-2 whitespace-pre-line text-sm">{p.certifications}</p></>}
+            {p.experience && <><h2 className="mt-6 text-lg">{t("talent.experience")}</h2><p className="mt-2 whitespace-pre-line text-sm">{plainText(p.experience)}</p></>}
+            {p.education && <><h2 className="mt-6 text-lg">{t("talent.education")}</h2><p className="mt-2 whitespace-pre-line text-sm">{plainText(p.education)}</p></>}
+            {p.certifications && <><h2 className="mt-6 text-lg">{t("talent.certifications")}</h2><p className="mt-2 whitespace-pre-line text-sm">{plainText(p.certifications)}</p></>}
             {(p.portfolioUrl || p.linkedinUrl || p.otherLinks.length > 0) && <><h2 className="mt-6 text-lg">{t("talent.links")}</h2>
               <ul className="mt-2 space-y-1 text-sm">{[p.portfolioUrl, p.linkedinUrl, ...p.otherLinks].filter((x): x is string => !!x && /^https:\/\//.test(x)).map((l) => (
                 <li key={l}><a href={l} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-brand">{l.replace(/^https:\/\/(www\.)?/, "")} ↗</a></li>))}</ul></>}

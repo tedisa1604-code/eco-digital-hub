@@ -8,6 +8,10 @@ import { reviewVisibleSql } from "./reputation";
 export const PAGE_SIZE = 12;
 export type JobQuery = z.infer<typeof jobQuerySchema>;
 
+/** Open jobs a visitor can find in one category: the same rules as searchJobs, so counts always match the results page. */
+export const openJobsInCategorySql = sql<number>`(select count(*)::int from jobs j where j.category_id = "categories"."id" and j.status = 'open' and not j.removed_by_admin
+  and (j.application_deadline is null or j.application_deadline >= (now() at time zone 'Africa/Addis_Ababa')::date))`;
+
 /** Public job search: only open, non-removed jobs. */
 export async function searchJobs(q: JobQuery) {
   const j = schema.jobs;

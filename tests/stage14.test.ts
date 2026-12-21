@@ -1,0 +1,70 @@
+/** Accurate public information: category counts match results, one-amount budgets, no raw Markdown marks, consistent payment wording. */
+import { describe, it, expect, beforeAll } from "vitest";
+import { Agent, pool, registerVerified, run } from "./helpers";
+import { plainText } from "../src/lib/plain-text";
+import { formatBudget } from "../src/lib/validators";
+
+type U = Awaited<ReturnType<typeof registerVerified>>;
+let client: U, fl: U, categoryId: number;
+const get = async (p: string) => String((await new Agent().get(p)).data);
+const count = (html: string, noun: string) => Number(html.match(new RegExp(`>(\\d+) ${noun}s?<`))?.[1] ?? 0);
+const job = (extra: Record<string, unknown> = {}) => client.a.post("/api/jobs", { title: `Accuracy job ${run} ${Math.random().toString(36).slice(2, 6)}`,
+  description: "We need **careful photo work** for a small shop, with every picture edited and named.", categoryId, skills: ["Testing"], projectType: "fixed",
+  budgetMin: 69000, budgetMax: 69000, currency: "ETB", experienceLevel: "entry", duration: "lt_1_month", publish: true, freelancersNeeded: 1, ...extra });
+
+beforeAll(async () => {
+  categoryId = (await pool.query("select id from categories where slug='digital-marketing'")).rows[0].id;
+  client = await registerVerified("client", "Accuracy Client");
+  fl = await registerVerified("freelancer", "Accuracy Freelancer");
+  expect((await fl.a.put("/api/me/freelancer-profile", { title: "Marketer", bio: "**Professional Biography** I plan campaigns for small shops in Mekelle.", rateCurrency: "ETB", availability: "full_time", skills: ["Testing"], languages: [], categoryIds: [categoryId] })).status).toBe(200);
+});
+
+describe("Category counts", () => {
+  it("leave out jobs past their application deadline, exactly like the results page", async () => {
+    const live = (await job()).data.job.id, expired = (await job()).data.job.id;
+    await pool.query("update jobs set application_deadline = current_date - 3 where id=$1", [expired]);
+    const results = await get(`/jobs?category=${categoryId}`);
+    expect(results).toContain(live); expect(results).not.toContain(expired);
+    const n = count(results, "open job");
+    expect(n).toBeGreaterThan(0);
+    for (const path of ["/", "/categories"]) {
+      const html = (await get(path)).replace(/<!-- -->/g, "");
+      const card = html.slice(html.indexOf(`/jobs?category=${categoryId}"`)).slice(0, 2500);
+      expect(card, path).toContain(`${n} open job`);
+    }
+  });
+});
+
+describe("Budgets", () => {
+  it("show one amount when both ends are equal and the currency once in a range", async () => {
+    expect(formatBudget("69000", "69000.00", "ETB")).toBe("ETB 69,000");
+    expect(formatBudget(50000, 69000, "ETB")).toBe("ETB 50,000–69,000");
+    expect(formatBudget(100, 500, "USD")).toBe("$100–500");
+    const id = (await job()).data.job.id;
+    for (const path of ["/", `/jobs/${id}`]) expect(await get(path), path).not.toContain("ETB 69,000–");
+  });
+});
+
+describe("Member text", () => {
+  it("drops Markdown marks but keeps ordinary asterisks and hashes", () => {
+    expect(plainText("**Bold** and\n## Heading\ntext")).toBe("Bold and\nHeading\ntext");
+    expect(plainText("2 ** 3, 5 * 4, C# and #1 rated")).toBe("2 ** 3, 5 * 4, C# and #1 rated");
+    expect(plainText(null)).toBe("");
+  });
+  it("is shown without marks in listings and on detail pages", async () => {
+    const id = (await job()).data.job.id;
+    for (const path of ["/jobs", `/jobs/${id}`]) { const h = await get(path); expect(h, path).toContain("careful photo work"); expect(h, path).not.toContain("**careful"); }
+    for (const path of [`/freelancers?category=${categoryId}`, `/freelancers/${fl.id}`]) { const h = await get(path); expect(h, path).toContain("Professional Biography"); expect(h, path).not.toContain("**Professional"); }
+  });
+});
+
+describe("Payment wording", () => {
+  it("never tells people to arrange payment themselves, and says bank transfer works", async () => {
+    for (const path of ["/", "/pricing", "/how-it-works"]) {
+      const h = await get(path);
+      expect(h, path).not.toMatch(/agree directly/i);
+      expect(h, path).toContain("upload the receipt");
+    }
+    expect(await get("/pricing")).toContain("Never pay or accept payment outside the platform");
+  });
+});

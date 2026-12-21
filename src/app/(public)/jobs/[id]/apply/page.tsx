@@ -5,7 +5,8 @@ import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { myAgency } from "@/lib/agencies";
 import { getJob, applicationsClosed } from "@/lib/jobs";
-import { formatMoney } from "@/lib/validators";
+import { plainText } from "@/lib/plain-text";
+import { formatBudget, formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { Alert, timeAgo } from "@/components/ui";
 import { SubmitProposal } from "@/components/market/proposal-form";
@@ -43,12 +44,12 @@ export default async function Apply({ params }: { params: Promise<{ id: string }
           <div>
             <p className="font-semibold text-navy">{job.title}</p>
             <p className="mt-1 flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-slate-100 px-3 py-0.5">{catName(d.category.name, locale)}</span><span className="text-slate-500">{t("home.postedAgo", { ago: timeAgo(job.publishedAt, t) })}</span></p>
-            <p className="mt-3 line-clamp-6 whitespace-pre-line text-sm">{job.description}</p>
+            <p className="mt-3 line-clamp-6 whitespace-pre-line text-sm">{plainText(job.description)}</p>
             <Link href={`/jobs/${job.id}`} className="mt-2 inline-block text-sm font-semibold text-brand">{t("apply.viewJob")}</Link>
           </div>
           <ul className="space-y-3 border-slate-200 text-sm md:border-s md:ps-6">
             <li><span className="block font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</span><span className="text-slate-500">{t("apply.experienceLevel")}</span></li>
-            <li><span className="block font-semibold text-navy">{job.projectType === "hourly" ? `${formatMoney(job.budgetMin, job.currency)}–${formatMoney(job.budgetMax, job.currency)}${t("common.perHour")}` : formatMoney(job.budgetMax, job.currency)}</span>
+            <li><span className="block font-semibold text-navy">{job.projectType === "hourly" ? `${formatBudget(job.budgetMin, job.budgetMax, job.currency)}${t("common.perHour")}` : formatMoney(job.budgetMax, job.currency)}</span>
               <span className="text-slate-500">{job.projectType === "hourly" ? t("apply.hourlyRange") : t("apply.fixedPrice")}</span></li>
             <li><span className="block font-semibold text-navy">{t(`labels.duration.${job.duration}`)}</span><span className="text-slate-500">{t("apply.projectLength")}</span></li>
           </ul>

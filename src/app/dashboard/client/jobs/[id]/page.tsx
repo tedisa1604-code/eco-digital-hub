@@ -4,7 +4,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
 import { getJob } from "@/lib/jobs";
-import { formatMoney } from "@/lib/validators";
+import { formatBudget } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { Alert, StatusBadge } from "@/components/ui";
 import { AttachmentManager, JobStatusControls, ProposalPipeline } from "@/components/dash/client-job-tools";
@@ -38,7 +38,7 @@ export default async function ClientJob({ params, searchParams }: { params: Prom
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h1 className="text-2xl">{job.title}</h1>
-            <p className="mt-1 text-sm"><StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} /> · {catName(d.category.name, locale)} · {t(`labels.projectType.${job.projectType}`)} · {formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}</p>
+            <p className="mt-1 text-sm"><StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} /> · {catName(d.category.name, locale)} · {t(`labels.projectType.${job.projectType}`)} · {formatBudget(job.budgetMin, job.budgetMax, job.currency)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {!["closed", "completed", "cancelled", "in_progress"].includes(job.status) && <Link href={`/dashboard/client/jobs/${job.id}/edit`} className="btn-secondary no-underline">{t("clientJob.edit")}</Link>}

@@ -8,7 +8,8 @@ import { recordView, viewSeries } from "@/lib/views";
 import { ViewStats } from "@/components/market/view-stats";
 import { ReportButton } from "@/components/safety/report";
 import { getJob, applicationsClosed } from "@/lib/jobs";
-import { formatMoney } from "@/lib/validators";
+import { plainText } from "@/lib/plain-text";
+import { formatBudget, formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { formatDate, formatYear } from "@/i18n/dates";
 import { Alert, StatusBadge, timeAgo } from "@/components/ui";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!row || row.status === "draft" || row.removed) return { robots: { index: false } };
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const title = t("seo.jobTitle", { title: row.title, cat: catName(row.cat, locale) });
-  const plain = row.description.replace(/\s+/g, " ").trim();
+  const plain = plainText(row.description).replace(/\s+/g, " ").trim();
   const description = plain.length > 155 ? `${plain.slice(0, 152).replace(/\s+\S*$/, "")}…` : plain;
   const open = row.status === "open" && !applicationsClosed(row.deadline);
   return { title, description, robots: open ? undefined : { index: false, follow: true },
@@ -56,7 +57,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   // Google Jobs: only open jobs still taking applications, with facts exactly as shown on this page.
   const base = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
   const ld = job.status === "open" && !job.removedByAdmin && !appsClosed ? {
-    "@context": "https://schema.org", "@type": "JobPosting", title: job.title, description: job.description,
+    "@context": "https://schema.org", "@type": "JobPosting", title: job.title, description: plainText(job.description),
     datePosted: new Date(job.publishedAt ?? job.createdAt).toISOString(), ...(job.applicationDeadline ? { validThrough: `${job.applicationDeadline}T23:59:59+03:00` } : {}),
     employmentType: "CONTRACTOR",
     // Remote jobs are telecommute; on-site and hybrid name where the work happens.
@@ -91,7 +92,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             {job.removedByAdmin && <div className="mt-3"><Alert kind="warning">{t("job.removedByAdmin")}</Alert></div>}
             <p className="mt-2 text-sm text-slate-500">{job.publishedAt ? t("job.posted", { ago: timeAgo(job.publishedAt, t) }) : t("job.draftNotPublished")} · {t(proposals === 1 ? "job.proposals_one" : "job.proposals_other", { n: proposals })}</p>
             <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-              <div><dt className="text-slate-500">{t("job.budget")}</dt><dd className="font-semibold text-navy">{formatMoney(job.budgetMin, job.currency)}–{formatMoney(job.budgetMax, job.currency)}{perHr}</dd></div>
+              <div><dt className="text-slate-500">{t("job.budget")}</dt><dd className="font-semibold text-navy">{formatBudget(job.budgetMin, job.budgetMax, job.currency)}{perHr}</dd></div>
               <div><dt className="text-slate-500">{t("job.type")}</dt><dd className="font-semibold text-navy">{t(`labels.projectType.${job.projectType}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.experience")}</dt><dd className="font-semibold text-navy">{t(`labels.experience.${job.experienceLevel}`)}</dd></div>
               <div><dt className="text-slate-500">{t("job.duration")}</dt><dd className="font-semibold text-navy">{t(`labels.duration.${job.duration}`)}</dd></div>
@@ -101,7 +102,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               <div><dt className="text-slate-500">{t("job.freelancersNeeded")}</dt><dd className="font-semibold text-navy">{job.freelancersNeeded}</dd></div>
             </dl>
             <h2 className="mt-6 text-lg">{t("job.description")}</h2>
-            <div className="mt-2 whitespace-pre-line text-sm leading-relaxed">{job.description}</div>
+            <div className="mt-2 whitespace-pre-line text-sm leading-relaxed">{plainText(job.description)}</div>
             <h2 className="mt-6 text-lg">{t("job.skills")}</h2>
             <ul className="mt-2 flex flex-wrap gap-1.5">{skills.map((s) => <li key={s} className="badge bg-brand-light text-brand-dark">{s}</li>)}</ul>
             {attachments.length > 0 && (<>

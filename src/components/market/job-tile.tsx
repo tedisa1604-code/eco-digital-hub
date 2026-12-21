@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plainText } from "@/lib/plain-text";
 import { formatMoney } from "@/lib/validators";
 import { timeAgo } from "@/components/ui";
 import type { TFn } from "@/i18n/core";
@@ -15,7 +16,8 @@ export const bandKey = (n: number) => (n < 5 ? "lt5" : n < 10 ? "5to10" : n < 15
 /** Job listing tile in the style of a freelance marketplace feed. */
 export function JobTile({ job, canSave, t }: { job: TileJob; canSave: boolean; t: TFn }) {
   const budget = job.projectType === "hourly"
-    ? t("jobs.tileHourly", { min: formatMoney(job.budgetMin, job.currency), max: formatMoney(job.budgetMax, job.currency) })
+    ? Number(job.budgetMin) === Number(job.budgetMax) ? `${t("labels.projectType.hourly")} · ${formatMoney(job.budgetMax, job.currency)}${t("common.perHour")}`
+    : t("jobs.tileHourly", { min: formatMoney(job.budgetMin, job.currency), max: formatMoney(job.budgetMax, job.currency) })
     : t("jobs.tileFixed", { amount: formatMoney(job.budgetMax, job.currency) });
   return (
     <article className="group relative border-b border-slate-200 px-5 py-5 transition hover:bg-canvas sm:px-6">
@@ -30,7 +32,7 @@ export function JobTile({ job, canSave, t }: { job: TileJob; canSave: boolean; t
       </div>
       <p className="mt-1 text-sm text-slate-600">{budget} · {t(`labels.experience.${job.experienceLevel}`)} · {t(`labels.duration.${job.duration}`)}
         {job.workArrangement && <> · <span className="font-medium text-navy">{t(`labels.work.${job.workArrangement}`)}{job.workArrangement !== "remote" && job.workCity ? ` (${job.workCity})` : ""}</span></>}</p>
-      <p className="mt-3 line-clamp-3 text-sm text-navy/90">{job.description}</p>
+      <p className="mt-3 line-clamp-3 text-sm text-navy/90">{plainText(job.description)}</p>
       {job.skills.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{job.skills.slice(0, 6).map((s) => <li key={s} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-navy">{s}</li>)}</ul>}
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
         {job.clientVerified !== undefined && (job.clientVerified

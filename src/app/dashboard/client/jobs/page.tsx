@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
-import { formatMoney } from "@/lib/validators";
+import { formatBudget } from "@/lib/validators";
 import { getT } from "@/i18n/server";
 import { Empty, StatusBadge, timeAgo } from "@/components/ui";
 
@@ -25,7 +25,7 @@ export default async function MyJobs() {
             <tbody className="divide-y divide-slate-100">{jobs.map((x) => (
               <tr key={x.id}><td className="p-4"><Link href={`/dashboard/client/jobs/${x.id}`} className="font-semibold text-navy">{x.title}</Link>{x.removed && <span className="badge ms-2 bg-red-100 text-red-800">{t("myJobs.removed")}</span>}</td>
                 <td className="p-4"><StatusBadge status={x.status} label={t(`labels.jobStatus.${x.status}`)} /></td>
-                <td className="p-4">{formatMoney(x.budgetMin, x.currency)}–{formatMoney(x.budgetMax, x.currency)}</td>
+                <td className="p-4">{formatBudget(x.budgetMin, x.budgetMax, x.currency)}</td>
                 <td className="p-4">{x.proposals}{x.unseen > 0 && <span className="badge ms-2 bg-gold text-navy">{t("myJobs.newCount", { n: x.unseen })}</span>}</td>
                 <td className="p-4">{timeAgo(x.createdAt, t)}</td></tr>))}</tbody>
           </table>

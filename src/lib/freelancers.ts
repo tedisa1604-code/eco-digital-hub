@@ -9,6 +9,10 @@ import { reviewVisibleSql, reputationFor, reputationOne, categoryAverages } from
 export const PAGE_SIZE = 12;
 const u = schema.users, fp = schema.freelancerProfiles;
 
+/** Freelancers a visitor can find in one category: the same rules as searchFreelancers. */
+export const talentInCategorySql = sql<number>`(select count(*)::int from freelancer_categories fc join users fu on fu.id = fc.user_id
+  join freelancer_profiles p on p.user_id = fu.id where fc.category_id = "categories"."id" and fu.status = 'active' and p.title is not null)`;
+
 export async function searchFreelancers(q: z.infer<typeof freelancerQuerySchema>) {
   const where: SQL[] = [eq(u.status, "active"), sql`${fp.title} is not null`];
   if (q.q) {

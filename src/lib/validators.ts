@@ -172,6 +172,10 @@ export const LABELS = {
 export const formatMoney = (amount: string | number | null | undefined, currency: string) =>
   amount == null ? "—" : `${currency === "USD" ? "$" : "ETB "}${Number(amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
+/** A budget range for display: one amount when both ends are equal, and the currency only once ("ETB 50,000–69,000"). */
+export const formatBudget = (min: string | number, max: string | number, currency: string) =>
+  Number(min) === Number(max) ? formatMoney(max, currency) : `${formatMoney(min, currency)}–${formatMoney(max, currency).replace(/^(ETB |\$)/, "")}`;
+
 /* ---------- Stage 2: contracts, messaging, reviews, disputes, support ---------- */
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("").transform(() => undefined));
 

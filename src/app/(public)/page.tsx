@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { searchJobs } from "@/lib/jobs";
+import { openJobsInCategorySql, searchJobs } from "@/lib/jobs";
 import { searchFreelancers } from "@/lib/freelancers";
-import { formatMoney } from "@/lib/validators";
+import { formatBudget, formatMoney } from "@/lib/validators";
 import { getT, getLocale } from "@/i18n/server";
 import { Avatar, timeAgo } from "@/components/ui";
 import { HeroSearch } from "@/components/market/hero-search";
@@ -27,7 +27,7 @@ export default async function Home() {
   const showTalent = !!viewer && (viewer.roles.includes("client") || viewer.roles.includes("admin"));
   const [categories, jobs, freelancers, stories] = await Promise.all([
     db.select({ id: schema.categories.id, name: schema.categories.name, slug: schema.categories.slug,
-      openJobs: sql<number>`(select count(*)::int from jobs j where j.category_id = "categories"."id" and j.status = 'open' and not j.removed_by_admin)` })
+      openJobs: openJobsInCategorySql })
       .from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(schema.categories.sortOrder),
     searchJobs({ page: 1, sort: "newest" }),
     showTalent ? searchFreelancers({ page: 1, sort: "relevance" }) : Promise.resolve(null),
@@ -171,7 +171,7 @@ export default async function Home() {
               <li key={j.id} className={`card p-5 ${j.featured ? "border-gold" : ""}`}>
                 {j.featured && <p className="mb-1 text-xs font-semibold text-[#8a5a00]">★ {t("jobs.featured")}</p>}
                 <Link href={`/jobs/${j.id}`} className="font-semibold text-navy">{j.title}</Link>
-                <p className="mt-1 text-sm">{t(`labels.work.${j.workArrangement}`)}{j.workArrangement !== "remote" && j.workCity ? ` (${j.workCity})` : ""} · {t(`labels.projectType.${j.projectType}`)} · {formatMoney(j.budgetMin, j.currency)}–{formatMoney(j.budgetMax, j.currency)} · {catName(j.categoryName, locale)}</p>
+                <p className="mt-1 text-sm">{t(`labels.work.${j.workArrangement}`)}{j.workArrangement !== "remote" && j.workCity ? ` (${j.workCity})` : ""} · {t(`labels.projectType.${j.projectType}`)} · {formatBudget(j.budgetMin, j.budgetMax, j.currency)}{j.projectType === "hourly" && t("common.perHour")} · {catName(j.categoryName, locale)}</p>
                 <p className="mt-1 text-xs text-slate-500">{t("home.postedAgo", { ago: timeAgo(j.publishedAt, t) })}</p>
               </li>
             ))}

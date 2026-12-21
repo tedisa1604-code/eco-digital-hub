@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { freelancerQuerySchema, formatMoney } from "@/lib/validators";
+import { plainText } from "@/lib/plain-text";
 import { getT } from "@/i18n/server";
 import { searchFreelancers } from "@/lib/freelancers";
 import { activeCategories } from "@/lib/categories";
@@ -39,7 +40,7 @@ export default async function FreelancersPage({ searchParams }: { searchParams: 
                       <p className="text-xs text-slate-500">{[f.city, f.country].filter(Boolean).join(", ")}</p>
                     </div>
                   </div>
-                  <p className="mt-3 line-clamp-2 text-sm">{f.bio}</p>
+                  <p className="mt-3 line-clamp-2 text-sm">{plainText(f.bio)}</p>
                   <ul className="mt-3 flex flex-wrap gap-1.5">{f.skills.slice(0, 5).map((s) => <li key={s} className="badge bg-brand-light text-brand-dark">{s}</li>)}</ul>
                   <p className="mt-auto pt-3 text-sm text-navy">
                     {f.hourlyRate ? <strong>{formatMoney(f.hourlyRate, f.rateCurrency)}{t("common.perHour")}</strong> : t("talent.rateOnRequest")} · {t(`labels.availability.${f.availability}`)}
