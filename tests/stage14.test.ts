@@ -27,11 +27,11 @@ describe("Category counts", () => {
     expect(results).toContain(live); expect(results).not.toContain(expired);
     const n = count(results, "open job");
     expect(n).toBeGreaterThan(0);
-    for (const path of ["/", "/categories"]) {
-      const html = (await get(path)).replace(/<!-- -->/g, "");
-      const card = html.slice(html.indexOf(`/jobs?category=${categoryId}"`)).slice(0, 2500);
-      expect(card, path).toContain(`${n} open job`);
-    }
+    const list = (await get("/categories")).replace(/<!-- -->/g, "");
+    expect(list.slice(list.indexOf(`/jobs?category=${categoryId}"`)).slice(0, 2500)).toContain(`${n} open job`);
+    // The home page shows job counts after "I want to work" is chosen, so check the data sent for that view.
+    const sent = (await get("/")).replace(/\\"/g, '"').match(new RegExp(`"id":${categoryId},"name":"[^"]*","jobs":(\\d+)`));
+    expect(Number(sent?.[1])).toBe(n);
   });
 });
 
@@ -66,5 +66,27 @@ describe("Payment wording", () => {
       expect(h, path).toContain("upload the receipt");
     }
     expect(await get("/pricing")).toContain("Never pay or accept payment outside the platform");
+  });
+});
+
+describe("Home page", () => {
+  it("offers the hire/work choice and counts freelancers per category like the directory does", async () => {
+    const html = (await get("/")).replace(/<!-- -->/g, "");
+    expect(html).toContain('aria-pressed="true"'); expect(html).toContain("I want to work");
+    const n = count(await get(`/freelancers?category=${categoryId}`), "freelancer");
+    expect(n).toBeGreaterThan(0);
+    const card = html.slice(html.indexOf(`/freelancers?category=${categoryId}"`)).slice(0, 2500);
+    expect(card).toContain(`${n} freelancer`);
+  });
+  it("shows costs from the live fee settings", async () => {
+    const fees = (await pool.query("select applies_to, sum(percent)::float as p from platform_fees where is_active group by 1")).rows;
+    const pct = (r: string) => fees.find((f) => f.applies_to === r)?.p ?? 0;
+    const html = (await get("/")).replace(/<!-- -->/g, "");
+    expect(html).toContain(`ETB ${(10000 * (1 + pct("client") / 100)).toLocaleString("en-US")}`);
+    expect(html).toContain(`ETB ${(10000 * (1 - pct("freelancer") / 100)).toLocaleString("en-US")}`);
+  });
+  it("shows success stories only once three different people have left a visible 5-star review", async () => {
+    const people = Number((await pool.query("select count(distinct reviewer_id)::int as n from reviews where rating >= 5 and comment is not null")).rows[0].n);
+    if (people < 3) expect(await get("/")).not.toContain("Success stories");
   });
 });
