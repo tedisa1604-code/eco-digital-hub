@@ -3,6 +3,7 @@ import { searchJobs } from "@/lib/jobs";
 import { activeCategories } from "@/lib/categories";
 import { flat, qs, type SP } from "@/lib/params";
 import { JobFilters } from "@/components/market/filters";
+import { FilterSheet } from "@/components/market/filter-sheet";
 import { Empty, Pagination } from "@/components/ui";
 import { JobTile } from "@/components/market/job-tile";
 import { getCurrentUser } from "@/lib/auth";
@@ -23,7 +24,8 @@ export default async function JobsPage({ searchParams }: { searchParams: SP }) {
       <h1 className="text-3xl">{t("jobs.title")}</h1>
       <p className="mt-1">{t(res.total === 1 ? "jobs.count_one" : "jobs.count_other", { n: res.total })}{q.q && <> {t("jobs.matching", { q: q.q })}</>}</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[300px_1fr]">
-        <aside><JobFilters categories={categories} q={raw} t={t} /></aside>
+        <aside className={canSave ? "hidden lg:block" : undefined}><JobFilters categories={categories} q={raw} t={t} /></aside>
+        {canSave && <FilterSheet><JobFilters categories={categories} q={raw} t={t} idp="sheet" /></FilterSheet>}
         <section aria-labelledby="job-results-h">
           <h2 id="job-results-h" className="sr-only">{t("jobs.results")}</h2>
           {res.items.length ? (

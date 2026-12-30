@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { db, schema } from "@/db";
-import { handler, body, ok, requireUser } from "@/lib/api";
+import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { freelancerProfileSchema } from "@/lib/validators";
 import { resolveSkillIds } from "@/lib/skills";
 
@@ -24,4 +25,13 @@ export const PUT = handler(async (req) => {
       .values(input.categoryIds.map((categoryId) => ({ userId: user.id, categoryId }))).onConflictDoNothing();
   });
   return ok({ ok: true });
+});
+
+/** Quick "open to work" switch: changes availability only and leaves the rest of the profile alone. */
+export const PATCH = handler(async (req) => {
+  const user = await requireUser({ roles: ["freelancer"] });
+  const { availability } = await body(req, z.object({ availability: z.enum(schema.freelancerProfiles.availability.enumValues) }));
+  const rows = await db.update(schema.freelancerProfiles).set({ availability }).where(eq(schema.freelancerProfiles.userId, user.id)).returning({ id: schema.freelancerProfiles.userId });
+  if (!rows.length) throw new HttpError(404, "Not found");
+  return ok({ availability });
 });

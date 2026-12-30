@@ -29,7 +29,7 @@ function Split({ step, heading, sub, children, onBack, onNext, nextLabel, nextDi
         </div>
         <div>{children}</div>
       </div>
-      <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-white sm:-mx-6">
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 lg:bottom-0 border-t border-slate-200 bg-white sm:-mx-6">
         <div className="h-1 bg-slate-200"><div className="h-1 bg-brand transition-all" style={{ width: `${(step / 5) * 100}%` }} /></div>
         <div className="flex items-center justify-between px-4 py-4 sm:px-6">
           {onBack ? <button type="button" className="btn-secondary" onClick={onBack}>{t("common.back")}</button> : <span />}

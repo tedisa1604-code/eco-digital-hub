@@ -68,3 +68,34 @@
 .edh-orbit { animation: edh-spin 40s linear infinite; }
 .edh-orbit-rev { animation: edh-spin 55s linear infinite reverse; }
 @media (prefers-reduced-motion: reduce) { .edh-float, .edh-float-slow, .edh-orbit, .edh-orbit-rev { animation: none; } }
+
+/* Signed-in phone app: dark look below the lg breakpoint (see dash/app-tabs.tsx and app/member-skin.tsx). Large screens keep the light design. */
+@media (max-width: 1023.98px) {
+  body:has(.app-dark) { background: #0B1B2B; }
+  .app-dark, .app-dark.bg-canvas { color-scheme: dark; background-color: #0B1B2B; color: #C3D1DE; }
+  .app-dark :where(h1, h2, h3, h4) { color: #F1F6FA; }
+  .app-dark :is(.bg-canvas, .bg-canvas\/95, .hover\:bg-canvas:hover) { background-color: #0B1B2B; }
+  .app-dark :is(.bg-white, .bg-white\/95, .card, .btn-secondary, .hover\:bg-white:hover) { background-color: #132A40; }
+  .app-dark :is(.bg-slate-50, .bg-slate-100, .bg-slate-200, .hover\:bg-slate-50:hover) { background-color: #1F3B56; }
+  .app-dark :is(.card .bg-canvas, .bg-white .bg-canvas, .bg-white .hover\:bg-canvas:hover) { background-color: #1B354E; }
+  .app-dark :is(.bg-brand-light, .hover\:bg-brand-light:hover) { background-color: #10463F; }
+  .app-dark .bg-brand-light\/40 { background-color: #10463F80; }
+  .app-dark .bg-navy { background-color: #1B354E; }
+  .app-dark :is(.text-navy, .btn-secondary, .label, .hover\:text-navy:hover) { color: #F1F6FA; }
+  .app-dark .text-navy\/90 { color: #DCE6EE; }
+  .app-dark :is(.text-body, .text-slate-600, .text-slate-700) { color: #C3D1DE; }
+  .app-dark .text-slate-500 { color: #A3B7C9; }
+  .app-dark :is(.text-brand, .text-brand-dark, .hover\:text-brand:hover, .group:hover .group-hover\:text-brand) { color: #5BD6BC; }
+  .app-dark :is(.text-red-600, .text-red-700, .field-error, .hover\:text-red-700:hover) { color: #FCA5A5; }
+  .app-dark .text-amber-800 { color: #FCD34D; }
+  .app-dark .btn-danger { background-color: #132A40; border-color: #7F3A3A; color: #FCA5A5; }
+  .app-dark :is(.btn-gold, .bg-gold) { color: #102A43; }
+  .app-dark .bg-amber-50 .btn-secondary { background-color: #fff; color: #102A43; }
+  .app-dark :is(.border-slate-100, .border-slate-200, .border-slate-300, .card, .btn-secondary) { border-color: #2B4963; }
+  .app-dark :is(.divide-slate-100, .divide-slate-200) > :not([hidden]) ~ :not([hidden]) { border-color: #2B4963; }
+  .app-dark :is(.border-brand, .hover\:border-brand:hover, .border-navy) { border-color: #5BD6BC; }
+  .app-dark .input { background-color: #132A40; border-color: #5E7C96; color: #F1F6FA; }
+  .app-dark .input::placeholder { color: #A3B7C9; }
+  /* The install offer sits above the tab bar. */
+  body:has(nav.fixed.bottom-0) .edh-install { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}

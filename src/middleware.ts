@@ -21,6 +21,10 @@ export function middleware(req: NextRequest) {
     url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
+  // The installed phone app opens at "/?source=app": signed-in people go straight to their jobs or workspace.
+  if (pathname === "/" && searchParams.get("source") === "app" && req.cookies.get("edh_session")) {
+    return NextResponse.redirect(new URL("/dashboard", req.nextUrl));
+  }
   // Pass the path to the layout (for hreflang links) and honour ?lang= links (e.g. from search engines).
   const headers = new Headers(req.headers);
   headers.set("x-pathname", pathname);

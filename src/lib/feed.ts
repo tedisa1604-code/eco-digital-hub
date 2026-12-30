@@ -12,11 +12,12 @@ export type FeedJob = {
 };
 
 /** Job feed for a freelancer. "best": ranked by overlap with their skills and preferred categories. */
-export async function freelancerFeed(userId: string, tab: "best" | "recent" | "saved", limit = 20): Promise<FeedJob[]> {
+export async function freelancerFeed(userId: string, tab: "best" | "recent" | "saved" | "invited", limit = 20): Promise<FeedJob[]> {
   const score = sql`(
       (select count(*) from job_skills js join freelancer_skills fs on fs.skill_id = js.skill_id where js.job_id = j.id and fs.user_id = ${userId}) * 2
     + (select count(*) from freelancer_categories fc where fc.category_id = j.category_id and fc.user_id = ${userId}) * 3)`;
   const where = tab === "saved" ? sql`exists (select 1 from saved_jobs s where s.job_id = j.id and s.user_id = ${userId}) and not j.removed_by_admin`
+    : tab === "invited" ? sql`exists (select 1 from invitations i where i.job_id = j.id and i.freelancer_id = ${userId} and i.status = 'pending') and j.status = 'open' and not j.removed_by_admin`
     : sql`j.status = 'open' and not j.removed_by_admin and j.client_id <> ${userId}
         and (j.application_deadline is null or j.application_deadline >= (now() at time zone 'Africa/Addis_Ababa')::date)`;
   const order = tab === "best" ? sql`${score} desc, j.published_at desc` : sql`j.published_at desc nulls last`;

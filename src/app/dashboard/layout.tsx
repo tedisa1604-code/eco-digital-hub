@@ -1,7 +1,8 @@
-import { and, count, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { pageUser } from "@/lib/session-guard";
-import { unreadTotal } from "@/lib/messaging";
+import { appTabs, unreadCounts } from "@/lib/app-tabs";
+import { AppTabs } from "@/components/dash/app-tabs";
 import { DashShell } from "@/components/dash/shell";
 import { TopNav, type MenuGroup } from "@/components/dash/top-nav";
 import { VerifyBanner } from "@/components/dash/verify-banner";
@@ -15,10 +16,9 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     { href: "/dashboard/notifications", label: t("dashNav.notifications") }, { href: "/dashboard/security", label: t("dashNav.security") }]}>{children}</DashShell>;
 
   const isClient = user.primaryRole === "client";
-  const [[{ n: notes }], msgs] = await Promise.all([
-    db.select({ n: count() }).from(schema.notifications).where(and(eq(schema.notifications.userId, user.id), isNull(schema.notifications.readAt))),
-    unreadTotal(user.id),
-  ]);
+  const [unread, [profile]] = await Promise.all([unreadCounts(user.id),
+    db.select({ availability: schema.freelancerProfiles.availability }).from(schema.freelancerProfiles).where(eq(schema.freelancerProfiles.userId, user.id))]);
+  const { notes, msgs } = unread;
   const groups: MenuGroup[] = isClient ? [
     { label: t("dashNav.hireTalent"), items: [
       { href: "/dashboard/client/jobs/new", label: t("dashNav.postJob"), hint: t("dashNav.postJobHint") },
@@ -57,14 +57,15 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     { href: "/dashboard/support", label: t("dashNav.support") },
   ];
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="app-dark min-h-screen bg-canvas pb-16 lg:pb-0">
       <TopNav groups={groups} extra={[{ href: "/dashboard/messages", label: t("dashNav.messages") }, ...(user.roles.includes("admin") ? [{ href: "/admin", label: t("dashNav.adminOverview") }] : user.roles.includes("moderator") ? [{ href: "/admin/moderation", label: t("dashNav.moderation") }] : [])]} user={user} roleLabel={isClient ? t("dashNav.client") : t("dashNav.freelancer")}
-        accountLinks={accountLinks} unreadMessages={msgs} unreadNotifications={notes} homeHref={isClient ? "/dashboard/client" : "/dashboard/freelancer"} />
+        accountLinks={accountLinks} unreadMessages={msgs} unreadNotifications={notes} availability={isClient ? null : profile?.availability ?? null} homeHref={isClient ? "/dashboard/client" : "/dashboard/freelancer"} />
       <main id="main" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
         <div className="-mx-4 -mt-6 mb-6 sm:-mx-6 lg:-mt-8"><BetaNotice /></div>
         {!user.emailVerified && <VerifyBanner />}
         {children}
       </main>
+      <AppTabs tabs={appTabs(user, t, unread)} />
     </div>
   );
 }

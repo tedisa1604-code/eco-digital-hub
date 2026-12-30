@@ -6,6 +6,7 @@ import { api } from "@/lib/client";
 import { Avatar } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { LanguageSelect } from "@/components/language-select";
+import { AvailabilitySwitch } from "./availability-switch";
 
 export type MenuGroup = { label: string; items: { href: string; label: string; hint?: string }[] };
 
@@ -47,7 +48,7 @@ function Dropdown({ group, active }: { group: MenuGroup; active: boolean }) {
 function IconLink({ href, label, count, children }: { href: string; label: string; count: number; children: ReactNode }) {
   const { t } = useT();
   return (
-    <Link href={href} className="relative flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-canvas">
+    <Link href={href} className="relative hidden h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-canvas lg:flex">
       <span className="sr-only">{label}{count ? ` (${t("dashNav.unreadCount", { n: count })})` : ""}</span>
       {children}
       {count > 0 && <span aria-hidden className="absolute end-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{count > 99 ? "99+" : count}</span>}
@@ -79,9 +80,9 @@ function AccountMenu({ name, avatar, roleLabel, links }: { name: string; avatar:
   );
 }
 
-export function TopNav({ groups, extra, user, roleLabel, accountLinks, unreadMessages, unreadNotifications, homeHref }: {
+export function TopNav({ groups, extra, user, roleLabel, accountLinks, unreadMessages, unreadNotifications, homeHref, availability }: {
   groups: MenuGroup[]; extra: { href: string; label: string }[]; user: { fullName: string; avatarUrl: string | null };
-  roleLabel: string; accountLinks: { href: string; label: string }[]; unreadMessages: number; unreadNotifications: number; homeHref: string;
+  roleLabel: string; accountLinks: { href: string; label: string }[]; unreadMessages: number; unreadNotifications: number; homeHref: string; availability?: string | null;
 }) {
   const { t } = useT();
   const path = usePathname();
@@ -107,7 +108,8 @@ export function TopNav({ groups, extra, user, roleLabel, accountLinks, unreadMes
           {extra.map((e) => (
             <Link key={e.href} href={e.href} className={`flex h-16 items-center border-b-2 px-3 text-[15px] font-medium no-underline ${path.startsWith(e.href) ? "border-brand text-navy" : "border-transparent text-navy hover:text-brand"}`}>{e.label}</Link>))}
         </nav>
-        <div className="ms-auto flex items-center gap-1">
+        <div className="ms-auto flex min-w-0 items-center gap-1">
+          {availability && <span className="me-2 min-w-0 lg:hidden"><AvailabilitySwitch value={availability} /></span>}
           <span className="me-1 hidden sm:inline-flex"><LanguageSelect compact /></span>
           <IconLink href="/dashboard/messages" label={t("dashNav.messages")} count={unreadMessages}>
             <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" /></svg>
@@ -115,7 +117,7 @@ export function TopNav({ groups, extra, user, roleLabel, accountLinks, unreadMes
           <IconLink href="/dashboard/notifications" label={t("dashNav.notifications")} count={unreadNotifications}>
             <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" /></svg>
           </IconLink>
-          <span className="ms-1"><AccountMenu name={user.fullName} avatar={user.avatarUrl} roleLabel={roleLabel} links={accountLinks} /></span>
+          <span className="ms-1 shrink-0"><AccountMenu name={user.fullName} avatar={user.avatarUrl} roleLabel={roleLabel} links={accountLinks} /></span>
         </div>
       </div>
       {mobile && (
