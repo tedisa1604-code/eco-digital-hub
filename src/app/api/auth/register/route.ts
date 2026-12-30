@@ -18,8 +18,8 @@ export const POST = handler(async (req) => {
 
   const passwordHash = await hashPassword(input.password);
   const locale = await cookieLocale();
-  // Invite link: credit the member whose code is in the cookie (never yourself — you can't exist yet).
-  const refCode = (await cookies()).get("edh_ref")?.value;
+  // Invite link: credit the member whose code is in the link or the invite cookie (never yourself — you can't exist yet).
+  const refCode = (await cookies()).get("edh_ref")?.value ?? input.ref;
   const [referrer] = refCode && /^[A-Za-z0-9]{6,12}$/.test(refCode)
     ? await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.referralCode, refCode)) : [];
   const user = await db.transaction(async (tx) => {

@@ -2577,5 +2577,12 @@
     "catNoTalent": "No freelancers are listed in this category yet.",
     "otherCats": "Other categories",
     "categoriesLink": "All categories"
+  },
+  "consent": {
+    "title": "Cookies on Eco Digital Hub",
+    "body": "We use cookies to keep the site working, such as keeping you signed in and remembering your language. If you accept, we also use one that remembers who invited you. We don’t use advertising or tracking cookies.",
+    "accept": "Accept",
+    "essential": "Only necessary",
+    "settings": "Cookie settings"
   }
 }

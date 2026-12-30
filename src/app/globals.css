@@ -41,6 +41,9 @@
   .field-error { @apply mt-1 text-sm text-red-700; }
 }
 
+/* The cookie message comes first; the install offer waits until a choice is made. */
+body:has(.edh-consent) .edh-install { display: none; }
+
 /* Brand loader (see components/brand-loader.tsx) */
 @keyframes edh-draw { 0% { stroke-dashoffset: 1; } 45%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
 @keyframes edh-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }

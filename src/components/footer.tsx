@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { Logo } from "./logo";
 import { LanguageSelect } from "./language-select";
+import { CookieSettingsLink } from "./cookie-consent";
 export async function Footer() {
   const t = await getT();
   const cols = [
@@ -19,7 +20,7 @@ export async function Footer() {
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} {t("brand.name")}. {t("footer.rights")}</div>
+      <div className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} {t("brand.name")}. {t("footer.rights")} · <CookieSettingsLink className="py-2 underline underline-offset-2 hover:text-white" /></div>
     </footer>
   );
 }

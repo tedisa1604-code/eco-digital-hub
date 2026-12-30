@@ -33,9 +33,10 @@ export function middleware(req: NextRequest) {
   const res = NextResponse.next({ request: { headers } });
   if (NOINDEX.some((p) => pathname === p || pathname.startsWith(p + "/"))) res.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (lang && LOCALES.includes(lang)) res.cookies.set("edh_lang", lang, { path: "/", sameSite: "lax", maxAge: 365 * 86400 });
-  // Invite links (?ref=CODE): remember who invited this visitor for 30 days, unless someone already did.
+  // Invite links (?ref=CODE): remember who invited this visitor for 30 days, unless someone already did. Optional cookie, so only after
+  // the visitor accepted cookies (see api/consent); without it, signing up straight from the invite link still credits the inviter.
   const ref = searchParams.get("ref");
-  if (ref && /^[A-Za-z0-9]{6,12}$/.test(ref) && !req.cookies.get("edh_ref"))
+  if (ref && /^[A-Za-z0-9]{6,12}$/.test(ref) && !req.cookies.get("edh_ref") && req.cookies.get("edh_consent")?.value === "all")
     res.cookies.set("edh_ref", ref, { path: "/", sameSite: "lax", httpOnly: true, secure: req.nextUrl.protocol === "https:", maxAge: 30 * 86400 });
   return res;
 }

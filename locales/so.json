@@ -2577,5 +2577,12 @@
     "catNoTalent": "Weli xirfadle laguma diiwaangelin qaybtan.",
     "otherCats": "Qaybo kale",
     "categoriesLink": "Dhammaan qaybaha"
+  },
+  "consent": {
+    "title": "Kukiyada Eco Digital Hub",
+    "body": "Waxaan isticmaalnaa kukiyo si uu goobtu u shaqeeyo, sida inaan akoonkaaga kugu hayno oo aan xusuusanno luqaddaada. Haddii aad aqbasho, waxaan sidoo kale isticmaalnaa mid xusuusta cidda ku casuuntay. Ma isticmaalno kukiyo xayeysiis ama raadraac ah.",
+    "accept": "Aqbal",
+    "essential": "Kuwa lagama maarmaanka ah oo keliya",
+    "settings": "Dejinta kukiyada"
   }
 }

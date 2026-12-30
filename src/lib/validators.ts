@@ -23,6 +23,7 @@ export const registerSchema = z.object({
   city: optText(80),
   acceptTerms: z.literal(true, { error: "You must accept the terms" }),
   marketingConsent: z.boolean().optional(),
+  ref: z.string().max(40).optional(), // invite code from the sign-up link
 });
 
 export const loginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(128), remember: z.boolean().optional() });

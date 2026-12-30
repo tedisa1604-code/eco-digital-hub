@@ -2577,5 +2577,12 @@
     "catNoTalent": "Ta qaynatal away galmaysime firiilaanser mali.",
     "otherCats": "Tama qaynat",
     "categoriesLink": "Qaynat inkih"
+  },
+  "consent": {
+    "title": "Eco Digital Hub kuukih",
+    "body": "Saayti taamitamkeh kuukih antiifiqna; ceelallo: ku akkawuntil ku dacrisnuuh ku af kassinnuuh. Oggolteek, iyyi koo seecem kassita inki kuukih osna. Faylisiyyaay kataatayyih kuukih mantiifiqna.",
+    "accept": "Oggol",
+    "essential": "Faxximta tet dibuk",
+    "settings": "Kuukih massoysa"
   }
 }

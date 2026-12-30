@@ -10,8 +10,10 @@ describe("Invite friends", () => {
     const code = (page.data as string).match(/register\?ref=([A-Z0-9]{8})/)![1];
     expect((await inviter.a.get("/dashboard/invite")).data).toContain(`ref=${code}`); // stable
 
-    // A visit with ?ref= sets the invite cookie for 30 days.
-    const visit = await new Agent().req("GET", `/register?ref=${code}`);
+    // The invite cookie is optional: nothing is saved until the visitor accepts cookies, then it lasts 30 days.
+    expect((await new Agent().req("GET", `/register?ref=${code}`)).headers.get("set-cookie") ?? "").not.toContain("edh_ref");
+    const accepted = new Agent(); accepted.cookie = "edh_consent=all";
+    const visit = await accepted.req("GET", `/register?ref=${code}`);
     expect(visit.headers.get("set-cookie")).toMatch(new RegExp(`edh_ref=${code}.*Max-Age=2592000`, "i"));
 
     // Friend registers carrying the cookie.

@@ -155,17 +155,21 @@ Send privacy questions and requests through the Contact page. Please do not send
 
   cookies: {
     title: "Cookie Policy",
-    body: `Cookies are small text files a website stores in your browser. Eco Digital Hub uses only the few cookies needed for the site to work. We do not use advertising, analytics or social-media tracking cookies.
+    body: `Cookies are small text files a website stores in your browser. Eco Digital Hub uses a few cookies needed for the site to work and one optional cookie that is saved only if you accept it. We do not use advertising, analytics or social-media tracking cookies.
 
 ## Cookies we use
 - edh_session — keeps you signed in. It is created when you sign in and removed when you sign out or it expires (up to 14 days if you choose to stay signed in; otherwise when you close the browser). It cannot be read by scripts on the page. Essential.
-- edh_lang — remembers whether you chose English, Amharic, Tigrinya, Afaan Oromoo or Qafar af (Afar). It lasts up to one year. Functional.
+- edh_lang — remembers whether you chose English, Amharic, Tigrinya, Afaan Oromoo, Qafar af (Afar), Arabic or Somali. It lasts up to one year. Functional.
+- edh_consent — remembers your cookie choice so we do not ask on every page. It lasts up to 180 days. Essential.
+- edh_ref — if you arrive through a friend's invite link, remembers who invited you so we can credit them if you join. It lasts 30 days. Optional: saved only if you choose "Accept". If you sign up directly from the invite link, the code in the link is used and no cookie is needed.
 
 ## Other storage
 Payment pages run by Chapa, if you use online checkout, may set their own cookies under Chapa's policy. Bank logos are copied to our own server, so loading a page does not send your data to the logo site.
 
 ## Your choices
-You can block or delete cookies in your browser settings. If you block the session cookie you will not be able to sign in. If you block the language cookie the site will use your account language or English.
+When you first visit, you can accept the optional cookie or allow only the necessary ones. You can change this at any time with "Cookie settings" at the bottom of our public pages. Choosing only the necessary cookies also deletes the optional one.
+
+You can also block or delete cookies in your browser settings. If you block the session cookie you will not be able to sign in. If you block the language cookie the site will use your account language or English.
 
 ## Changes
 If we ever add a cookie that is not essential, we will update this page and ask for your consent first.`,

@@ -185,6 +185,7 @@ export function RegisterForm() {
           await api("/api/auth/register", { body: {
             role, fullName: `${f.firstName ?? ""} ${f.lastName ?? ""}`.trim(), email: f.email, password: f.password, country: f.country,
             acceptTerms: f.acceptTerms === "on", marketingConsent: f.marketingConsent === "on",
+            ref: new URLSearchParams(window.location.search).get("ref")?.slice(0, 40) || undefined,
           } });
           window.location.href = role === "client" ? "/dashboard/client/jobs/new?welcome=1" : "/onboarding/freelancer";
         });

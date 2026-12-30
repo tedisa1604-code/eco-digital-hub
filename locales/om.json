@@ -2577,5 +2577,12 @@
     "catNoTalent": "Hanga ammaatti gosa kana keessatti hojjetaan bilisaa galmaa'e hin jiru.",
     "otherCats": "Gosoota biroo",
     "categoriesLink": "Gosoota hunda"
+  },
+  "consent": {
+    "title": "Kuukiiwwan Eco Digital Hub irratti",
+    "body": "Marsariitichi akka hojjetuuf kuukiiwwan fayyadamna; fakkeenyaaf akka herrega keessan keessa turtaniif fi afaan keessan yaadachuuf. Yoo fudhattan, kuukii tokko kan eenyu akka isin affeere yaadatus ni fayyadamna. Kuukiiwwan beeksisaa yookaan hordoffii hin fayyadamnu.",
+    "accept": "Fudhadhu",
+    "essential": "Barbaachisoo qofa",
+    "settings": "Qindaa’ina kuukii"
   }
 }

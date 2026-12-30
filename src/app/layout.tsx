@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/600.css";
@@ -17,6 +17,8 @@ import { getLocale, getMessages, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { Suspense } from "react";
 import { NavLoader } from "@/components/nav-loader";
+import { CookieConsent } from "@/components/cookie-consent";
+import { CONSENT_COOKIE, isConsent } from "@/lib/consent";
 import { PwaSetup } from "@/components/app/pwa";
 import { LOCALES, RTL_LOCALES } from "@/i18n/config";
 
@@ -51,7 +53,7 @@ async function loaderLabels(): Promise<[string, string, string]> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, messages, h] = await Promise.all([getLocale(), getMessages(), headers()]);
+  const [locale, messages, h, jar] = await Promise.all([getLocale(), getMessages(), headers(), cookies()]);
   const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
   const url = `${base.replace(/\/$/, "")}${h.get("x-pathname") ?? "/"}`;
   return (
@@ -60,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {LOCALES.map((l) => <link key={l} rel="alternate" hrefLang={l} href={l === "en" ? url : `${url}?lang=${l}`} />)}
         <link rel="alternate" hrefLang="x-default" href={url} />
       </head>
-      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}<PwaSetup /></I18nProvider>
+      <body className="min-h-screen"><I18nProvider locale={locale} messages={messages}>{children}<PwaSetup /><CookieConsent chosen={isConsent(jar.get(CONSENT_COOKIE)?.value)} /></I18nProvider>
         <Suspense fallback={null}><NavLoader labels={await loaderLabels()} /></Suspense></body>
     </html>
   );
