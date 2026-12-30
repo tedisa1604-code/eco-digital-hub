@@ -63,10 +63,10 @@ export default async function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div aria-hidden className="absolute -start-24 -top-24 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
-        {/* Photo: fills the right half on large screens, sits under the text on small ones. */}
-        {/* In right-to-left languages it sits on the left, not mirrored (the mug has printed text), and fades into the navy toward the text. */}
-        <div className="absolute inset-y-0 right-0 hidden w-[56%] xl:block rtl:left-0 rtl:right-auto rtl:w-[50%]">
-          <Image src="/images/hero-photo.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="56vw" className="object-cover object-left rtl:object-[30%_center]" />
+        {/* Illustration (source: docs/art/hero-ethiopia.svg): habesha dress, coffee set, mesob, Aksum and the Tigray mountains. Fills the right half on large screens, sits under the text on small ones. */}
+        {/* In right-to-left languages it sits on the left, not mirrored (so the laptop logo reads correctly), and fades into the navy toward the text. */}
+        <div className="absolute inset-y-0 right-0 hidden w-[51%] xl:block rtl:left-0 rtl:right-auto rtl:w-[50%]">
+          <Image src="/images/hero-ethiopia.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="51vw" className="object-cover object-left rtl:object-[30%_center]" />
           <div aria-hidden className="absolute inset-y-0 right-0 hidden w-48 bg-gradient-to-l from-navy to-transparent rtl:block" />
         </div>
         <div className="container-page relative pb-16 pt-10 md:pt-14 xl:pb-20">
@@ -82,7 +82,7 @@ export default async function Home() {
             </ul>
           </div>
           <div className="relative mx-auto mt-10 aspect-[892/649] max-w-2xl overflow-hidden rounded-2xl xl:hidden">
-            <Image src="/images/hero-photo.webp" alt="" fill sizes="100vw" className="object-cover" />
+            <Image src="/images/hero-ethiopia.webp" alt="" fill sizes="100vw" className="object-cover" />
           </div>
         </div>
         <svg aria-hidden viewBox="0 0 1440 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full text-canvas md:h-14"><path d="M0 40C240 10 480 0 720 22s480 34 720 8V60H0Z" fill="currentColor" /></svg>
