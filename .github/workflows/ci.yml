@@ -20,6 +20,8 @@ jobs:
       NEXT_TELEMETRY_DISABLED: 1
       # The tests cover the email-verification rules, so require verification even without an email service.
       REQUIRE_EMAIL_VERIFICATION: "true"
+      # Phone codes are printed to the log instead of being sent, so the phone checks can be tested.
+      SMS_PROVIDER: log
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

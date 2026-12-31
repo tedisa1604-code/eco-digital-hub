@@ -20,7 +20,7 @@ export default async function InvitePage() {
         <h1 className="text-2xl font-semibold text-white sm:text-3xl">{t("invite.title")}</h1>
         <p className="mt-2 max-w-2xl text-slate-200">{t("invite.lead")}</p>
         <div className="mt-5 max-w-xl"><CopyField value={`${base}${path}`} label={t("invite.yourLink")} /></div>
-        <div className="mt-4 rounded-xl bg-white p-3 text-navy"><ShareButtons path={path} text={t("invite.shareText")} /></div>
+        <div className="mt-4 rounded-xl bg-white p-3 text-navy"><ShareButtons base={base} path={path} text={t("invite.shareText")} /></div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">

@@ -21,7 +21,7 @@ describe("ordinary messages go through", () => {
     "1, 2, 3, 4, 5, 6, 7", "Order 1234567890", "CBE account 1000123456789", "Invoice INV-2026-000123", "1920x1080 and 3840 2160", "0.25 1000 500", "Version 1.20.300.4000",
     "https://drive.google.com/file/d/1a2b3c4d5e6f7890123456789/view", "https://www.figma.com/file/98765432101234", "https://t.me/ecodigitalhub", "https://zoom.us/j/98765432101",
     "Bot token 123456789:AAabcdefghijklmnopqrstuvwxyz0123456789", "9f1b2c3d-1234-5678-9012-345678901234", "I need one logo and two banners, three days", "10 20 30 40 50",
-    "Telegram bot for 25000 birr", "I will build the phone app in 30 days for 45000", "900000000 birr", "$2,500.00", "#0911ff", "Section 7: 100-200-3000", "",
+    "Telegram bot for 25000 birr", "I will build the phone app in 30 days for 45000", "900000000 birr", "$2,500.00", "#0911ff", "Section 7: 100-200-3000", "02/2019 - 2021 Editor", "09/2018 – 05/2021", "03.2019-04.2022, 07.2022-01.2024", "2015-2018, 2019 - 2022", "Grade 12, 2009 E.C., GPA 3.85", "",
   ])("%s", (m) => expect(containsPhone(m)).toBe(false));
 });
 

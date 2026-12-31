@@ -109,3 +109,31 @@ describe("Phone numbers in jobs, invitations and proposals", () => {
     expect((await fl.a.patch(`/api/proposals/${ok.data.proposal.id}`, { coverLetter: letter + "Thank you." })).status).toBe(200);
   });
 });
+
+describe("Phone numbers in profiles", () => {
+  const NUM = "Reach me on 0911 22 33 44";
+  const prof = (o = {}) => ({ title: "Video editor", bio: "I have edited films since 2018.", experience: "02/2019 - 2021 Editor, Fana. 2021-2024 Freelance.", rateCurrency: "ETB", availability: "full_time", skills: ["Video Editing"], languages: ["English"], categoryIds: [], ...o });
+  it("refuses them in every public text and link, and keeps CV dates", async () => {
+    expect((await fl.a.put("/api/me/freelancer-profile", prof())).status).toBe(200);
+    for (const k of ["title", "bio", "experience", "education", "certifications", "serviceDescription", "headline"]) {
+      const r = await fl.a.put("/api/me/freelancer-profile", prof({ [k]: NUM })); expect(r.status, k).toBe(422); expect(Object.keys(r.data.details)).toEqual([k]);
+    }
+    expect((await fl.a.put("/api/me/freelancer-profile", prof({ portfolioUrl: "https://wa.me/251911223344" }))).status).toBe(422);
+    expect((await fl.a.post("/api/me/portfolio", { title: "Film", description: NUM })).status).toBe(422);
+    const item = await fl.a.post("/api/me/portfolio", { title: "Film", description: "A short film from 2024." }); expect(item.status).toBe(201);
+    expect((await fl.a.patch(`/api/me/portfolio/${item.data.item.id}`, { title: "Film", description: NUM })).status).toBe(422);
+    expect((await client.a.put("/api/me/client-profile", { clientType: "company", description: NUM })).status).toBe(422);
+    expect((await fl.a.patch("/api/me/account", { fullName: "Guard 0911223344" })).status).toBe(422);
+    // The private phone field still works.
+    expect((await fl.a.patch("/api/me/account", { fullName: "Guard Freelancer", phone: "0911223344" })).status).toBe(200);
+  });
+});
+
+describe("Share buttons", () => {
+  it("send full links, already in the page the server draws", async () => {
+    const html = String((await new Agent().get(`/freelancers/${fl.id}`)).data);
+    const site = encodeURIComponent(`${process.env.APP_URL}/freelancers/${fl.id}`);
+    for (const h of ["t.me/share/url?url=", "sharer.php?u=", "share-offsite/?url="]) expect(html).toContain(h + site);
+    expect(html).toMatch(new RegExp(`wa\\.me/\\?text=[^"]*${site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+  });
+});

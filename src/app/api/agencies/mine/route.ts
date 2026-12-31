@@ -4,6 +4,7 @@ import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { canManage, myAgency } from "@/lib/agencies";
 import { agencyInput } from "@/lib/validators";
+import { assertNoPhone } from "@/lib/no-phone";
 
 /** Owner or manager edits the agency profile. Editing the name removes verification until an admin checks it again. */
 export const PATCH = handler(async (req) => {
@@ -11,6 +12,7 @@ export const PATCH = handler(async (req) => {
   const mine = await myAgency(user.id);
   if (!mine || !canManage(mine.role)) throw new HttpError(403, "Only the agency owner or a manager can edit the profile");
   const input = await body(req, agencyInput);
+  await assertNoPhone({ name: input.name, tagline: input.tagline, description: input.description, website: input.website });
   const renamed = input.name !== mine.agency.name;
   await db.update(schema.agencies).set({ name: input.name, tagline: input.tagline ?? null, description: input.description ?? null, website: input.website ?? null,
     country: input.country ?? null, city: input.city ?? null, ...(renamed ? { verifiedAt: null } : {}) }).where(eq(schema.agencies.id, mine.agency.id));

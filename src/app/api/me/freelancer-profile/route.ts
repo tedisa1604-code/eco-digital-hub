@@ -3,11 +3,14 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { freelancerProfileSchema } from "@/lib/validators";
+import { assertNoPhone } from "@/lib/no-phone";
 import { resolveSkillIds } from "@/lib/skills";
 
 export const PUT = handler(async (req) => {
   const user = await requireUser({ roles: ["freelancer"] });
   const input = await body(req, freelancerProfileSchema);
+  await assertNoPhone({ title: input.title, headline: input.headline, bio: input.bio, experience: input.experience, education: input.education, certifications: input.certifications,
+    serviceDescription: input.serviceDescription, skills: input.skills, languages: input.languages, portfolioUrl: input.portfolioUrl, linkedinUrl: input.linkedinUrl, otherLinks: input.otherLinks });
   await db.transaction(async (tx) => {
     const values = {
       title: input.title, bio: input.bio ?? null, experience: input.experience ?? null, education: input.education ?? null,

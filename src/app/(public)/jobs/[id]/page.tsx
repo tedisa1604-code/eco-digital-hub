@@ -85,7 +85,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <div className="card p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h1 className="text-2xl md:text-3xl">{job.title}</h1>
-              {job.status === "open" && <div className="mt-3"><ShareButtons path={`/jobs/${job.id}`} text={t("share.jobText", { title: job.title })} /></div>}
+              {job.status === "open" && <div className="mt-3"><ShareButtons base={base} path={`/jobs/${job.id}`} text={t("share.jobText", { title: job.title })} /></div>}
               {user && !isOwner && <div className="mt-2"><ReportButton targetType="job" targetId={job.id} /></div>}
               {job.status !== "open" && <StatusBadge status={job.status} label={t(`labels.jobStatus.${job.status}`)} />}
             </div>

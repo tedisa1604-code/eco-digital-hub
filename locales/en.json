@@ -1838,7 +1838,7 @@
     "howTitle": "How payments work",
     "howBody": "Clients pay for each milestone, or for a fixed-price contract, by transfer to one of our listed bank or mobile-money accounts (such as telebirr) and then upload the receipt, which our team checks. Card and online checkout through Chapa is added when available. A payment only counts once it is confirmed.",
     "currencies": "Prices can be set in Ethiopian Birr (ETB) or US Dollars (USD).",
-    "notLive": "Online payments are not switched on yet.",
+    "notLive": "Pay by bank transfer to one of our accounts. Our team checks every payment.",
     "changes": "Fees can change; the fee shown when you agree to a contract is the one that applies.",
     "questions": "Questions? Contact us."
   },

@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { handler, body, ok, limit, HttpError } from "@/lib/api";
 import { registerSchema } from "@/lib/validators";
+import { assertNoPhone } from "@/lib/no-phone";
 import { clientIp, createSession, hashPassword, issueAuthToken } from "@/lib/auth";
 import { sendEmail, appUrl } from "@/lib/email";
 import { audit } from "@/lib/audit";
@@ -12,6 +13,7 @@ import { tFor } from "@/i18n/translate";
 export const POST = handler(async (req) => {
   await limit(`register:${await clientIp()}`, 10, 3600);
   const input = await body(req, registerSchema);
+  await assertNoPhone({ fullName: input.fullName });
   const [exists] = await db.select({ id: schema.users.id }).from(schema.users)
     .where(eq(sql`lower(${schema.users.email})`, input.email));
   if (exists) throw new HttpError(409, "An account with this email already exists");

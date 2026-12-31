@@ -67,7 +67,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
                 {p.headline && <p className="text-sm text-slate-600">{p.title}</p>}
                 {memberOf && <p className="mt-1 text-sm">{t(memberOf.role === "owner" ? "agency.ownerOf" : "agency.memberOf")} <Link href={`/agencies/${memberOf.agency.id}`} className="font-semibold text-brand">{memberOf.agency.name}</Link>{memberOf.agency.verifiedAt && <span className="ms-1 text-brand">✔</span>}</p>}
                 <p className="text-sm">{[f.user.city, f.user.country].filter(Boolean).join(", ")} · {t("talent.memberSince", { year: formatYear(f.user.createdAt, locale) })}</p>
-                <div className="mt-3"><ShareButtons path={`/freelancers/${f.user.id}`} text={t("share.profileText", { name: f.user.fullName })} /></div>
+                <div className="mt-3"><ShareButtons base={site} path={`/freelancers/${f.user.id}`} text={t("share.profileText", { name: f.user.fullName })} /></div>
                 {viewer && viewer.id !== f.user.id && <div className="mt-2"><ReportButton targetType="user" targetId={f.user.id} /></div>}
               </div>
             </div>

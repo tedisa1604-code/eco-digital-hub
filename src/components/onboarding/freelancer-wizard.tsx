@@ -60,7 +60,7 @@ export function FreelancerWizard({ initial, categories, feePercent }: { initial:
         hourlyRate: v.hourlyRate || undefined, rateCurrency: v.rateCurrency, availability: v.availability, skills: v.skills, categoryIds: v.categoryIds } });
       location.href = "/dashboard/freelancer?welcome=1";
     } catch (e) {
-      const msg = e instanceof ApiError ? `${e.message}${e.fields ? ": " + Object.entries(e.fields).map(([k, m]) => `${k} — ${m[0]}`).join("; ") : ""}` : t("common.networkError");
+      const msg = e instanceof ApiError ? `${e.message}${e.fields ? ": " + Object.entries(e.fields).map(([k, m]) => (m[0] === e.message ? k : `${k} — ${m[0]}`)).join("; ") : ""}` : t("common.networkError");
       setError(msg); setBusy(false);
     }
   }

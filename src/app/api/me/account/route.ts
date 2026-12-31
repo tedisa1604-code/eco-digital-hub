@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { handler, body, ok, requireUser } from "@/lib/api";
 import { accountSchema } from "@/lib/validators";
+import { assertNoPhone } from "@/lib/no-phone";
 import { audit } from "@/lib/audit";
 
 export const GET = handler(async () => {
@@ -18,6 +19,7 @@ export const GET = handler(async () => {
 export const PATCH = handler(async (req) => {
   const user = await requireUser();
   const input = await body(req, accountSchema);
+  await assertNoPhone({ fullName: input.fullName, city: input.city }); // shown on the public profile; `phone` itself stays private
   // A changed phone number is no longer the one that was checked.
   const [cur] = await db.select({ verified: schema.users.phoneVerifiedNumber }).from(schema.users).where(eq(schema.users.id, user.id));
   const sameAsVerified = !!cur?.verified && (input.phone ?? "").replace(/[\s\-().]/g, "").replace(/^0(?=[79])/, "+251") === cur.verified;

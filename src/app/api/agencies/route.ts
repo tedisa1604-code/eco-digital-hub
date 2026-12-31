@@ -3,6 +3,7 @@ import { handler, body, ok, requireUser, limit, HttpError } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { myAgency } from "@/lib/agencies";
 import { agencyInput } from "@/lib/validators";
+import { assertNoPhone } from "@/lib/no-phone";
 
 
 
@@ -11,6 +12,7 @@ export const POST = handler(async (req) => {
   const user = await requireUser({ roles: ["freelancer"], verified: true });
   await limit(`agency-create:${user.id}`, 5, 86400);
   const input = await body(req, agencyInput);
+  await assertNoPhone({ name: input.name, tagline: input.tagline, description: input.description, website: input.website });
   if (await myAgency(user.id)) throw new HttpError(409, "You're already in an agency. Leave it first to start your own.");
   const ag = await db.transaction(async (tx) => {
     const [row] = await tx.insert(schema.agencies).values({ ownerId: user.id, ...input }).returning();
