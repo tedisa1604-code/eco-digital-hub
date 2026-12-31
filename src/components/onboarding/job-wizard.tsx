@@ -87,7 +87,7 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
     case "skills": return (
       <Split step={2} heading={t("jobWizard.skillsHeading")} sub={t("jobWizard.skillsSub")}
         onBack={() => go(0)} onNext={() => go(2)} nextLabel={t("jobWizard.next", { step: t("jobWizard.stepScope") })} nextDisabled={v.skills.length === 0}>
-        <ChipsInput label={t("jobWizard.skillsLabel")} values={v.skills} onChange={(s) => set("skills", s)} max={15} suggestUrl="/api/skills" placeholder={t("jobWizard.skillsPlaceholder")} />
+        <ChipsInput label={t("jobWizard.skillsLabel")} values={v.skills} onChange={(s) => set("skills", s)} max={15} suggestUrl={`/api/skills?category=${v.categoryId}`} placeholder={t("jobWizard.skillsPlaceholder")} />
       </Split>);
     case "scope": return (
       <Split step={3} heading={t("jobWizard.scopeHeading")} sub={t("jobWizard.scopeSub")}

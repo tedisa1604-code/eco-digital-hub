@@ -20,7 +20,7 @@ export async function searchFreelancers(q: z.infer<typeof freelancerQuerySchema>
     where.push(or(ilike(fp.title, like), ilike(fp.headline, like), ilike(fp.bio, like), ilike(u.fullName, like),
       sql`exists (select 1 from freelancer_skills fs join skills s on s.id = fs.skill_id where fs.user_id = "users"."id" and s.name ilike ${like})`)!);
   }
-  if (q.skill) where.push(sql`exists (select 1 from freelancer_skills fs join skills s on s.id = fs.skill_id where fs.user_id = "users"."id" and s.slug = ${slugify(q.skill)})`);
+  if (q.skill) where.push(sql`exists (select 1 from freelancer_skills fs join skills s on s.id = fs.skill_id where fs.user_id = "users"."id" and (s.slug = ${slugify(q.skill)} or lower(s.name) = ${q.skill.toLowerCase()}))`);
   if (q.category) where.push(sql`exists (select 1 from freelancer_categories fc where fc.user_id = "users"."id" and fc.category_id = ${q.category})`);
   if (q.currency) where.push(eq(fp.rateCurrency, q.currency));
   if (q.minRate != null) where.push(gte(fp.hourlyRate, String(q.minRate)));

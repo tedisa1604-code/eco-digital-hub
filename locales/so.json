@@ -1136,7 +1136,8 @@
     "writePlaceholder": "Qor fariin…",
     "attach": "Ku lifaaq fayl",
     "attaching": "Waa la lifaaqayaa: {name}",
-    "failedSend": "Dirisku wuu fashilmay"
+    "failedSend": "Dirisku wuu fashilmay",
+    "noPhone": "Ammaankaaga awgiis, lambarrada taleefanka laguma diri karo fariimaha. Fadlan wada sheekaysiga iyo lacag bixinta ku hay Eco Digital Hub."
   },
   "reviewsPage": {
     "title": "Qiimeynta",
@@ -1668,6 +1669,7 @@
     "Job not found": "Shaqada lama helin",
     "Maximum budget must be at least the minimum": "Miisaaniyadda ugu badan waa inay ugu yaraan la mid noqotaa tan ugu yar",
     "Messages can be up to 5000 characters": "Fariimuhu waxay noqon karaan ilaa 5000 xaraf",
+    "For your safety, phone numbers can't be shared in messages. Please keep your chat and payments on Eco Digital Hub.": "Ammaankaaga awgiis, lambarrada taleefanka laguma diri karo fariimaha. Fadlan wada sheekaysiga iyo lacag bixinta ku hay Eco Digital Hub.",
     "Milestone amounts must add up to the contract amount": "Wadarta lacagaha marxaladaha waa inay la mid noqotaa lacagta heshiiska",
     "Missing origin": "Origin-ka waa maqan yahay",
     "No file received": "Fayl lama helin",

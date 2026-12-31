@@ -5,6 +5,7 @@ import { api, ApiError } from "@/lib/client";
 import { useT } from "@/i18n/client";
 import { LanguageSelect } from "@/components/language-select";
 import { Alert, Avatar, Field } from "@/components/ui";
+import { ChipsInput } from "@/components/onboarding/chips";
 import { PortfolioMedia } from "@/components/market/portfolio-media";
 
 function useForm() {
@@ -102,6 +103,7 @@ export function FreelancerProfileForm({ initial, categories }: {
 }) {
   const { t } = useT();
   const f = useForm();
+  const [skills, setSkills] = useState(initial.skills); const [cats, setCats] = useState(initial.categoryIds);
   return (
     <form className="space-y-4" noValidate onSubmit={(e) => {
       e.preventDefault(); const fd = new FormData(e.currentTarget);
@@ -123,7 +125,8 @@ export function FreelancerProfileForm({ initial, categories }: {
       <Field label={t("settings.headline")} htmlFor="headline" error={f.fe.headline?.[0]} hint={t("settings.headlineHint")}>
         <input id="headline" name="headline" maxLength={220} defaultValue={initial.headline ?? ""} placeholder={t("settings.headlinePlaceholder")} className="input" /></Field>
       <Field label={t("settings.bio")} htmlFor="bio" error={f.fe.bio?.[0]}><textarea id="bio" name="bio" rows={5} defaultValue={initial.bio ?? ""} className="input" /></Field>
-      <Field label={t("settings.skills")} htmlFor="skills" error={f.fe.skills?.[0]} hint={t("settings.commaHint")}><input id="skills" name="skills" defaultValue={initial.skills.join(", ")} className="input" /></Field>
+      <ChipsInput name="skills" label={t("settings.skills")} values={skills} onChange={setSkills} max={30} suggestUrl={`/api/skills?category=${cats.join(",")}`}
+        placeholder={t("jobWizard.skillsPlaceholder")} error={f.fe.skills?.[0]} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={t("settings.hourlyRate")} htmlFor="hourlyRate" error={f.fe.hourlyRate?.[0]}><input id="hourlyRate" name="hourlyRate" type="number" min="0" step="0.01" defaultValue={initial.hourlyRate ?? ""} className="input" /></Field>
         <Field label={t("settings.currency")} htmlFor="rateCurrency"><select id="rateCurrency" name="rateCurrency" defaultValue={initial.rateCurrency} className="input"><option value="ETB">ETB</option><option value="USD">USD</option></select></Field>
@@ -151,7 +154,8 @@ export function FreelancerProfileForm({ initial, categories }: {
         <span><span className="font-semibold text-navy">{t("settings.searchVisible")}</span><br /><span className="text-slate-500">{t("settings.searchVisibleHint")}</span></span></label>
       <fieldset><legend className="label">{t("settings.categories")}</legend>
         <div className="grid gap-2 sm:grid-cols-2">{categories.map((c) => (
-          <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="categoryIds" value={c.id} defaultChecked={initial.categoryIds.includes(c.id)} className="h-4 w-4 accent-brand" />{c.name}</label>))}</div>
+          <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="categoryIds" value={c.id} checked={cats.includes(c.id)}
+            onChange={(e) => setCats(e.target.checked ? [...cats, c.id] : cats.filter((x) => x !== c.id))} className="h-4 w-4 accent-brand" />{c.name}</label>))}</div>
       </fieldset>
       <button className="btn-primary" disabled={f.busy}>{f.busy ? t("common.saving") : t("settings.saveProfile")}</button>
     </form>

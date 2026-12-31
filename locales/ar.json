@@ -1136,7 +1136,8 @@
     "writePlaceholder": "اكتب رسالة…",
     "attach": "أرفق ملفًا",
     "attaching": "جارٍ الإرفاق: {name}",
-    "failedSend": "فشل الإرسال"
+    "failedSend": "فشل الإرسال",
+    "noPhone": "حفاظًا على سلامتك، لا يمكن إرسال أرقام الهواتف في الرسائل. يرجى إبقاء المحادثة والمدفوعات على Eco Digital Hub."
   },
   "reviewsPage": {
     "title": "التقييمات",
@@ -1668,6 +1669,7 @@
     "Job not found": "الوظيفة غير موجودة",
     "Maximum budget must be at least the minimum": "يجب ألا يقل الحد الأقصى للميزانية عن الحد الأدنى",
     "Messages can be up to 5000 characters": "يمكن أن تصل الرسائل إلى 5000 حرف",
+    "For your safety, phone numbers can't be shared in messages. Please keep your chat and payments on Eco Digital Hub.": "حفاظًا على سلامتك، لا يمكن إرسال أرقام الهواتف في الرسائل. يرجى إبقاء المحادثة والمدفوعات على Eco Digital Hub.",
     "Milestone amounts must add up to the contract amount": "يجب أن يساوي مجموع مبالغ المراحل مبلغ العقد",
     "Missing origin": "المصدر مفقود",
     "No file received": "لم يتم استلام أي ملف",

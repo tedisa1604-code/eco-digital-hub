@@ -1,0 +1,190 @@
+/**
+ * Skills that can be done online, grouped by the site's categories (names as in src/db/seed.ts).
+ * Within a group the most requested come first: that order decides what the skill picker shows before anything is typed.
+ * A skill may appear in several groups. Added to the database by the seed on every deploy; names must not contain commas.
+ */
+export const SKILL_CATALOG: Record<string, string[]> = {
+  "Web Development": [
+    "WordPress", "JavaScript", "React", "PHP", "HTML", "CSS", "Node.js", "Laravel", "Python", "Next.js", "TypeScript", "Full-Stack Development",
+    "Front-End Development", "Back-End Development", "Website Development", "Website Redesign", "Landing Pages", "E-commerce Development", "Shopify",
+    "WooCommerce", "Elementor", "Webflow", "Wix", "Squarespace", "Django", "Flask", "FastAPI", "Vue.js", "Nuxt.js", "Angular", "Svelte", "jQuery",
+    "Bootstrap", "Tailwind CSS", "Sass", "Express.js", "NestJS", "Ruby on Rails", "Ruby", "Java", "Spring Boot", "C#", "ASP.NET", ".NET", "Go", "Rust",
+    "C++", "C", "Scala", "Elixir", "Perl", "GraphQL", "REST API", "API Development", "API Integration", "Payment Gateway Integration", "Chapa Integration",
+    "Telebirr Integration", "Stripe Integration", "PayPal Integration", "MySQL", "PostgreSQL", "MongoDB", "Redis", "SQLite", "Firebase", "Supabase", "Prisma",
+    "Database Design", "Database Administration", "Git", "GitHub", "Docker", "Kubernetes", "AWS", "Microsoft Azure", "Google Cloud", "DigitalOcean",
+    "Cloudflare", "Vercel", "DevOps", "CI/CD", "Terraform", "Ansible", "Linux Administration", "System Administration", "Nginx", "Apache", "cPanel",
+    "Web Hosting", "Domain and DNS Setup", "Website Migration", "Website Maintenance", "Website Security", "Website Speed Optimization", "Responsive Design",
+    "Web Accessibility", "Progressive Web Apps", "Drupal", "Joomla", "Magento", "PrestaShop", "OpenCart", "Ghost CMS", "Strapi", "Contentful", "Headless CMS",
+    "Moodle", "Odoo", "ERPNext", "Three.js", "WebSockets", "Web Scraping", "Microservices", "Software Architecture", "Software Development", "Desktop Applications",
+    "Browser Extensions", "Bug Fixing", "Code Review", "Software Testing", "Quality Assurance", "Test Automation", "Selenium", "Cypress", "Playwright", "Jest",
+    "Manual Testing", "Penetration Testing", "Cybersecurity", "Network Administration", "Blockchain Development", "Solidity", "Smart Contracts",
+    "SaaS Development", "MVP Development", "No-Code Development", "Bubble", "Framer",
+  ],
+  "Mobile App Development": [
+    "Flutter", "React Native", "Android Development", "iOS Development", "Mobile App Development", "Kotlin", "Swift", "Dart", "SwiftUI", "Jetpack Compose",
+    "Java", "Objective-C", "Ionic", "Xamarin", ".NET MAUI", "Expo", "Firebase", "Mobile App Design", "Mobile App Testing", "Push Notifications",
+    "Google Play Publishing", "App Store Publishing", "App Store Optimization", "In-App Purchases", "Telegram Bots", "Telegram Mini Apps", "USSD Development",
+    "Game Development", "Unity", "Unreal Engine", "Godot", "Roblox Development", "FlutterFlow", "Augmented Reality", "Virtual Reality", "Bluetooth and IoT Apps",
+    "Arduino", "Raspberry Pi", "Embedded Systems",
+  ],
+  "Graphic Design": [
+    "Graphic Design", "Logo Design", "Adobe Photoshop", "Adobe Illustrator", "Canva", "Branding", "Brand Identity Design", "Poster Design", "Flyer Design",
+    "Social Media Design", "Banner Design", "Business Card Design", "Brochure Design", "Packaging Design", "Label Design", "T-Shirt Design", "Book Cover Design",
+    "Illustration", "Digital Illustration", "Children's Book Illustration", "Character Design", "Cartoon Drawing", "Adobe InDesign", "CorelDRAW", "Affinity Designer",
+    "Layout Design", "Magazine Design", "Book Layout", "Ebook Design", "Presentation Design", "PowerPoint", "Google Slides", "Infographic Design", "Icon Design",
+    "Typography", "Amharic Typography", "Font Design", "Menu Design", "Invitation Design", "Certificate Design", "Catalog Design", "Album Cover Design",
+    "Thumbnail Design", "Print Design", "Merchandise Design", "Pattern Design", "Fashion Design", "Vector Tracing", "Photo Editing", "Photo Manipulation",
+    "Background Removal", "3D Modeling", "3D Rendering", "Blender", "Autodesk Maya", "3ds Max", "Cinema 4D", "ZBrush", "Product Rendering", "Concept Art",
+    "Game Art", "NFT Art", "AutoCAD", "Revit", "SketchUp", "ArchiCAD", "Lumion", "Architectural Design", "Architectural Visualization", "Interior Design",
+    "Landscape Design", "Floor Plans", "SolidWorks", "Fusion 360", "CAD Drafting", "Civil 3D", "Structural Design", "Midjourney", "AI Image Generation",
+  ],
+  "UI/UX Design": [
+    "Figma", "UI Design", "UX Design", "UI/UX Design", "Web Design", "Mobile App Design", "Wireframing", "Prototyping", "User Research", "Usability Testing",
+    "Adobe XD", "Sketch", "Design Systems", "Dashboard Design", "Landing Page Design", "Product Design", "Interaction Design", "Information Architecture",
+    "User Flows", "UX Writing", "UX Audit", "Framer", "InVision", "Balsamiq", "Web Accessibility", "Responsive Design", "Game UI Design",
+  ],
+  "Digital Marketing": [
+    "Digital Marketing", "SEO", "Facebook Ads", "Google Ads", "Email Marketing", "Content Marketing", "Marketing Strategy", "Instagram Ads", "TikTok Ads",
+    "YouTube Ads", "LinkedIn Ads", "Telegram Marketing", "WhatsApp Marketing", "Local SEO", "Technical SEO", "On-Page SEO", "Off-Page SEO", "Link Building",
+    "Keyword Research", "SEO Audit", "Google Analytics", "Google Search Console", "Google Tag Manager", "Google Business Profile", "Meta Business Suite",
+    "Search Engine Marketing", "PPC Advertising", "Media Buying", "Lead Generation", "Affiliate Marketing", "Influencer Marketing", "Brand Strategy",
+    "Market Research", "Competitor Analysis", "Conversion Rate Optimization", "Sales Funnels", "Mailchimp", "Klaviyo", "Brevo", "HubSpot", "ActiveCampaign",
+    "Marketing Automation", "SMS Marketing", "Growth Marketing", "E-commerce Marketing", "Amazon FBA", "Amazon Ads", "Etsy", "eBay", "Dropshipping",
+    "Video Marketing", "Event Promotion", "Public Relations", "Crowdfunding", "Semrush", "Ahrefs", "Copywriting", "Ad Copywriting", "Campaign Management",
+  ],
+  "Social Media Management": [
+    "Social Media Management", "Social Media Marketing", "Content Creation", "Facebook Page Management", "Instagram Management", "TikTok Management",
+    "Telegram Channel Management", "YouTube Channel Management", "LinkedIn Management", "X (Twitter) Management", "Pinterest Management", "Community Management",
+    "Social Media Strategy", "Content Calendar", "Content Planning", "Caption Writing", "Hashtag Research", "Social Media Design", "Short-Form Video", "Reels Editing",
+    "Canva", "Meta Business Suite", "Buffer", "Hootsuite", "Social Media Analytics", "Social Media Ads", "Page Setup", "Audience Growth", "Discord Management",
+    "Facebook Group Management", "Influencer Outreach", "Live Stream Management", "Podcast Promotion", "Storytelling",
+  ],
+  "Content Writing": [
+    "Content Writing", "Copywriting", "Article Writing", "Blog Writing", "SEO Writing", "Proofreading", "Editing", "Creative Writing", "Technical Writing",
+    "Website Content", "Product Descriptions", "Ghostwriting", "Grant Writing", "Proposal Writing", "Report Writing", "Business Writing", "Business Plan Writing",
+    "Resume Writing", "CV Writing", "Cover Letter Writing", "LinkedIn Profile Writing", "Academic Writing", "Academic Editing", "Research Writing", "News Writing",
+    "Journalism", "Press Releases", "Scriptwriting", "Screenwriting", "Video Scripts", "Podcast Scripts", "Speech Writing", "Storytelling", "Book Writing",
+    "Ebook Writing", "Children's Stories", "Poetry", "Song Lyrics", "Email Copywriting", "Newsletter Writing", "Sales Copy", "Ad Copywriting", "UX Writing",
+    "White Papers", "Case Studies", "Policy Writing", "Medical Writing", "Legal Writing", "Travel Writing", "Product Reviews", "Amharic Content Writing",
+    "Afaan Oromo Content Writing", "Tigrinya Content Writing", "Documentation", "User Manuals", "Microsoft Word", "Google Docs",
+  ],
+  "Translation": [
+    "Translation", "English to Amharic Translation", "Amharic to English Translation", "English to Afaan Oromo Translation", "English to Tigrinya Translation",
+    "English to Somali Translation", "English to Afar Translation", "English to Arabic Translation", "English", "Amharic", "Afaan Oromo", "Tigrinya", "Somali",
+    "Afar", "Arabic", "French", "Spanish", "Portuguese", "Italian", "German", "Turkish", "Chinese (Mandarin)", "Japanese", "Korean", "Russian", "Hindi", "Urdu",
+    "Swahili", "Hausa", "Yoruba", "Hebrew", "Dutch", "Sidaama", "Wolaytta", "Gurage", "Hadiyya", "Ge'ez", "Interpretation", "Remote Interpreting",
+    "Localization", "Website Localization", "App Localization", "Subtitling", "Subtitle Translation", "Transcription", "Audio Transcription", "Video Transcription",
+    "Amharic Transcription", "Document Translation", "Legal Translation", "Medical Translation", "Technical Translation", "Translation Proofreading",
+    "Machine Translation Editing", "Back Translation", "Ethiopic Typing", "Voice Data Collection",
+  ],
+  "Video Editing": [
+    "Video Editing", "Premiere Pro", "Adobe After Effects", "CapCut", "DaVinci Resolve", "Final Cut Pro", "YouTube Video Editing", "Reels Editing",
+    "TikTok Video Editing", "Short-Form Video", "Motion Graphics", "2D Animation", "3D Animation", "Explainer Videos", "Whiteboard Animation", "Character Animation",
+    "Logo Animation", "Intro and Outro Videos", "Color Grading", "Subtitling", "Video Production", "Video Ads", "Wedding Video Editing", "Corporate Videos",
+    "Documentary Editing", "Music Video Editing", "Visual Effects", "Green Screen Editing", "Filmora", "Camtasia", "Screen Recording", "Slideshow Videos",
+    "AI Video Generation", "Lottie Animation", "Storyboarding", "Audio Editing", "Voice Over", "Amharic Voice Over", "English Voice Over", "Podcast Editing",
+    "Podcast Production", "Sound Design", "Music Production", "Mixing and Mastering", "Beat Making", "Songwriting", "Jingles", "Audacity", "Adobe Audition",
+    "FL Studio", "Ableton Live", "Logic Pro", "Audiobook Production",
+  ],
+  "Photography": [
+    "Photo Editing", "Photo Retouching", "Adobe Lightroom", "Adobe Photoshop", "Photography", "Product Photography", "Product Photo Editing", "Background Removal",
+    "Photo Restoration", "Color Correction", "Portrait Retouching", "Real Estate Photo Editing", "Wedding Photo Editing", "Photo Album Design", "Image Resizing",
+    "Stock Photography", "Food Photography", "Event Photography", "Photo Manipulation", "Capture One", "Image Annotation",
+  ],
+  "Data Entry": [
+    "Data Entry", "Excel", "Google Sheets", "Typing", "Copy and Paste", "Amharic Typing", "Data Collection", "Data Cleaning", "Data Processing",
+    "PDF to Word", "PDF to Excel", "Document Conversion", "Web Research", "Online Research", "List Building", "Lead Generation", "Product Listing",
+    "E-commerce Product Upload", "CRM Data Entry", "Form Filling", "Online Forms", "Image to Text", "Scanning and Digitizing", "Data Verification", "Data Mining",
+    "Data Extraction", "Catalog Management", "Microsoft Access", "Microsoft Word", "Survey Data Entry", "Transcription", "Data Labeling",
+  ],
+  "Virtual Assistance": [
+    "Virtual Assistance", "Email Management", "Calendar Management", "Appointment Scheduling", "Personal Assistance", "Executive Assistance", "Travel Planning",
+    "Online Research", "Customer Service", "Data Entry", "File Management", "Google Workspace", "Microsoft Office", "Meeting Notes", "Task Management", "Trello",
+    "Asana", "Notion", "ClickUp", "Monday.com", "Slack", "Zoom", "CRM Management", "E-commerce Assistance", "Shopify Store Management", "Amazon Virtual Assistance",
+    "Real Estate Virtual Assistance", "Podcast Management", "Event Planning", "Order Processing", "Inventory Management", "Online Store Management",
+    "Cold Calling", "Telemarketing", "Appointment Setting", "Sales Support",
+  ],
+  "Administrative Support": [
+    "Administrative Support", "Microsoft Office", "Microsoft Word", "Excel", "PowerPoint", "Google Workspace", "Office Administration", "Document Preparation",
+    "Document Formatting", "Project Management", "Project Coordination", "Project Planning", "Scheduling", "Record Keeping", "Report Writing", "Meeting Minutes",
+    "Human Resources", "Recruitment", "Talent Sourcing", "CV Screening", "Payroll", "Procurement", "Supply Chain Management", "Logistics Coordination",
+    "Operations Management", "Agile", "Scrum", "Jira", "Microsoft Project", "Product Management", "Business Analysis", "Process Improvement", "Tender Preparation",
+    "Bid Management", "Policy Development", "Mail Merge",
+  ],
+  "Accounting and Finance": [
+    "Accounting", "Bookkeeping", "QuickBooks", "Peachtree (Sage 50)", "Financial Analysis", "Financial Reporting", "Financial Modeling", "Tax Preparation",
+    "Ethiopian Tax Filing", "Payroll", "Budgeting", "Forecasting", "Auditing", "Internal Audit", "IFRS", "Xero", "Zoho Books", "Wave Accounting", "Tally", "Odoo",
+    "SAP", "Oracle Financials", "Excel", "Bank Reconciliation", "Invoicing", "Accounts Payable", "Accounts Receivable", "Cost Accounting",
+    "Management Accounting", "Cash Flow Management", "Financial Planning", "Business Valuation", "Investment Analysis", "Feasibility Studies", "Business Plans",
+    "Pitch Decks", "Fundraising", "NGO Financial Management", "Grant Management", "Insurance", "Microfinance", "Economics",
+  ],
+  "AI and Automation": [
+    "AI Automation", "ChatGPT", "Prompt Engineering", "Chatbot Development", "Machine Learning", "Python", "AI Agents", "Zapier", "Make.com", "n8n", "OpenAI API",
+    "Claude API", "Large Language Models", "Generative AI", "Deep Learning", "Natural Language Processing", "Amharic NLP", "Computer Vision", "TensorFlow", "PyTorch",
+    "Scikit-learn", "Hugging Face", "LangChain", "Retrieval-Augmented Generation", "Model Fine-Tuning", "Data Annotation", "Data Labeling", "Image Annotation",
+    "AI Training Data", "Speech Recognition", "Text to Speech", "AI Image Generation", "AI Video Generation", "AI Content Editing", "Midjourney", "Stable Diffusion",
+    "Workflow Automation", "Business Process Automation", "Robotic Process Automation", "UiPath", "Power Automate", "Google Apps Script", "Excel Macros", "VBA",
+    "Airtable", "Web Scraping", "Telegram Bots", "WhatsApp Bots", "Voice Assistants", "MLOps", "Recommendation Systems", "Predictive Analytics", "AI Consulting",
+  ],
+  "Data Analysis": [
+    "Data Analysis", "Excel", "Power BI", "SQL", "Python", "Tableau", "SPSS", "Stata", "R", "Data Visualization", "Statistics", "Statistical Analysis",
+    "Dashboards", "Google Sheets", "Looker Studio", "Data Science", "Data Cleaning", "Data Engineering", "Data Modeling", "Data Mining", "Data Warehousing", "ETL",
+    "Business Intelligence", "Pandas", "NumPy", "Jupyter Notebook", "MATLAB", "SAS", "EViews", "NVivo", "Qualitative Data Analysis", "Quantitative Research",
+    "Monitoring and Evaluation", "KoboToolbox", "ODK", "SurveyCTO", "Survey Design", "Impact Evaluation", "GIS", "ArcGIS", "QGIS", "Remote Sensing",
+    "Google Earth Engine", "Mapping", "BigQuery", "Snowflake", "Databricks", "Apache Spark", "Airflow", "dbt", "Power Query", "DAX", "A/B Testing",
+    "Google Analytics", "Epi Info", "Biostatistics", "Econometrics",
+  ],
+  "Education and Training": [
+    "Online Tutoring", "English Teaching", "Math Tutoring", "Amharic Teaching", "Physics Tutoring", "Chemistry Tutoring", "Biology Tutoring", "Programming Tutoring",
+    "Computer Training", "Curriculum Development", "Lesson Planning", "Instructional Design", "E-Learning Development", "Course Creation", "Online Course Design",
+    "Exam Preparation", "IELTS Preparation", "TOEFL Preparation", "SAT Preparation", "University Entrance Exam Preparation", "Moodle", "Google Classroom",
+    "Articulate Storyline", "Test Creation", "Educational Videos", "Workshop Facilitation", "Training Materials", "Corporate Training", "Career Coaching",
+    "Life Coaching", "Business Coaching", "Mentoring", "Scholarship Applications", "Language Teaching", "French Teaching", "Arabic Teaching", "Music Lessons",
+    "Fitness Coaching", "Nutrition Planning", "Accounting Tutoring", "Statistics Tutoring",
+  ],
+  "Research and Consultancy": [
+    "Research", "Market Research", "Academic Research", "Literature Review", "Data Collection", "Survey Design", "Business Consulting", "Management Consulting",
+    "Proposal Writing", "Grant Writing", "Report Writing", "Feasibility Studies", "Business Plans", "Policy Research", "Qualitative Research", "Quantitative Research",
+    "Monitoring and Evaluation", "Baseline Surveys", "Impact Assessment", "Environmental Impact Assessment", "Project Design", "Development Consulting",
+    "Agriculture Consulting", "Agribusiness", "Public Health", "Climate and Sustainability", "Gender and Social Inclusion", "Startup Consulting", "Strategy Consulting",
+    "IT Consulting", "HR Consulting", "Legal Consulting", "Contract Drafting", "Legal Research", "Company Registration", "Intellectual Property", "Export Consulting",
+    "Tourism Consulting", "Fact Checking", "Interviewing", "Focus Groups", "Zotero", "Mendeley", "Engineering Consulting", "Civil Engineering",
+    "Electrical Engineering", "Mechanical Engineering", "Quantity Surveying", "Patent Research",
+  ],
+  "Customer Support": [
+    "Customer Service", "Customer Support", "Live Chat Support", "Email Support", "Phone Support", "Call Center", "Technical Support", "IT Support", "Help Desk",
+    "Zendesk", "Freshdesk", "Intercom", "HubSpot", "Salesforce", "CRM Management", "Zoho CRM", "Order Processing", "Complaint Handling", "Customer Success",
+    "Customer Onboarding", "Community Management", "Content Moderation", "Telemarketing", "Cold Calling", "Sales", "Online Sales", "Inside Sales", "B2B Sales",
+    "Lead Generation", "Appointment Setting", "Amharic Customer Support", "Multilingual Support", "Social Media Support", "Ticketing Systems", "Chatbot Management",
+    "Knowledge Base Writing",
+  ],
+  "Other Professional Services": [
+    "Project Management", "Consulting", "Event Planning", "Travel Planning", "Voice Over", "Voice Acting", "Proofreading", "Online Research", "Product Sourcing",
+    "User Testing", "Website Testing", "Online Moderation", "Transcription", "Genealogy Research", "Real Estate", "Real Estate Marketing", "Tour Planning",
+    "Recipe Writing", "Podcast Hosting", "Gaming", "Game Testing", "Radio Presenting", "Online Communities", "Digital Archiving", "Library Services",
+    "Personal Styling", "Handicraft Design", "Volunteer Coordination", "Fundraising",
+  ],
+};
+
+/** Shown first when the person has not chosen a category yet. */
+export const POPULAR_SKILLS = [
+  "Graphic Design", "Video Editing", "WordPress", "Social Media Management", "Data Entry", "Translation", "Content Writing", "Digital Marketing",
+  "Excel", "Logo Design", "Canva", "SEO", "Virtual Assistance", "Data Analysis", "JavaScript", "Python", "React", "Flutter", "UI/UX Design",
+  "Accounting", "Customer Service", "Photo Editing", "Copywriting", "Power BI",
+];
+
+/** Other ways people write a skill. Typing one finds the real name. */
+export const SKILL_ALIASES: Record<string, string[]> = {
+  "JavaScript": ["js", "java script"], "TypeScript": ["ts"], "Python": ["py"], "React": ["reactjs"], "Vue.js": ["vue"], "Node.js": ["nodejs"], "Next.js": ["nextjs"],
+  "Go": ["golang"], "C#": ["csharp", "c sharp"], "C++": ["cpp"], "PostgreSQL": ["postgres"], "Kubernetes": ["k8s"], "AWS": ["amazon web services"],
+  "Google Cloud": ["gcp"], "WordPress": ["wp"], "SEO": ["search engine optimization"], "PPC Advertising": ["pay per click"], "Facebook Ads": ["fb ads", "meta ads"],
+  "UI/UX Design": ["uiux", "ux ui", "ui ux"], "Excel": ["microsoft excel", "ms excel", "spreadsheet"], "Premiere Pro": ["adobe premiere pro"], "Microsoft Word": ["ms word"], "Microsoft Office": ["ms office"],
+  "PowerPoint": ["ppt", "microsoft powerpoint"], "Machine Learning": ["ml"], "AI Automation": ["artificial intelligence"], "Natural Language Processing": ["nlp"],
+  "Large Language Models": ["llm"], "Retrieval-Augmented Generation": ["rag"], "Virtual Assistance": ["va", "virtual assistant"], "Human Resources": ["hr"],
+  "Afaan Oromo": ["oromiffa", "oromifa", "oromo"], "Tigrinya": ["tigrigna"], "Quality Assurance": ["qa"], "Monitoring and Evaluation": ["m&e"],
+  "Adobe Photoshop": ["ps"], "Social Media Management": ["smm"], "Customer Service": ["customer care"], "Bookkeeping": ["book keeping"], "Resume Writing": ["cv"],
+  "Augmented Reality": ["ar"], "Virtual Reality": ["vr"], "Website Development": ["web developer", "web development"], "Graphic Design": ["graphics designer"],
+  "Voice Over": ["voiceover"], "Research": ["researcher"], "GIS": ["geographic information system"], "Peachtree (Sage 50)": ["sage"], "X (Twitter) Management": ["twitter"],
+};
+
+export const ALL_SKILLS = [...new Set([...POPULAR_SKILLS, ...Object.values(SKILL_CATALOG).flat()])];

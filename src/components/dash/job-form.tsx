@@ -4,6 +4,7 @@ import { DateInput } from "@/components/date-input";
 import { api, ApiError } from "@/lib/client";
 import { useT } from "@/i18n/client";
 import { Alert, Field } from "@/components/ui";
+import { ChipsInput } from "@/components/onboarding/chips";
 
 export type JobInitial = {
   id?: string; status?: string; title?: string; description?: string; categoryId?: number; skills?: string[];
@@ -19,6 +20,7 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
   const [questions, setQuestions] = useState<string[]>(initial.screeningQuestions ?? []);
   const isDraft = !initial.id || initial.status === "draft";
   const [work, setWork] = useState(initial.workArrangement ?? "remote");
+  const [skills, setSkills] = useState<string[]>(initial.skills ?? []); const [cat, setCat] = useState(String(initial.categoryId ?? ""));
   const e = (k: string) => fe[k]?.[0];
 
   async function submit(form: HTMLFormElement, publish: boolean) {
@@ -50,10 +52,10 @@ export function JobForm({ categories, initial = {} }: { categories: { id: number
         <textarea id="description" name="description" defaultValue={initial.description} rows={10} className="input" required /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("jobForm.category")} htmlFor="categoryId" error={e("categoryId")} required>
-          <select id="categoryId" name="categoryId" defaultValue={initial.categoryId ?? ""} className="input" required>
+          <select id="categoryId" name="categoryId" value={cat} onChange={(ev) => setCat(ev.target.value)} className="input" required>
             <option value="" disabled>{t("jobForm.chooseCategory")}</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label={t("jobForm.skills")} htmlFor="skills" error={e("skills")} hint={t("jobForm.skillsHint")} required>
-          <input id="skills" name="skills" defaultValue={initial.skills?.join(", ")} className="input" required /></Field>
+        <ChipsInput name="skills" label={t("jobForm.skills")} values={skills} onChange={setSkills} max={15} suggestUrl={`/api/skills?category=${cat}`}
+          placeholder={t("jobWizard.skillsPlaceholder")} error={e("skills")} required />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={t("jobForm.projectType")} htmlFor="projectType" required>

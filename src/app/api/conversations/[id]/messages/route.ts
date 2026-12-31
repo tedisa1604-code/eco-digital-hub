@@ -1,9 +1,10 @@
-import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { loadConversation } from "@/lib/messaging";
 import { saveUpload } from "@/lib/storage";
 import { blockedBetween } from "@/lib/safety";
+import { PHONE_BLOCKED, completesPhone, containsPhone, phoneInFileName } from "@/lib/phone-guard";
 
 type Ctx = { params: Promise<{ id: string }> };
 const m = schema.messages;
@@ -37,6 +38,11 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   const hasFile = file instanceof File && file.size > 0;
   if (!text && !hasFile) throw new HttpError(422, "Write a message or attach a file");
   if (text.length > 5000) throw new HttpError(422, "Messages can be up to 5000 characters");
+  if (containsPhone(text) || (hasFile && phoneInFileName((file as File).name))) throw new HttpError(422, PHONE_BLOCKED);
+  // A number can also be sent in pieces, so look at it together with what this person just wrote.
+  const recent = await db.select({ body: m.body }).from(m)
+    .where(and(eq(m.conversationId, c.id), eq(m.senderId, user.id), gt(m.createdAt, new Date(Date.now() - 15 * 60_000)))).orderBy(desc(m.createdAt)).limit(10);
+  if (completesPhone(recent.map((r) => r.body).reverse(), text)) throw new HttpError(422, PHONE_BLOCKED);
   const stored = hasFile ? await saveUpload(file as File, `messages/${c.id}`) : null;
   const [msg] = await db.insert(m).values({ conversationId: c.id, senderId: user.id, body: text,
     attachmentKey: stored?.storageKey, attachmentName: stored?.fileName, attachmentMime: stored?.mimeType }).returning();

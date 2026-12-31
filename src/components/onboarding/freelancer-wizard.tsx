@@ -98,7 +98,7 @@ export function FreelancerWizard({ initial, categories, feePercent }: { initial:
     case "skills": return (
       <Shell step={3} title={t("onboarding.skillsTitle")} sub={t("onboarding.skillsSub")}
         onBack={back} onNext={next} nextDisabled={v.skills.length === 0}>
-        <ChipsInput label={t("onboarding.skillsLabel")} values={v.skills} onChange={(s) => set("skills", s)} max={15} suggestUrl="/api/skills" placeholder={t("onboarding.skillsPlaceholder")} />
+        <ChipsInput label={t("onboarding.skillsLabel")} values={v.skills} onChange={(s) => set("skills", s)} max={15} suggestUrl={`/api/skills?category=${v.categoryIds.join(",")}`} placeholder={t("onboarding.skillsPlaceholder")} />
       </Shell>);
     case "experience": return (
       <Shell step={4} title={t("onboarding.expTitle")} sub={t("onboarding.expSub")} onBack={back} onNext={next} nextLabel={v.experience ? t("common.next") : t("common.skip")}>

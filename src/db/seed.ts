@@ -3,6 +3,8 @@
 import { eq, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, pool, schema } from "./index";
+import { ALL_SKILLS } from "../lib/skills-catalog";
+import { slugify as skillSlug } from "../lib/slug";
 import { importPaymentAccounts } from "./payment-accounts-import";
 
 const CATEGORIES = [
@@ -10,13 +12,6 @@ const CATEGORIES = [
   "Social Media Management", "Content Writing", "Translation", "Video Editing", "Photography", "Data Entry",
   "Virtual Assistance", "Administrative Support", "Accounting and Finance", "AI and Automation", "Data Analysis",
   "Education and Training", "Research and Consultancy", "Customer Support", "Other Professional Services",
-];
-const SKILLS = [
-  "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "Django", "PHP", "Laravel", "WordPress",
-  "Flutter", "React Native", "Kotlin", "Swift", "Figma", "Adobe Photoshop", "Adobe Illustrator", "Branding",
-  "SEO", "Google Ads", "Facebook Ads", "Copywriting", "Technical Writing", "Amharic", "Afaan Oromo", "Tigrinya",
-  "English", "French", "Arabic", "Video Editing", "Premiere Pro", "Photography", "Excel", "Data Entry",
-  "QuickBooks", "Bookkeeping", "Machine Learning", "Power BI", "SQL", "Customer Service", "Research", "Project Management",
 ];
 export const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -35,7 +30,14 @@ async function main() {
   await db.insert(schema.categories)
     .values(CATEGORIES.map((name, i) => ({ name, slug: slugify(name), sortOrder: i })))
     .onConflictDoNothing();
-  await db.insert(schema.skills).values(SKILLS.map((name) => ({ name, slug: slugify(name) }))).onConflictDoNothing();
+  // Earlier seeds wrote "node-js" where the site looks for "node.js"; correct those rows, then add what is missing.
+  const have = await db.select().from(schema.skills);
+  const taken = new Set(have.map((s) => s.slug));
+  for (const s of have) {
+    const slug = skillSlug(s.name);
+    if (slug && slug !== s.slug && !taken.has(slug)) { await db.update(schema.skills).set({ slug }).where(eq(schema.skills.id, s.id)); taken.add(slug); }
+  }
+  await db.insert(schema.skills).values(ALL_SKILLS.map((name) => ({ name, slug: skillSlug(name) }))).onConflictDoNothing();
 
   const fees = await db.select().from(schema.platformFees);
   if (!fees.length) {

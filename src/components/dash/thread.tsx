@@ -1,10 +1,11 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { Alert } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { formatDateTime } from "@/i18n/dates";
 import { ReportButton } from "@/components/safety/report";
+import { containsPhone } from "@/lib/phone-guard";
 
 type Msg = { id: string; senderId: string; body: string; attachmentName: string | null; attachmentMime: string | null; hasAttachment: boolean; readAt: string | null; createdAt: string };
 
@@ -17,6 +18,8 @@ export function Thread({ conversationId, me, otherName, blocked = false }: { con
   const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
   const last = useRef<string | null>(null); const end = useRef<HTMLDivElement>(null); const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+
+  const phone = useMemo(() => containsPhone(text), [text]); // the server refuses these too
 
   const poll = useCallback(async () => {
     const q = last.current ? `?after=${encodeURIComponent(last.current)}` : "";
@@ -39,7 +42,7 @@ export function Thread({ conversationId, me, otherName, blocked = false }: { con
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const file = fileRef.current?.files?.[0];
-    if (!text.trim() && !file) return;
+    if (phone || (!text.trim() && !file)) return;
     const fd = new FormData(); fd.append("body", text); if (file) fd.append("file", file);
     setBusy(true); setErr(null);
     try {
@@ -70,7 +73,7 @@ export function Thread({ conversationId, me, otherName, blocked = false }: { con
       </div>
       {blocked ? <p className="border-t border-slate-200 p-4 text-center text-sm text-slate-600">{t("safety.blockedThread")}</p> :
       <form onSubmit={send} className="space-y-2 border-t border-slate-200 p-3">
-        {err && <Alert>{err}</Alert>}
+        {phone ? <Alert kind="warning">{t("messages.noPhone")}</Alert> : err && <Alert>{err}</Alert>}
         <div className="flex items-end gap-2">
           <label htmlFor="msg-body" className="sr-only">{t("messages.write")}</label>
           <textarea id="msg-body" rows={2} value={text} maxLength={5000} onChange={(e) => setText(e.target.value)} className="input resize-none"
@@ -79,7 +82,7 @@ export function Thread({ conversationId, me, otherName, blocked = false }: { con
             <span aria-hidden>📎</span><span className="sr-only">{t("messages.attach")}</span>
             <input ref={fileRef} type="file" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} />
           </label>
-          <button className="btn-primary shrink-0" disabled={busy}>{busy ? "…" : t("common.send")}</button>
+          <button className="btn-primary shrink-0" disabled={busy || phone}>{busy ? "…" : t("common.send")}</button>
         </div>
         {fileName && <p className="text-xs">{t("messages.attaching", { name: fileName })}</p>}
       </form>}

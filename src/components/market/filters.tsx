@@ -1,4 +1,5 @@
 import type { TFn } from "@/i18n/core";
+import { SkillInput } from "./skill-input";
 
 type Opt = { id: number; name: string };
 const EXP = ["entry", "intermediate", "expert"], DUR = ["lt_1_month", "1_3_months", "3_6_months", "gt_6_months"], TYPES = ["fixed", "hourly"];
@@ -25,7 +26,7 @@ export function JobFilters({ categories, q, t, idp = "f" }: { categories: Opt[];
           <input aria-label={t("jobs.minBudget")} name="minBudget" type="number" min="0" defaultValue={q.minBudget} placeholder={t("jobs.min")} className="input" />
           <input aria-label={t("jobs.maxBudget")} name="maxBudget" type="number" min="0" defaultValue={q.maxBudget} placeholder={t("jobs.max")} className="input" />
         </div></fieldset>
-      <div><label htmlFor={`${idp}-skill`} className="label">{t("talent.skill")}</label><input id={`${idp}-skill`} name="skill" defaultValue={q.skill} className="input" placeholder={t("talent.skillPlaceholder")} /></div>
+      <div><label htmlFor={`${idp}-skill`} className="label">{t("talent.skill")}</label><SkillInput id={`${idp}-skill`} defaultValue={q.skill} placeholder={t("talent.skillPlaceholder")} /></div>
       <div><label htmlFor={`${idp}-work`} className="label">{t("jobs.workWhere")}</label>
         <select id={`${idp}-work`} name="work" defaultValue={q.work ?? ""} className="input"><option value="">{t("jobs.any")}</option>
           {(["remote", "onsite", "hybrid"] as const).map((k) => <option key={k} value={k}>{t(`labels.work.${k}`)}</option>)}</select></div>
@@ -43,7 +44,7 @@ export function FreelancerFilters({ categories, q, t }: { categories: Opt[]; q: 
   return (
     <form action="/freelancers" className="card space-y-4 p-5" aria-label={t("talent.filtersLabel")}>
       <div><label htmlFor="t-q" className="label">{t("talent.search")}</label><input id="t-q" name="q" defaultValue={q.q} className="input" placeholder={t("talent.searchPlaceholder")} /></div>
-      <div><label htmlFor="t-skill" className="label">{t("talent.skill")}</label><input id="t-skill" name="skill" defaultValue={q.skill} className="input" placeholder={t("talent.skillPlaceholder")} /></div>
+      <div><label htmlFor="t-skill" className="label">{t("talent.skill")}</label><SkillInput id="t-skill" defaultValue={q.skill} placeholder={t("talent.skillPlaceholder")} /></div>
       <div><label htmlFor="t-cat" className="label">{t("jobs.category")}</label>
         <select id="t-cat" name="category" defaultValue={q.category ?? ""} className="input"><option value="">{t("jobs.allCategories")}</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
