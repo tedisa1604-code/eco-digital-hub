@@ -18,6 +18,8 @@ import { catName } from "@/i18n/categories";
 import { EarlyDays } from "@/components/market/early-days";
 import { JsonLd } from "@/components/json-ld";
 import { reviewVisibleSql } from "@/lib/reputation";
+import { latestServices } from "@/lib/services";
+import { ServiceCard } from "@/components/market/service-card";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,7 @@ export default async function Home() {
   // Featured freelancers are shown only to signed-in clients (and admins), not to visitors or freelancers.
   const viewer = await getCurrentUser();
   const showTalent = !!viewer && (viewer.roles.includes("client") || viewer.roles.includes("admin"));
-  const [categories, jobs, freelancers, reviews, fees] = await Promise.all([
+  const [categories, jobs, freelancers, reviews, fees, services] = await Promise.all([
     db.select({ id: schema.categories.id, name: schema.categories.name, slug: schema.categories.slug,
       openJobs: openJobsInCategorySql, talent: talentInCategorySql })
       .from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(schema.categories.sortOrder),
@@ -41,6 +43,7 @@ export default async function Home() {
       .where(and(gte(schema.reviews.rating, 5), reviewVisibleSql("reviews"), isNotNull(schema.reviews.comment)))
       .orderBy(desc(schema.reviews.createdAt)).limit(30),
     feeQuote(0),
+    latestServices(4),
   ]);
   // One review per person, and only once three different people have left one: two reviews from the same contract don't prove much.
   const stories = reviews.filter((r, i) => reviews.findIndex((x) => x.reviewerId === r.reviewerId) === i).slice(0, 3);
@@ -121,6 +124,11 @@ export default async function Home() {
           ) : <p className="mt-6">{t("home.noFreelancers")} <Link href="/register?role=freelancer" className="font-semibold text-brand">{t("home.createYours")}</Link>.</p>}
         </div>
       </section>}
+
+      {services.length > 0 && <section className="bg-white py-16" aria-labelledby="services-h"><div className="container-page">
+        <div className="flex items-end justify-between gap-4"><div><h2 id="services-h" className="text-2xl md:text-3xl">{t("services.title")}</h2><p className="mt-1">{t("services.lead")}</p></div>
+          <Link href="/services" className="shrink-0 text-sm font-semibold text-brand">{t("common.viewAll")}</Link></div>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{services.map((s) => <li key={s.id}><ServiceCard s={s} t={t} /></li>)}</ul></div></section>}
 
       {/* Latest jobs */}
       <section className="container-page py-16" aria-labelledby="jobs-h">

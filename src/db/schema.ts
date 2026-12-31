@@ -351,10 +351,29 @@ export const messages = pgTable("messages", {
 }, (t) => [index("messages_conv_idx").on(t.conversationId, t.createdAt)]);
 
 /* ---------- Contracts ---------- */
+/** Ready-made services: a freelancer offers fixed work at a fixed price, and an order becomes a normal contract offer. */
+export const services = pgTable("services", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  freelancerId: uuid("freelancer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  categoryId: integer("category_id").notNull().references(() => categories.id),
+  title: varchar("title", { length: 120 }).notNull(),
+  description: text("description").notNull(),
+  price: money("price").notNull(),
+  currency: currencyEnum("currency").notNull(),
+  deliveryDays: smallint("delivery_days").notNull(),
+  revisions: smallint("revisions").notNull().default(1),
+  isActive: boolean("is_active").notNull().default(true),
+  removedByAdmin: boolean("removed_by_admin").notNull().default(false),
+  ...ts,
+}, (t) => [index("services_fl_idx").on(t.freelancerId), index("services_cat_idx").on(t.categoryId, t.isActive),
+  check("services_price_chk", sql`${t.price} > 0`), check("services_days_chk", sql`${t.deliveryDays} between 1 and 365`)]);
+
 export const contracts = pgTable("contracts", {
   id: uuid("id").primaryKey().defaultRandom(),
   jobId: uuid("job_id").references(() => jobs.id, { onDelete: "set null" }),
   proposalId: uuid("proposal_id").references(() => proposals.id, { onDelete: "set null" }),
+  /** Set when the contract started as an order of a ready-made service. */
+  serviceId: uuid("service_id").references(() => services.id, { onDelete: "set null" }),
   clientId: uuid("client_id").notNull().references(() => users.id),
   freelancerId: uuid("freelancer_id").notNull().references(() => users.id),
   /** Agency contract: the owner signs; assignedTo is the team member doing the work. */
@@ -370,6 +389,8 @@ export const contracts = pgTable("contracts", {
   deliverables: text("deliverables"),
   terms: text("terms"),
   weeklyHourLimit: smallint("weekly_hour_limit"),
+  /** Rounds of changes included (service orders). */
+  revisions: smallint("revisions"),
   status: contractStatusEnum("status").notNull().default("pending_acceptance"),
   acceptedAt: timestamp("accepted_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
@@ -380,6 +401,8 @@ export const contracts = pgTable("contracts", {
 }, (t) => [
   index("contracts_client_idx").on(t.clientId, t.status), index("contracts_fl_idx").on(t.freelancerId, t.status),
   uniqueIndex("contracts_proposal_uq").on(t.proposalId),
+  // One unanswered order per client and service.
+  uniqueIndex("contracts_service_pending_uq").on(t.clientId, t.serviceId).where(sql`${t.status} = 'pending_acceptance'`),
   check("contracts_amount_chk", sql`${t.amount} > 0`),
 ]);
 

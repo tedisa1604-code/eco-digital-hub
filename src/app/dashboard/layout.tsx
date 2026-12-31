@@ -24,6 +24,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       { href: "/dashboard/client/jobs/new", label: t("dashNav.postJob"), hint: t("dashNav.postJobHint") },
       { href: "/dashboard/client/jobs", label: t("dashNav.yourJobs"), hint: t("dashNav.yourJobsHint") },
       { href: "/freelancers", label: t("dashNav.searchTalent"), hint: t("dashNav.searchTalentHint") },
+      { href: "/services", label: t("services.title"), hint: t("services.menuHint") },
       { href: "/dashboard/client/shortlist", label: t("dashNav.savedTalent") },
     ] },
     { label: t("dashNav.manageWork"), items: [
@@ -38,6 +39,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       { href: "/dashboard/freelancer/proposals", label: t("dashNav.proposals") },
       { href: `/freelancers/${user.id}`, label: t("dashNav.yourProfile"), hint: t("dashNav.yourProfileHint") },
       { href: "/dashboard/freelancer/portfolio", label: t("dashNav.portfolio") },
+      { href: "/dashboard/freelancer/services", label: t("services.yours"), hint: t("services.yoursHint") },
     ] },
     { label: t("dashNav.deliverWork"), items: [
       { href: "/dashboard/contracts", label: t("dashNav.activeContracts") },

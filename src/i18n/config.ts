@@ -9,7 +9,7 @@ export const LOCALE_SHORT: Record<Locale, string> = { ...LOCALE_NAMES, om: "Orom
 /** Languages whose translation is a first draft awaiting review by native speakers: shown with a Beta notice. */
 export const BETA_LOCALES: readonly Locale[] = ["aa"];
 /** Languages with menu labels too long for the one-line desktop menu; they always use the menu button. */
-export const LONG_NAV_LOCALES: readonly Locale[] = ["om", "aa", "so"];
+export const LONG_NAV_LOCALES: readonly Locale[] = ["om", "aa", "ar", "so"];
 /** Languages written right to left: the page gets dir="rtl". */
 export const RTL_LOCALES: readonly Locale[] = ["ar"];
 /** Languages that show dates in the Ethiopian calendar; the others use the Gregorian calendar. */

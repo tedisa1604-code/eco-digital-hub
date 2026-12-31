@@ -75,6 +75,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
           <div className="flex flex-wrap gap-2">
             {conversationId && role !== "admin" && <Link href={`/dashboard/messages/${conversationId}`} className="btn-secondary no-underline">{t("contracts.messages")}</Link>}
             {c.jobId && <Link href={`/jobs/${c.jobId}`} className="btn-secondary no-underline">{t("contracts.viewJob")}</Link>}
+            {c.serviceId && <Link href={`/services/${c.serviceId}`} className="btn-secondary no-underline">{t("services.view")}</Link>}
           </div>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
@@ -83,6 +84,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
           {c.paymentType === "hourly" && <div><dt className="text-slate-500">{t("contracts.approvedHours")}</dt><dd className="font-semibold text-navy">{t("contracts.hours", { n: approvedHours })} · {formatMoney(approvedHours * Number(c.amount), c.currency)}</dd></div>}
           <div><dt className="text-slate-500">{t("contracts.startDate")}</dt><dd className="font-semibold text-navy">{c.startDate ? formatDate(c.startDate, locale) : t("contracts.onAcceptance")}</dd></div>
           <div><dt className="text-slate-500">{t("contracts.deadline")}</dt><dd className="font-semibold text-navy">{c.deadline ? formatDate(c.deadline, locale) : t("contracts.noDeadline")}</dd></div>
+          {c.revisions != null && <div><dt className="text-slate-500">{t("services.revisionsLabel")}</dt><dd className="font-semibold text-navy">{c.revisions}</dd></div>}
         </dl>
         <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
           {([["client", client], ["freelancer", freelancer]] as const).map(([label, p]) => p && (

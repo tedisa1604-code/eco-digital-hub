@@ -104,6 +104,16 @@ export const jobSchema = z.object({
     { message: "The application deadline must be before the delivery date", path: ["applicationDeadline"] })
   .refine((j) => j.workArrangement === "remote" || (!!j.workCity && !!j.workCountry), { message: "Add the city and country where the work happens", path: ["workCity"] });
 
+export const serviceSchema = z.object({
+  title: trimmed(5, 120), description: trimmed(30, 5000), categoryId: z.coerce.number().int().positive(),
+  price: money, currency: z.enum(CURRENCIES), deliveryDays: z.coerce.number().int().min(1).max(365), revisions: z.coerce.number().int().min(0).max(20),
+});
+export const serviceOrderSchema = z.object({ brief: trimmed(20, 5000), price: money, currency: z.enum(CURRENCIES) });
+export const serviceQuerySchema = z.object({
+  q: z.string().trim().max(200).optional(), category: z.coerce.number().int().positive().optional(),
+  sort: z.enum(["newest", "price_low", "price_high"]).default("newest"), page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+
 export const jobStatusSchema = z.object({ status: z.enum(["open", "paused", "closed", "cancelled"]) });
 
 export const proposalSchema = z.object({

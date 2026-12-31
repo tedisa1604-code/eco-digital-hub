@@ -13,9 +13,9 @@ const langs = (url: string) => ({ languages: Object.fromEntries(LOCALES.map((l) 
 /** Public pages, open jobs, and freelancers who allow search engines. Private areas are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const b = base();
-  const statics = ["", "/jobs", "/freelancers", "/categories", "/how-it-works", "/pricing", "/about", "/contact", "/trust", "/app", "/agencies", "/legal", ...LEGAL_SLUGS.map((s) => `/legal/${s}`)]
+  const statics = ["", "/jobs", "/freelancers", "/services", "/categories", "/how-it-works", "/pricing", "/about", "/contact", "/trust", "/app", "/agencies", "/legal", ...LEGAL_SLUGS.map((s) => `/legal/${s}`)]
     .map((p) => ({ url: `${b}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6, alternates: langs(`${b}${p}`) }));
-  let jobs: MetadataRoute.Sitemap = [], people: MetadataRoute.Sitemap = [], agencies: MetadataRoute.Sitemap = [], cats: MetadataRoute.Sitemap = [];
+  let jobs: MetadataRoute.Sitemap = [], people: MetadataRoute.Sitemap = [], agencies: MetadataRoute.Sitemap = [], cats: MetadataRoute.Sitemap = [], offers: MetadataRoute.Sitemap = [];
   try {
     const j = schema.jobs, f = schema.freelancerProfiles, u = schema.users;
     jobs = (await db.select({ id: j.id, at: j.updatedAt }).from(j).where(and(eq(j.status, "open"), eq(j.removedByAdmin, false))).orderBy(desc(j.updatedAt)).limit(5000))
@@ -25,7 +25,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((r) => ({ url: `${b}/freelancers/${r.id}`, lastModified: r.at, changeFrequency: "weekly" as const, priority: 0.7 }));
     cats = (await db.select({ slug: schema.categories.slug }).from(schema.categories).where(eq(schema.categories.isActive, true)))
       .map((r) => ({ url: `${b}/categories/${r.slug}`, changeFrequency: "daily" as const, priority: 0.7, alternates: langs(`${b}/categories/${r.slug}`) }));
+    const s = schema.services;
+    offers = (await db.select({ id: s.id, at: s.updatedAt }).from(s).innerJoin(u, eq(u.id, s.freelancerId)).where(and(eq(s.isActive, true), eq(s.removedByAdmin, false), eq(u.status, "active"))).orderBy(desc(s.updatedAt)).limit(5000))
+      .map((r) => ({ url: `${b}/services/${r.id}`, lastModified: r.at, changeFrequency: "weekly" as const, priority: 0.7 }));
     agencies = (await listPublicAgencies()).map((r) => ({ url: `${b}/agencies/${r.id}`, changeFrequency: "weekly" as const, priority: 0.6 }));
   } catch { /* database unavailable: still serve the static part */ }
-  return [...statics, ...cats, ...jobs, ...people, ...agencies];
+  return [...statics, ...cats, ...jobs, ...people, ...offers, ...agencies];
 }

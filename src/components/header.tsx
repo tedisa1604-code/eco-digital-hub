@@ -14,10 +14,10 @@ export async function Header() {
   const [user, t] = await Promise.all([getCurrentUser(), getT()]);
   const dash = user ? (user.roles.includes("admin") ? "/admin" : "/dashboard") : null;
   const nav = [
-    { href: "/", label: t("nav.home") }, { href: "/freelancers", label: t("nav.findTalent") }, { href: "/jobs", label: t("nav.findWork") },
+    { href: "/", label: t("nav.home") }, { href: "/freelancers", label: t("nav.findTalent") }, { href: "/jobs", label: t("nav.findWork") }, { href: "/services", label: t("services.title") },
     { href: "/categories", label: t("nav.categories") }, { href: "/about", label: t("nav.about") }, { href: "/pricing", label: t("nav.pricing") }, { href: "/contact", label: t("nav.contact") },
   ];
-  // Oromo and Afar menu labels are longer than the header's 1280px width allows on one line, so they always use the menu button.
+  // Oromo, Afar, Somali and Arabic menu labels are longer than the header's 1280px width allows on one line, so they always use the menu button.
   const long = LONG_NAV_LOCALES.includes(await getLocale());
   const [show, hide, flex] = long ? ["hidden", "", "hidden"] : ["hidden xl:block", "xl:hidden", "hidden items-center gap-2 xl:flex"];
   return (
@@ -29,7 +29,8 @@ export async function Header() {
       <div className="container-page flex h-[72px] items-center justify-between gap-2 sm:gap-4">
         <Link href="/" aria-label={t("nav.homeAria")}><Logo /></Link>
         <nav aria-label={t("nav.main")} className={show}>
-          <NavLinks nav={nav} />
+          {/* About stays in the phone menu and the footer: with it, eight links don't fit at 1280px. */}
+          <NavLinks nav={nav.filter((n) => n.href !== "/about")} />
         </nav>
         <div className={flex}>
           <LanguageSelect compact />

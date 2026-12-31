@@ -32,6 +32,7 @@ export async function exportUserData(userId: string) {
     db.select({ createdAt: s.sessions.createdAt, ip: s.sessions.ip, userAgent: s.sessions.userAgent, expiresAt: s.sessions.expiresAt }).from(s.sessions).where(eq(s.sessions.userId, userId)),
   ]);
   return { exportedAt: new Date().toISOString(), account: u, roles, clientProfile: clientProfile[0] ?? null, freelancerProfile: freelancerProfile[0] ?? null,
+    services: await db.select().from(s.services).where(eq(s.services.freelancerId, userId)),
     portfolio, jobs, proposals, contracts, conversations: convs, messages: sent, reviewsWritten, reviewsReceived, payments, notifications, supportTickets: tickets, signedInDevices: sessions };
 }
 
@@ -60,6 +61,7 @@ export async function deleteAccount(userId: string) {
     await tx.update(s.jobs).set({ status: "closed" }).where(and(eq(s.jobs.clientId, userId), inArray(s.jobs.status, ["draft", "open", "paused"])));
     await tx.update(s.proposals).set({ status: "withdrawn" }).where(and(eq(s.proposals.freelancerId, userId), inArray(s.proposals.status, ["submitted", "viewed", "shortlisted", "interviewing"])));
     await tx.delete(s.portfolios).where(eq(s.portfolios.freelancerId, userId));
+    await tx.delete(s.services).where(eq(s.services.freelancerId, userId));
     await tx.delete(s.savedJobs).where(eq(s.savedJobs.userId, userId));
     await tx.delete(s.freelancerSkills).where(eq(s.freelancerSkills.userId, userId));
     await tx.delete(s.notifications).where(eq(s.notifications.userId, userId));

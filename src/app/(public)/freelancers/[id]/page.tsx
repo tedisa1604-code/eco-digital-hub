@@ -19,6 +19,8 @@ import { PortfolioMedia } from "@/components/market/portfolio-media";
 import { FramedAvatar } from "@/components/market/framed-avatar";
 import { JsonLd } from "@/components/json-ld";
 import { TrustBadges } from "@/components/trust-badges";
+import { servicesOf } from "@/lib/services";
+import { ServiceCard } from "@/components/market/service-card";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +40,7 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
   const f = await getFreelancer((await params).id);
   if (!f) notFound();
   const [viewer, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
-  const memberOf = await myAgency(f.user.id);
+  const [memberOf, services] = await Promise.all([myAgency(f.user.id), servicesOf(f.user.id)]);
   if (f.profile?.searchVisible !== false) await recordView("freelancer", f.user.id, f.user.id, viewer?.id ?? null);
   const isClient = !!viewer?.roles.includes("client");
   let shortlisted = false, jobs: { id: string; title: string }[] = [];
@@ -95,6 +97,8 @@ export default async function FreelancerPage({ params }: { params: Promise<{ id:
               <ul className="mt-2 space-y-1 text-sm">{[p.portfolioUrl, p.linkedinUrl, ...p.otherLinks].filter((x): x is string => !!x && /^https:\/\//.test(x)).map((l) => (
                 <li key={l}><a href={l} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-brand">{l.replace(/^https:\/\/(www\.)?/, "")} ↗</a></li>))}</ul></>}
           </div>
+          {services.length > 0 && <section aria-labelledby="sv-h"><h2 id="sv-h" className="mb-3 text-lg">{t("services.title")}</h2>
+            <ul className="grid gap-4 sm:grid-cols-2">{services.map((s) => <li key={s.id}><ServiceCard s={s} t={t} /></li>)}</ul></section>}
           <section className="card p-6" aria-labelledby="pf-h">
             <h2 id="pf-h" className="text-lg">{t("talent.portfolio")}</h2>
             {f.portfolio.length ? <ul className="mt-4 grid gap-4 sm:grid-cols-2">{f.portfolio.map((it) => (
