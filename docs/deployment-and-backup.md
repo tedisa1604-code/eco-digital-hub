@@ -50,6 +50,10 @@ Never commit `.env`, and never paste these values into issues, chats or document
 
 A fully guaranteed fix is a paid Render plan (about US$7/month) or an outside monitor such as UptimeRobot pinging `/api/health` every 5 minutes.
 
+### Database on Neon
+
+When `NEON_DATABASE_URL` is set, the site uses that database instead of `DATABASE_URL`. The first start copies everything over and checks it (`scripts/move-database.mjs`, which also explains how to go back). Neon's free plan has 1 GB and 100 compute hours a month, so the keep-awake visit uses `/api/ping`, which doesn't touch the database, and pauses from midnight to 6 am Ethiopian time (Render's free plan has 750 server hours a month for all sites in the workspace). Don't point outside monitors at `/api/health` every few minutes: it keeps the database running.
+
 ## 4. Backups
 
 There are three layers. Use at least the first two before launch.

@@ -1,3 +1,5 @@
+import { nightInEthiopia } from "./lib/night";
+
 /**
  * Error tracking: every unhandled server error is written to the logs as one JSON line tagged [server-error],
  * with the page or API path and a digest that matches the error shown to the user. Search Render's logs for "server-error".
@@ -10,7 +12,9 @@ export function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || !process.env.RENDER || process.env.KEEP_AWAKE === "off") return;
   const base = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL;
   if (!base) return;
-  const ping = () => fetch(`${base}/api/health`, { cache: "no-store", signal: AbortSignal.timeout(60_000) })
+  // /api/ping doesn't touch the database, so the database can rest between visitors (Neon's free plan has 100 hours of work a month).
+  // It pauses from midnight to 6 am in Ethiopia: Render's free plan has 750 server hours a month for all sites together.
+  const ping = () => nightInEthiopia() ? undefined : fetch(`${base}/api/ping`, { cache: "no-store", signal: AbortSignal.timeout(60_000) })
     .catch((e) => console.warn("[keep-awake]", (e as Error).message));
   setTimeout(ping, 60_000);
   setInterval(ping, 10 * 60_000).unref?.();

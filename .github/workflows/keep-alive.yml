@@ -4,7 +4,7 @@ name: Keep site awake
 # Note: GitHub may run scheduled jobs a few minutes late, and pauses them after 60 days with no commits to the repository.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/10 3-20 * * *"
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -13,4 +13,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Visit the health check
-        run: curl --fail --silent --show-error --retry 3 --retry-delay 20 --max-time 120 https://eco-digital-hub.onrender.com/api/health
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 20 --max-time 120 https://eco-digital-hub.onrender.com/api/ping

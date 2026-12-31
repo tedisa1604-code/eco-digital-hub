@@ -7,6 +7,8 @@ const NOINDEX = [...PROTECTED, "/verify-email", "/reset-password", "/forgot-pass
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+  // Render's own checks load "/" every few seconds. Answer them here, so they don't keep the database busy day and night.
+  if (pathname === "/" && req.headers.get("user-agent")?.startsWith("Render/")) return new NextResponse("ok");
   // Custom domain: once CANONICAL_HOST is set (e.g. ecodigitalhub.com), visits to the old *.onrender.com address
   // move permanently to it. API calls (webhooks, health checks) are never redirected.
   const canonical = process.env.CANONICAL_HOST?.trim().toLowerCase();
