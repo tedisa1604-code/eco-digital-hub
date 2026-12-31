@@ -1670,6 +1670,7 @@
     "Maximum budget must be at least the minimum": "Maximum budget must be at least the minimum",
     "Messages can be up to 5000 characters": "Messages can be up to 5000 characters",
     "For your safety, phone numbers can't be shared in messages. Please keep your chat and payments on Eco Digital Hub.": "For your safety, phone numbers can't be shared in messages. Please keep your chat and payments on Eco Digital Hub.",
+    "Phone numbers can't be shared here. Please remove the number and keep your contact on Eco Digital Hub.": "Phone numbers can't be shared here. Please remove the number and keep your contact on Eco Digital Hub.",
     "Milestone amounts must add up to the contract amount": "Milestone amounts must add up to the contract amount",
     "Missing origin": "Missing origin",
     "No file received": "No file received",

@@ -115,3 +115,4 @@ export function completesPhone(previous: string[], next: string) {
 }
 
 export const PHONE_BLOCKED = "For your safety, phone numbers can't be shared in messages. Please keep your chat and payments on Eco Digital Hub.";
+export const PHONE_BLOCKED_FORM = "Phone numbers can't be shared here. Please remove the number and keep your contact on Eco Digital Hub.";

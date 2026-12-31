@@ -58,7 +58,7 @@ export function JobWizard({ categories, welcome }: { categories: { id: number; n
         budgetMin: v.budgetMin || "0", screeningQuestions: v.screeningQuestions.map((q) => q.trim()).filter(Boolean), publish } });
       location.href = `/dashboard/client/jobs/${r.job.id}?posted=${publish ? 1 : 0}`;
     } catch (e) {
-      setError(e instanceof ApiError ? `${e.message}${e.fields ? " — " + Object.entries(e.fields).map(([k, m]) => `${k}: ${m[0]}`).join("; ") : ""}` : t("common.networkError"));
+      setError(e instanceof ApiError ? `${e.message}${e.fields ? " — " + Object.entries(e.fields).map(([k, m]) => (m[0] === e.message ? k : `${k}: ${m[0]}`)).join("; ") : ""}` : t("common.networkError"));
       setBusy(false);
     }
   }

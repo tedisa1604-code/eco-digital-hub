@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { handler, body, ok, requireUser, HttpError } from "@/lib/api";
 import { proposalEditSchema, clientProposalActionSchema } from "@/lib/validators";
 import { audit, notify } from "@/lib/audit";
+import { assertNoPhone } from "@/lib/no-phone";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -37,6 +38,7 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
     if (!["submitted", "viewed"].includes(p.status) || job.status !== "open")
       throw new HttpError(409, "This proposal can no longer be edited");
     const input = await body(req, proposalEditSchema);
+    await assertNoPhone({ coverLetter: input.coverLetter, answers: input.answers });
     const changes = {
       ...(input.coverLetter ? { coverLetter: input.coverLetter } : {}),
       ...(input.bidAmount ? { bidAmount: input.bidAmount.toFixed(2) } : {}),

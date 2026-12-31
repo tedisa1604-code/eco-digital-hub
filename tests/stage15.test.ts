@@ -72,3 +72,40 @@ describe("Phone numbers in messages", () => {
     expect((await send(fl.a, "0911223344")).data.error).toMatch(/ስልክ ቁጥር/);
   });
 });
+
+describe("Phone numbers in jobs, invitations and proposals", () => {
+  const NUM = "Please call me on 0911 22 33 44 about this";
+  let categoryId: number, jobId: string;
+  const job = (o = {}) => ({ title: "Design a cafe menu", description: "We need a two page menu, budget 15,000 ETB, ready by 2027-01-31.", categoryId, skills: ["Menu Design"], projectType: "fixed",
+    budgetMin: 1000, budgetMax: 15000, currency: "ETB", experienceLevel: "entry", duration: "lt_1_month", publish: true, freelancersNeeded: 1, screeningQuestions: ["Which tools do you use?"], ...o });
+  const letter = "I have designed menus for 12 cafes since 2020 and can start on 2027-01-05. ";
+  beforeAll(async () => { categoryId = (await pool.query("select id from categories where slug='graphic-design'")).rows[0].id; });
+
+  it("refuses them in new, edited and drafted jobs, marking the field", async () => {
+    const bad = await client.a.post("/api/jobs", job({ description: `${NUM}, we need a two page menu.` }));
+    expect(bad.status).toBe(422); expect(bad.data.error).toContain("Phone numbers can't be shared here"); expect(Object.keys(bad.data.details)).toEqual(["description"]);
+    for (const o of [{ title: "Menu 0911223344" }, { screeningQuestions: [NUM] }, { skills: ["0911223344"] }, { publish: false, description: `${NUM}, we need a two page menu.` }]) expect((await client.a.post("/api/jobs", job(o))).status).toBe(422);
+    const ok = await client.a.post("/api/jobs", job()); expect(ok.status).toBe(201); jobId = ok.data.job.id;
+    expect((await client.a.patch(`/api/jobs/${jobId}`, job({ title: "Menu +251911223344" }))).status).toBe(422);
+    expect((await client.a.patch(`/api/jobs/${jobId}`, job({ title: "Design a cafe menu now" }))).status).toBe(200);
+  });
+  it("refuses to publish an old draft that has one, and files named after one", async () => {
+    const d = await client.a.post("/api/jobs", job({ publish: false })); expect(d.status).toBe(201);
+    await pool.query("update jobs set description=$2 where id=$1", [d.data.job.id, NUM]);
+    expect((await client.a.post(`/api/jobs/${d.data.job.id}/status`, { status: "open" })).status).toBe(422);
+    const f = new FormData(); f.set("file", new Blob([Buffer.from("%PDF-1.4\n%x\n")], { type: "application/pdf" }), "0911223344.pdf");
+    expect((await client.a.req("POST", `/api/jobs/${jobId}/attachments`, f)).status).toBe(422);
+  });
+  it("refuses them in invitations, and a clean one still goes out", async () => {
+    expect((await client.a.post(`/api/jobs/${jobId}/invite`, { freelancerId: fl.id, message: NUM })).status).toBe(422);
+    expect((await client.a.post(`/api/jobs/${jobId}/invite`, { freelancerId: fl.id, message: "Your work fits this job." })).status).toBe(201);
+  });
+  it("refuses them in proposals, answers and edits", async () => {
+    const p = (o = {}) => ({ coverLetter: letter, bidAmount: 9000, deliveryDays: 14, answers: ["Figma and Illustrator"], portfolioIds: [], ...o });
+    expect((await fl.a.post(`/api/jobs/${jobId}/proposals`, p({ coverLetter: letter + NUM }))).status).toBe(422);
+    expect((await fl.a.post(`/api/jobs/${jobId}/proposals`, p({ answers: ["+251 911 223 344"] }))).status).toBe(422);
+    const ok = await fl.a.post(`/api/jobs/${jobId}/proposals`, p()); expect(ok.status).toBe(201);
+    expect((await fl.a.patch(`/api/proposals/${ok.data.proposal.id}`, { coverLetter: letter + NUM })).status).toBe(422);
+    expect((await fl.a.patch(`/api/proposals/${ok.data.proposal.id}`, { coverLetter: letter + "Thank you." })).status).toBe(200);
+  });
+});

@@ -4,6 +4,7 @@ import { jobSchema, jobQuerySchema } from "@/lib/validators";
 import { searchJobs } from "@/lib/jobs";
 import { resolveSkillIds } from "@/lib/skills";
 import { audit } from "@/lib/audit";
+import { assertNoPhone } from "@/lib/no-phone";
 import { eq, and } from "drizzle-orm";
 import { queueJobAlerts } from "@/lib/job-alerts";
 
@@ -16,6 +17,7 @@ export const POST = handler(async (req) => {
   const user = await requireUser({ roles: ["client"] });
   await limit(`jobpost:${user.id}`, 20, 86400);
   const input = await body(req, jobSchema);
+  await assertNoPhone({ title: input.title, description: input.description, skills: input.skills, screeningQuestions: input.screeningQuestions, workCity: input.workCity, workCountry: input.workCountry });
   // Unverified clients may save drafts; publishing needs a verified email.
   if (input.publish && !user.emailVerified) throw new HttpError(403, "Please verify your email address before publishing. You can save this job as a draft for now.");
   const [cat] = await db.select().from(schema.categories).where(and(eq(schema.categories.id, input.categoryId), eq(schema.categories.isActive, true)));

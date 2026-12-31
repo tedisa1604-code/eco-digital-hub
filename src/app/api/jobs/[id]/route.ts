@@ -6,6 +6,7 @@ import { jobSchema } from "@/lib/validators";
 import { getJob } from "@/lib/jobs";
 import { resolveSkillIds } from "@/lib/skills";
 import { audit } from "@/lib/audit";
+import { assertNoPhone } from "@/lib/no-phone";
 import { deleteStored } from "@/lib/storage";
 import { queueJobAlerts } from "@/lib/job-alerts";
 
@@ -28,6 +29,7 @@ export const PATCH = handler<Ctx>(async (req, { params }) => {
   const job = await ownedJob((await params).id, user.id);
   if (["closed", "completed", "cancelled", "in_progress"].includes(job.status)) throw new HttpError(409, "Closed jobs can't be edited");
   const input = await body(req, jobSchema);
+  await assertNoPhone({ title: input.title, description: input.description, skills: input.skills, screeningQuestions: input.screeningQuestions, workCity: input.workCity, workCountry: input.workCountry });
   const publishNow = input.publish && job.status === "draft";
   await db.transaction(async (tx) => {
     await tx.update(schema.jobs).set({

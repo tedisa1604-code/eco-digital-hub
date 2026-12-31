@@ -1670,6 +1670,7 @@
     "Maximum budget must be at least the minimum": "ከፍተኛው በጀት ቢያንስ ከዝቅተኛው ጋር እኩል መሆን አለበት",
     "Messages can be up to 5000 characters": "መልዕክቶች እስከ 5000 ፊደላት ሊሆኑ ይችላሉ",
     "For your safety, phone numbers can't be shared in messages. Please keep your chat and payments on Eco Digital Hub.": "ለደህንነትዎ ሲባል በመልዕክት ውስጥ ስልክ ቁጥር መላክ አይቻልም። እባክዎ ውይይትዎንና ክፍያዎን በEco Digital Hub ላይ ያድርጉ።",
+    "Phone numbers can't be shared here. Please remove the number and keep your contact on Eco Digital Hub.": "እዚህ ስልክ ቁጥር ማጋራት አይቻልም። እባክዎ ቁጥሩን ያጥፉና ግንኙነትዎን በEco Digital Hub ላይ ያድርጉ።",
     "Milestone amounts must add up to the contract amount": "የደረጃዎቹ መጠኖች ድምር ከውሉ መጠን ጋር እኩል መሆን አለበት",
     "Missing origin": "የጥያቄው ምንጭ አልታወቀም",
     "No file received": "ምንም ፋይል አልደረሰም",

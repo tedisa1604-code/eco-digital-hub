@@ -5,6 +5,7 @@ import { handler, body, ok, requireUser, limit, HttpError } from "@/lib/api";
 import { proposalSchema } from "@/lib/validators";
 import { getJob, applicationsClosed } from "@/lib/jobs";
 import { audit, notify } from "@/lib/audit";
+import { assertNoPhone } from "@/lib/no-phone";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -33,6 +34,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   if (!data || data.job.status !== "open" || data.job.removedByAdmin) throw new HttpError(409, "This job isn't accepting proposals");
   if (applicationsClosed(data.job.applicationDeadline)) throw new HttpError(409, "Applications for this job have closed");
   const input = await body(req, proposalSchema);
+  await assertNoPhone({ coverLetter: input.coverLetter, answers: input.answers });
   const qs = data.job.screeningQuestions;
   if (qs.length && (input.answers.length < qs.length || input.answers.slice(0, qs.length).some((a) => !a.trim())))
     throw new HttpError(422, "Please answer all screening questions");

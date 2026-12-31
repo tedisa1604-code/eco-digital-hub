@@ -2,6 +2,7 @@ import { and, eq, count } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { handler, ok, requireUser, limit, HttpError, readForm } from "@/lib/api";
 import { saveUpload, deleteStored } from "@/lib/storage";
+import { PHONE_BLOCKED_FORM, phoneInFileName } from "@/lib/phone-guard";
 
 type Ctx = { params: Promise<{ id: string }> };
 async function owned(id: string, uid: string) {
@@ -18,6 +19,7 @@ export const POST = handler<Ctx>(async (req, { params }) => {
   if (n >= 5) throw new HttpError(400, "Up to 5 attachments per job");
   const file = (await readForm(req)).get("file");
   if (!(file instanceof File)) throw new HttpError(400, "No file received");
+  if (phoneInFileName(file.name)) throw new HttpError(422, PHONE_BLOCKED_FORM);
   const stored = await saveUpload(file, `jobs/${job.id}`);
   const [row] = await db.insert(schema.jobAttachments).values({ jobId: job.id, ...stored }).returning();
   return ok({ attachment: { id: row.id, fileName: row.fileName, sizeBytes: row.sizeBytes } }, 201);
