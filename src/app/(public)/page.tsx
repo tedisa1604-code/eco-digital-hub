@@ -63,26 +63,26 @@ export default async function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div aria-hidden className="absolute -start-24 -top-24 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
-        {/* Illustration (source: docs/art/hero-ethiopia.svg): habesha dress, coffee set, mesob, Aksum and the Tigray mountains. Fills the right half on large screens, sits under the text on small ones. */}
+        {/* Illustration (source: docs/art/hero-ethiopia.svg): habesha dress, coffee set, mesob, Aksum and the Tigray mountains. Fills the right half on large screens, comes right after the heading on small ones. */}
         {/* In right-to-left languages it sits on the left, not mirrored (so the laptop logo reads correctly), and fades into the navy toward the text. */}
-        <div className="absolute inset-y-0 right-0 hidden w-[51%] xl:block rtl:left-0 rtl:right-auto rtl:w-[50%]">
+        <div className="absolute inset-y-0 right-0 hidden w-[51%] lg:block rtl:left-0 rtl:right-auto rtl:w-[50%]">
           <Image src="/images/hero-ethiopia.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="51vw" className="object-cover object-left rtl:object-[30%_center]" />
           <div aria-hidden className="absolute inset-y-0 right-0 hidden w-48 bg-gradient-to-l from-navy to-transparent rtl:block" />
         </div>
-        <div className="container-page relative pb-16 pt-10 md:pt-14 xl:pb-20">
-          <div className="max-w-2xl xl:max-w-[620px]">
-            <h1 className="text-4xl font-bold leading-[1.08] text-white md:text-6xl xl:text-[3.4rem]">
+        <div className="container-page relative pb-16 pt-10 md:pt-14 lg:pb-20">
+          <div className="max-w-2xl lg:max-w-[450px] xl:max-w-[620px]">
+            <h1 className="text-4xl font-bold leading-[1.08] text-white md:text-6xl lg:text-[2.75rem] xl:text-[3.4rem]">
               {titleA}<span className="text-[#2DD4BF]">{t("home.heroHighlight")}</span>{titleB}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-100 md:text-xl xl:max-w-[520px]">{t("home.heroSubtitle2")}</p>
+            <div className="relative mt-6 aspect-[16/10] overflow-hidden rounded-2xl lg:hidden">
+              <Image src="/images/hero-ethiopia.webp" alt={t("home.heroPhotoAlt")} fill priority sizes="(min-width: 1024px) 1px, 100vw" className="object-cover" />
+            </div>
             <div className="xl:max-w-[520px]"><RoleSearch signedIn={!!viewer} /></div>
             {/* Facts about the platform, not usage numbers we don't have yet. */}
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-200">
               {[t("early.free"), t("home.trust2Title"), t("home.why2Title"), t("home.trust3Title")].map((x) => <li key={x}>{x}</li>)}
             </ul>
-          </div>
-          <div className="relative mx-auto mt-10 aspect-[892/649] max-w-2xl overflow-hidden rounded-2xl xl:hidden">
-            <Image src="/images/hero-ethiopia.webp" alt="" fill sizes="100vw" className="object-cover" />
           </div>
         </div>
         <svg aria-hidden viewBox="0 0 1440 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full text-canvas md:h-14"><path d="M0 40C240 10 480 0 720 22s480 34 720 8V60H0Z" fill="currentColor" /></svg>
