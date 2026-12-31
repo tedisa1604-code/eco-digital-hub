@@ -2,7 +2,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { api, ApiError } from "@/lib/client";
+import { api, ApiError, assertSamePassword } from "@/lib/client";
 import { countryOptions } from "@/lib/countries";
 import { Alert } from "@/components/ui";
 import { useT } from "@/i18n/client";
@@ -182,6 +182,7 @@ export function RegisterForm() {
       <form className="mx-auto max-w-xl space-y-4" noValidate onSubmit={(e: FormEvent<HTMLFormElement>) => {
         e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         s.run(async () => {
+          assertSamePassword(f.password, f.confirmPassword, t("auth.passwordMismatch"));
           await api("/api/auth/register", { body: {
             role, fullName: `${f.firstName ?? ""} ${f.lastName ?? ""}`.trim(), email: f.email, password: f.password, country: f.country,
             acceptTerms: f.acceptTerms === "on", marketingConsent: f.marketingConsent === "on",
@@ -203,6 +204,9 @@ export function RegisterForm() {
         <div><label htmlFor="password" className="label">{t("auth.password")}</label>
           <PasswordInput id="password" name="password" autoComplete="new-password" placeholder={t("auth.passwordPlaceholder")} describedBy="pw-hint" />
           <p id="pw-hint" className={err("password") ? "field-error" : "mt-1 text-xs text-slate-500"}>{err("password") ?? t("auth.passwordHint")}</p></div>
+        <div><label htmlFor="confirmPassword" className="label">{t("auth.confirmPassword")}</label>
+          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder={t("auth.confirmPassword")} describedBy={err("confirmPassword") ? "cpw-error" : undefined} />
+          {err("confirmPassword") && <p id="cpw-error" className="field-error">{err("confirmPassword")}</p>}</div>
         <div><label htmlFor="country" className="label">{t("auth.country")}</label>
           <select id="country" name="country" defaultValue="Ethiopia" className="input h-12">{countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select></div>
         <label className="flex items-start gap-3 pt-2 text-sm"><input type="checkbox" name="marketingConsent" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
@@ -246,11 +250,14 @@ export function ResetForm() {
     <AuthCard title={t("auth.newPasswordTitle")}>
       {!token ? <Alert>{t("auth.missingResetToken")}</Alert>
         : done ? <Alert kind="success">{t("auth.passwordChanged")} <Link href="/login" className="font-semibold underline">{t("common.logIn")}</Link></Alert> : (
-        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.currentTarget)); s.run(async () => { await api("/api/auth/reset-password", { body: { token, password: v.password } }); setDone(true); }); }}>
+        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>; s.run(async () => { assertSamePassword(v.password, v.confirmPassword, t("auth.passwordMismatch")); await api("/api/auth/reset-password", { body: { token, password: v.password } }); setDone(true); }); }}>
           {s.error && <Alert>{s.error}</Alert>}
           <label htmlFor="password" className="sr-only">{t("auth.newPasswordPlaceholder")}</label>
           <PasswordInput id="password" name="password" autoComplete="new-password" placeholder={t("auth.newPasswordPlaceholder")} describedBy="rp-hint" />
           <p id="rp-hint" className={s.fields.password ? "field-error" : "text-xs text-slate-500"}>{s.fields.password?.[0] ?? t("auth.signsOutEverywhere")}</p>
+          <label htmlFor="confirmPassword" className="sr-only">{t("auth.confirmPassword")}</label>
+          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder={t("auth.confirmPassword")} describedBy={s.fields.confirmPassword ? "rcp-error" : undefined} />
+          {s.fields.confirmPassword && <p id="rcp-error" className="field-error">{s.fields.confirmPassword[0]}</p>}
           <button className="btn-primary h-12 w-full" disabled={s.busy}>{s.busy ? t("common.saving") : t("auth.setNewPassword")}</button>
         </form>)}
     </AuthCard>

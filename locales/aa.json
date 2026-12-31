@@ -313,6 +313,8 @@
     "workEmail": "Taamah imeyl",
     "passwordPlaceholder": "Paaswoord (10 qangara hinnay mango)",
     "passwordHint": "Kaxxa kee qunxa qangara, kee dagoomuk inki lakqo hay.",
+    "confirmPassword": "Paaswoord asmatis",
+    "passwordMismatch": "Namma paaswoord inki gide maaki. Namma sanduukul inki paaswoord uktub.",
     "country": "Baaxo",
     "marketing": "Maqaane taama geyah catoh le imeyl ii rub.",
     "termsPrefix": "Oho, aaxige kee oggola",

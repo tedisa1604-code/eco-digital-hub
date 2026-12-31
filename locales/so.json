@@ -313,6 +313,8 @@
     "workEmail": "Iimaylka shaqada",
     "passwordPlaceholder": "Furaha sirta (10 xaraf ama ka badan)",
     "passwordHint": "Isticmaal xarfo waaweyn iyo kuwo yaryar iyo ugu yaraan hal tiro.",
+    "confirmPassword": "Xaqiiji furaha sirta",
+    "passwordMismatch": "Labada furaha sirta isma laha. Fadlan isku furaha sirta ah ku qor labada sanduuq.",
     "country": "Dalka",
     "marketing": "Ii soo dir iimaylo waxtar leh si aan u helo shaqo faa'iido leh iyo fursado.",
     "termsPrefix": "Haa, waan fahmay oo waan ogolaaday",

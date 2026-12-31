@@ -313,6 +313,8 @@
     "workEmail": "Teessoo imeelii hojii",
     "passwordPlaceholder": "Jecha icciitii (qubee 10 ykn isaa ol)",
     "passwordHint": "Qubee gurguddaa fi xixiqqaa, akkasumas yoo xiqqaate lakkoofsa tokko fayyadami.",
+    "confirmPassword": "Jecha icciitii mirkaneessi",
+    "passwordMismatch": "Jechoonni icciitii lamaan wal hin fakkaatan. Maaloo sanduuqa lamaan keessatti jecha icciitii tokko barreessi.",
     "country": "Biyya",
     "marketing": "Hojii bu'a qabeessaa fi carraa hojii argachuuf imeelii gargaaru naaf ergi.",
     "termsPrefix": "Eeyyee, nan hubadha, nan walii gala",

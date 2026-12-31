@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { DateInput } from "@/components/date-input";
-import { api, ApiError } from "@/lib/client";
+import { api, ApiError, assertSamePassword } from "@/lib/client";
 import { useT } from "@/i18n/client";
 import { LanguageSelect } from "@/components/language-select";
 import { Alert, Avatar, Field } from "@/components/ui";
@@ -167,11 +167,13 @@ export function ChangePasswordForm() {
   const f = useForm();
   return (
     <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); const v = vals(e); const form = e.currentTarget;
-      f.run(async () => { await api("/api/auth/change-password", { body: v }); form.reset(); }, t("security.changed")); }}>
+      f.run(async () => { const { confirmPassword, ...body } = v; assertSamePassword(v.newPassword, confirmPassword, t("auth.passwordMismatch")); await api("/api/auth/change-password", { body }); form.reset(); }, t("security.changed")); }}>
       {f.msg && <Alert kind={f.msg.kind}>{f.msg.text}</Alert>}
       <Field label={t("security.current")} htmlFor="currentPassword" required><input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" className="input" required /></Field>
       <Field label={t("security.new")} htmlFor="newPassword" error={f.fe.newPassword?.[0]} hint={t("security.newHint")} required>
         <input id="newPassword" name="newPassword" type="password" autoComplete="new-password" className="input" required /></Field>
+      <Field label={t("auth.confirmPassword")} htmlFor="confirmPassword" error={f.fe.confirmPassword?.[0]} required>
+        <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" className="input" required /></Field>
       <button className="btn-primary" disabled={f.busy}>{f.busy ? t("common.saving") : t("security.change")}</button>
     </form>
   );

@@ -313,6 +313,8 @@
     "workEmail": "Work email address",
     "passwordPlaceholder": "Password (10 or more characters)",
     "passwordHint": "Use upper and lower case letters and at least one number.",
+    "confirmPassword": "Confirm password",
+    "passwordMismatch": "The two passwords don't match. Please type the same password in both boxes.",
     "country": "Country",
     "marketing": "Send me helpful emails to find rewarding work and job leads.",
     "termsPrefix": "Yes, I understand and agree to the",
