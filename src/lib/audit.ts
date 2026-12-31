@@ -13,9 +13,9 @@ export async function audit(actorId: string | null, action: string, entityType?:
 }
 
 /** A translatable piece of text: [key, vars]. Var values written as "$t:some.key" are translated too (e.g. status labels);
- *  "$d:2026-12-21" is shown as a date in the recipient's calendar. */
+ *  "$d:2026-12-21" is shown as a date in the recipient's calendar; "$list:key.a,key.b" becomes one translated line per key. */
 export type Msg = [string, Vars?];
-export type NotifyContent = { title: Msg; body?: Msg; raw?: string | null };
+export type NotifyContent = { title: Msg; body?: Msg; raw?: string | null; /** Email button text; "Open" when left out. */ cta?: Msg };
 
 /**
  * In-app notification (and email when SMTP is configured), written in the *recipient's* preferred language.
@@ -28,7 +28,8 @@ export async function notify(userId: string, type: string, content: NotifyConten
   const locale = u.lang ?? DEFAULT_LOCALE;
   const t = tFor(locale);
   const render = ([key, vars]: Msg) => t(key, vars && Object.fromEntries(Object.entries(vars).map(([k, v]) =>
-    [k, typeof v === "string" && v.startsWith("$t:") ? t(v.slice(3)) : typeof v === "string" && v.startsWith("$d:") ? formatDate(v.slice(3), locale) : v])));
+    [k, typeof v === "string" && v.startsWith("$t:") ? t(v.slice(3)) : typeof v === "string" && v.startsWith("$d:") ? formatDate(v.slice(3), locale)
+      : typeof v === "string" && v.startsWith("$list:") ? v.slice(6).split(",").map((x) => `• ${t(x)}`).join("\n") : v])));
   const title = render(content.title);
   const body = [content.body ? render(content.body) : null, content.raw?.trim() || null].filter(Boolean).join("\n") || null;
   await db.insert(schema.notifications).values({ userId, type, title, body, link });
@@ -36,7 +37,7 @@ export async function notify(userId: string, type: string, content: NotifyConten
   if (!u.deleted) pushToUser(userId, { title, body, url: link ?? "/dashboard/notifications", tag: type }).catch((e) => console.error("[notify] push failed", e));
   // Activity emails go only to confirmed addresses whose owner wants them and that haven't bounced or complained.
   if (email && u.verified && u.wants && !u.suppressed && !u.deleted)
-    await sendEmail(u.email, title, body ?? title, link ? { label: t("notif.openCta"), url: appUrl(link) } : undefined,
+    await sendEmail(u.email, title, body ?? title, link ? { label: content.cta ? render(content.cta) : t("notif.openCta"), url: appUrl(link) } : undefined,
       { unsubscribe: { url: unsubscribeUrl(userId), text: t("email.unsubscribe") } })
       .catch((e) => console.error("[notify] email failed", e));
 }

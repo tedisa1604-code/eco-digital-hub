@@ -70,6 +70,9 @@ export const users = pgTable("users", {
   emailSuppressedReason: varchar("email_suppressed_reason", { length: 40 }),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  /** How many "finish your profile" reminders were sent (at most 2) and when the last one went out. */
+  profileReminders: smallint("profile_reminders").notNull().default(0),
+  profileRemindedAt: timestamp("profile_reminded_at", { withTimezone: true }),
   /** Personal invite code (created on first use) and who invited this person, if anyone. */
   /** Two-factor sign-in (authenticator app). Secrets are encrypted with a key derived from SESSION_SECRET; recovery codes are hashed. */
   totpSecret: text("totp_secret"),

@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "Waldhabdeewwan hunda waliigaltee, sababa fi haala isaanii waliin."
   },
   "notif": {
+    "profile1Title": "Maamiltoonni akka isin argataniif piroofaayila keessan xumuraa",
+    "profile1Body": "Akkam {name}, maamiltoonni osoo hin qacarin dura piroofaayila keessan ilaalu. Kan keessan ammallee kan hafu:\n{missing}\nDaqiiqaa 5 qofa fudhata.",
+    "profile2Title": "Piroofaayilli keessan ammallee hin xumuramne",
+    "profile2Body": "Akkam {name}, kun yaadachiisa keenya isa dhumaati. Maamiltoonni waan hojjettan akka arganiif kanneen dabalaa:\n{missing}\nGargaarsa barbaadduu? support@ecodigitalhub.com irratti barreessaa.",
+    "profileCta": "Piroofaayila koo xumuri",
     "openCta": "Eco Digital Hub bani",
     "accountReactivatedTitle": "Akkaawuntiin kee irra deebi'ee hojiirra jira",
     "emailVerifiedTitle": "Imeeliin kee mirkanaa'eera",

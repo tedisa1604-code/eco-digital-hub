@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "ሁሉም አለመግባባቶች ከውላቸው፣ ከምክንያታቸው እና ከሁኔታቸው ጋር።"
   },
   "notif": {
+    "profile1Title": "ደንበኞች እንዲያገኙዎት ፕሮፋይልዎን ያጠናቅቁ",
+    "profile1Body": "ሰላም {name}፣ ደንበኞች ከመቅጠራቸው በፊት ፕሮፋይልዎን ያያሉ። የእርስዎ ገና የሚጎድለው፦\n{missing}\n5 ደቂቃ ያህል ብቻ ይወስዳል።",
+    "profile2Title": "ፕሮፋይልዎ ገና አልተጠናቀቀም",
+    "profile2Body": "ሰላም {name}፣ ይህ የመጨረሻ ማስታወሻችን ነው። ደንበኞች የሚሠሩትን እንዲያዩ እነዚህን ያክሉ፦\n{missing}\nእርዳታ ይፈልጋሉ? ወደ support@ecodigitalhub.com ይጻፉ።",
+    "profileCta": "ፕሮፋይሌን ላጠናቅቅ",
     "openCta": "Eco Digital Hubን ክፈት",
     "accountReactivatedTitle": "መለያዎ እንደገና ሥራ ጀምሯል",
     "emailVerifiedTitle": "ኢሜይልዎ ተረጋግጧል",

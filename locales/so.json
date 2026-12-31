@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "Dhammaan murannada oo leh heshiiska, sababta iyo xaaladda."
   },
   "notif": {
+    "profile1Title": "Dhammaystir borofaylkaaga si macaamiishu kuu helaan",
+    "profile1Body": "Salaan {name}, macaamiishu waxay eegaan borofaylkaaga ka hor intaanay shaqaalayn. Kaagu weli wuxuu u baahan yahay:\n{missing}\nWaxay qaadanaysaa qiyaastii 5 daqiiqo.",
+    "profile2Title": "Borofaylkaagu weli ma dhammaystirna",
+    "profile2Body": "Salaan {name}, kani waa xusuusintii ugu dambaysay. Ku dar kuwan si macaamiishu u arkaan waxa aad qabato:\n{missing}\nCaawimaad ma u baahan tahay? U qor support@ecodigitalhub.com.",
+    "profileCta": "Dhammaystir borofaylkayga",
     "openCta": "Fur Eco Digital Hub",
     "accountReactivatedTitle": "Akoonkaagu mar kale wuu shaqeynayaa",
     "emailVerifiedTitle": "Iimaylkaaga waa la xaqiijiyay",

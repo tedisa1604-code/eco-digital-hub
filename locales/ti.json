@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "ኩሎም ዘይምርድዳኣት ምስ ውዕሎም፣ ምኽንያቶምን ኩነታቶምን።"
   },
   "notif": {
+    "profile1Title": "ዓማዊል ክረኽቡኹም ፕሮፋይልኩም ዛዝሙ",
+    "profile1Body": "ሰላም {name}፣ ዓማዊል ቅድሚ ምቝጻሮም ፕሮፋይልኩም ይርእዩ። ናትኩም ገና ዝጎድሎ፦\n{missing}\n5 ደቓይቕ ዝኣክል ጥራይ ይወስድ።",
+    "profile2Title": "ፕሮፋይልኩም ገና ኣይተዛዘመን",
+    "profile2Body": "ሰላም {name}፣ እዚ ናይ መወዳእታ መዘኻኸሪና እዩ። ዓማዊል እትሰርሕዎ ክርእዩ እዞም ወስኹ፦\n{missing}\nሓገዝ ትደልዩ? ናብ support@ecodigitalhub.com ጽሓፉ።",
+    "profileCta": "ፕሮፋይለይ ክዛዝም",
     "openCta": "Eco Digital Hub ክፈት",
     "accountReactivatedTitle": "ሕሳብኩም እንደገና ንጡፍ ኮይኑ",
     "emailVerifiedTitle": "ኢመይልኩም ተረጋጊጹ",

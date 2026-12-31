@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "جميع النزاعات مع العقد والسبب والحالة."
   },
   "notif": {
+    "profile1Title": "أكمل ملفك الشخصي ليجدك العملاء",
+    "profile1Body": "مرحبًا {name}، ينظر العملاء إلى ملفك قبل التوظيف. ما زال ينقصه:\n{missing}\nيستغرق ذلك نحو 5 دقائق.",
+    "profile2Title": "ملفك الشخصي لم يكتمل بعد",
+    "profile2Body": "مرحبًا {name}، هذا تذكيرنا الأخير. أضف ما يلي ليرى العملاء ما تجيده:\n{missing}\nتحتاج مساعدة؟ راسلنا على support@ecodigitalhub.com.",
+    "profileCta": "إكمال ملفي",
     "openCta": "افتح Eco Digital Hub",
     "accountReactivatedTitle": "حسابك نشط مرة أخرى",
     "emailVerifiedTitle": "تم توثيق بريدك الإلكتروني",

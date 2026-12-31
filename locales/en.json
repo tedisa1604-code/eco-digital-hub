@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "All disputes with their contract, reason and status."
   },
   "notif": {
+    "profile1Title": "Finish your profile so clients can find you",
+    "profile1Body": "Hi {name}, clients look at your profile before they hire. Yours still needs:\n{missing}\nIt takes about 5 minutes.",
+    "profile2Title": "Your profile is still not finished",
+    "profile2Body": "Hi {name}, this is our last reminder. Add these so clients can see what you do:\n{missing}\nNeed help? Write to support@ecodigitalhub.com.",
+    "profileCta": "Finish my profile",
     "openCta": "Open Eco Digital Hub",
     "accountReactivatedTitle": "Your account is active again",
     "emailVerifiedTitle": "Your email is verified",

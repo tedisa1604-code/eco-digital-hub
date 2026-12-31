@@ -1563,6 +1563,11 @@
     "reportDisputesBody": "Kittaal inkih kontiraat, sabab kee haal lih."
   },
   "notif": {
+    "profile1Title": "Maamiila koo geytamkeh ku profaayil gaba kalis",
+    "profile1Body": "Salaam {name}, maamiila taama acuk naharal ku profaayil wagtah. Away raqta:\n{missing}\n5 daqiiqa dibuk beyta.",
+    "profile2Title": "Ku profaayil away gaba makalinna",
+    "profile2Body": "Salaam {name}, tah ni ellecaboh kassiisi. Maamiila ku taama tablemkeh tahim osis:\n{missing}\nCato faxxaa? support@ecodigitalhub.com fanah uktub.",
+    "profileCta": "Yi profaayil gaba kalisey",
     "openCta": "Eco Digital Hub fak",
     "accountReactivatedTitle": "Ku akawunti qusbah taamal tan",
     "emailVerifiedTitle": "Ku imeyl diggoyteh",
