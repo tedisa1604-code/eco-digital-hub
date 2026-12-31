@@ -72,7 +72,10 @@ describe("Payment wording", () => {
 describe("Home page", () => {
   it("offers the hire/work choice and counts freelancers per category like the directory does", async () => {
     const html = (await get("/")).replace(/<!-- -->/g, "");
-    expect(html).toContain('aria-pressed="true"'); expect(html).toContain("I want to work");
+    const hero = html.slice(html.indexOf("<h1"), html.indexOf("hero-q"));
+    // Visitors go straight to the matching sign-up form; members keep the search switch.
+    expect(hero).toContain('href="/register?role=client"'); expect(hero).toContain('href="/register?role=freelancer"'); expect(hero).toContain('href="/login"');
+    expect(hero).not.toContain("aria-pressed"); expect(String((await client.a.get("/")).data)).toContain('aria-pressed="true"');
     const n = count(await get(`/freelancers?category=${categoryId}`), "freelancer");
     expect(n).toBeGreaterThan(0);
     const card = html.slice(html.indexOf(`/freelancers?category=${categoryId}"`)).slice(0, 2500);

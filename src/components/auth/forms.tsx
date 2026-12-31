@@ -152,7 +152,7 @@ export function RegisterForm() {
   const s = useSubmit();
   const r = useSearchParams().get("role");
   const [role, setRole] = useState<"client" | "freelancer" | null>(r === "freelancer" || r === "client" ? r : null);
-  const [step, setStep] = useState<"role" | "details">("role");
+  const [step, setStep] = useState<"role" | "details">(role ? "details" : "role"); // a link that says who they are skips the question
   const { locale } = useT();
   const countries = useMemo(() => countryOptions(locale === "en" ? "en" : locale), [locale]);
   const err = (k: string) => s.fields[k]?.[0];
@@ -190,6 +190,7 @@ export function RegisterForm() {
           window.location.href = role === "client" ? "/dashboard/client/jobs/new?welcome=1" : "/onboarding/freelancer";
         });
       }}>
+        <p className="text-center text-sm">{t("auth.haveAccount")} <Link href="/login" className="font-semibold text-brand">{t("auth.logInLink")}</Link></p>
         {s.error && <Alert>{s.error}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label htmlFor="firstName" className="label">{t("auth.firstName")}</label><input id="firstName" name="firstName" autoComplete="given-name" required className="input h-12" /></div>
@@ -211,7 +212,6 @@ export function RegisterForm() {
         {err("acceptTerms") && <p className="field-error">{err("acceptTerms")}</p>}
         <div className="flex flex-col items-center gap-4 pt-4">
           <button className="btn-primary h-12 w-full max-w-xs" disabled={s.busy}>{s.busy ? t("auth.creating") : t("auth.createMine")}</button>
-          <p className="text-sm">{t("auth.haveAccount")} <Link href="/login" className="font-semibold text-brand">{t("auth.logInLink")}</Link></p>
           <button type="button" className="text-sm text-slate-600 underline" onClick={() => setStep("role")}>
             {role === "client" ? t("auth.switchToFreelancer") : t("auth.switchToClient")}</button>
         </div>

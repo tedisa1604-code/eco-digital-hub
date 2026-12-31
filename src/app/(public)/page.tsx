@@ -75,7 +75,7 @@ export default async function Home() {
               {titleA}<span className="text-[#2DD4BF]">{t("home.heroHighlight")}</span>{titleB}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-100 md:text-xl xl:max-w-[520px]">{t("home.heroSubtitle2")}</p>
-            <div className="xl:max-w-[520px]"><RoleSearch /></div>
+            <div className="xl:max-w-[520px]"><RoleSearch signedIn={!!viewer} /></div>
             {/* Facts about the platform, not usage numbers we don't have yet. */}
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-200">
               {[t("early.free"), t("home.trust2Title"), t("home.why2Title"), t("home.trust3Title")].map((x) => <li key={x}>{x}</li>)}
