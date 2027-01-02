@@ -41,7 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
       ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
       ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}) } } : {}),
     applicationName: "Eco Digital Hub",
-    appleWebApp: { capable: true, title: "Eco Hub", statusBarStyle: "black-translucent" },
+    // "default" keeps the iPhone clock and battery above the page; "black-translucent" would draw them over our white header.
+    appleWebApp: { capable: true, title: "Eco Hub", statusBarStyle: "default" },
     icons: { apple: "/icons/apple-touch-icon.png" },
   };
 }

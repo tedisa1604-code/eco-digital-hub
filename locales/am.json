@@ -2129,7 +2129,9 @@
     "manualHint": "በአንድሮይድ ይህን ገጽ በChrome ይክፈቱ፣ ⋮ ምናሌውን ይንኩ፣ ከዚያ \"Install app\" ወይም \"Add to Home screen\" ይምረጡ።",
     "offlineTitle": "ከመስመር ውጭ ነዎት",
     "offlineBody": "የኢንተርኔት ግንኙነትዎን ያረጋግጡ። መልእክቶችዎ እና ሥራዎ ደህና ናቸው፤ ሲመለሱ እዚህ ያገኟቸዋል።",
-    "retry": "እንደገና ሞክር"
+    "retry": "እንደገና ሞክር",
+    "iosHint": "በiPhone ይህን ገጽ በSafari ይክፈቱ፣ Share ይንኩ፣ ከዚያ \"Add to Home Screen\" ይምረጡ።",
+    "iosHow": "እንዴት እንደሆነ ይመልከቱ"
   },
   "pushPrefs": {
     "title": "በዚህ ስልክ ላይ ማሳወቂያዎች",
@@ -2137,14 +2139,15 @@
     "hint": "በማንኛውም ጊዜ ማጥፋት ይችላሉ። እያንዳንዱ ስልክ ወይም አሳሽ ለየብቻ ይዘጋጃል።",
     "unsupported": "ይህ አሳሽ ማሳወቂያ ማሳየት አይችልም። በአንድሮይድ Chrome ወይም የተጫነውን መተግበሪያ ይጠቀሙ።",
     "denied": "ለዚህ ጣቢያ ማሳወቂያዎች ታግደዋል። በአሳሽዎ የጣቢያ ቅንብሮች ውስጥ ይፍቀዱ፣ ከዚያ ይመለሱ።",
-    "failed": "ማሳወቂያዎችን ማብራት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+    "failed": "ማሳወቂያዎችን ማብራት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "iosHint": "በiPhone ማሳወቂያዎች የሚሠሩት በተጫነው መተግበሪያ ውስጥ ብቻ ነው። በSafari Share ይንኩ፣ \"Add to Home Screen\" ይምረጡ፣ ከዚያ Eco Hubን ከመነሻ ማያ ገጽዎ ይክፈቱ።"
   },
   "push": {
     "welcomeTitle": "ማሳወቂያዎች በርተዋል",
     "welcomeBody": "ለመልእክቶች፣ ለሐሳቦች፣ ለክፍያዎች እና ለሚስማሙ ሥራዎች ማሳወቂያዎችን እዚህ ያገኛሉ።"
   },
   "appPage": {
-    "badge": "የአንድሮይድ መተግበሪያ",
+    "badge": "የአንድሮይድ እና የiPhone መተግበሪያ",
     "title": "Eco Digital Hub በስልክዎ",
     "lead": "ሥራ ለማግኘት፣ ባለሙያ ለመቅጠር፣ መልእክቶችን ለመመለስ እና ክፍያ ለመቀበል መተግበሪያውን ይጫኑ — በቀጥታ ከመነሻ ማያ ገጽዎ።",
     "perkIcon": "ሙሉ ማያ ገጽ የሚከፈት የመተግበሪያ ምልክት በመነሻ ማያ ገጽዎ",
@@ -2155,7 +2158,13 @@
     "step1": "ecodigitalhub.com ን በChrome ይክፈቱ።",
     "step2": "በማሳወቂያው ላይ \"ጫን\" ይንኩ፣ ወይም ⋮ ምናሌ → \"Install app\"።",
     "step3": "Eco Digital Hubን ከመነሻ ማያ ገጽዎ ይክፈቱና ይግቡ።",
-    "playSoon": "በቅርቡ በGoogle Play ላይ።"
+    "playSoon": "በቅርቡ በGoogle Play ላይ።",
+    "iosStepsTitle": "በiPhone እንዴት እንደሚጫን",
+    "iosStep1": "ecodigitalhub.com ን በSafari ይክፈቱ፤ በFacebook ወይም በTelegram ውስጥ አይደለም።",
+    "iosStep2": "Share (ወደ ላይ የሚያመለክት ቀስት ያለበት ካሬ) ይንኩ። ካልታየዎት መጀመሪያ ••• ይንኩ።",
+    "iosStep3": "\"Add to Home Screen\" ይምረጡ፣ ከዚያ \"Add\" ይንኩ።",
+    "iosStep4": "Eco Hubን ከመነሻ ማያ ገጽዎ ይክፈቱና ይግቡ።",
+    "iosNote": "ለማሳወቂያዎች iOS 16.4 ወይም ከዚያ በላይ ያስፈልጋል። በተጫነው መተግበሪያ ውስጥ ከማሳወቂያዎች ገጽ ያብሯቸው።"
   },
   "views": {
     "jobTitle": "የዚህ ሥራ እይታዎች",

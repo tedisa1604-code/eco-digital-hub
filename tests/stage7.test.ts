@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer, type Server } from "node:https";
 import { createECDH, randomBytes } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
-import { Agent, pool, registerVerified, run } from "./helpers";
+import { Agent, BASE, pool, registerVerified, run } from "./helpers";
 
 describe("Installable app", () => {
   it("serves a valid manifest with installable icons and shortcuts", async () => {
@@ -32,6 +32,16 @@ describe("Installable app", () => {
     const home = await new Agent().get("/");
     expect(home.data).toContain('rel="manifest"'); expect(home.data).toContain("apple-touch-icon");
     expect(home.data).toContain('href="/app"');
+  });
+  it("gives iPhone visitors their own install steps first, and keeps the iPhone status bar clear of the page", async () => {
+    const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+    const order = (html: string) => html.indexOf("How to install on iPhone</h2>") - html.indexOf("How to install on Android</h2>");
+    const iphone = await fetch(`${BASE}/app`, { headers: { "user-agent": ua } }).then((r) => r.text());
+    const other = (await new Agent().get("/app")).data as string;
+    for (const html of [iphone, other]) { expect(html).toContain("How to install on iPhone</h2>"); expect(html).toContain("How to install on Android</h2>"); }
+    expect(order(iphone)).toBeLessThan(0);
+    expect(order(other)).toBeGreaterThan(0);
+    expect(iphone).toContain('name="apple-mobile-web-app-status-bar-style" content="default"');
   });
 });
 

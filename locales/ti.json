@@ -2129,7 +2129,9 @@
     "manualHint": "ኣብ ኣንድሮይድ ነዚ ገጽ ብChrome ክፈቱ፣ ⋮ ዝርዝር ጠውቑ፣ ድሕሪኡ \"Install app\" ወይ \"Add to Home screen\" ምረጹ።",
     "offlineTitle": "ካብ መስመር ወጻኢ ኢኹም",
     "offlineBody": "ናይ ኢንተርነት ርክብኩም ኣረጋግጹ። መልእኽትታትኩምን ስራሕኩምን ውሑስ እዩ፤ ምስ ተመለስኩም ኣብዚ ክትረኽብዎ ኢኹም።",
-    "retry": "እንደገና ፈትን"
+    "retry": "እንደገና ፈትን",
+    "iosHint": "ኣብ iPhone ነዚ ገጽ ብSafari ክፈቱ፣ Share ጠውቑ፣ ድሕሪኡ \"Add to Home Screen\" ምረጹ።",
+    "iosHow": "ከመይ ከም ዝኾነ ርኣዩ"
   },
   "pushPrefs": {
     "title": "ኣብዚ ተሌፎን መፍለጢታት",
@@ -2137,14 +2139,15 @@
     "hint": "ኣብ ዝኾነ እዋን ከተጥፍእዎ ትኽእሉ ኢኹም። ነፍሲ ወከፍ ተሌፎን ወይ መርበብ ብፍሉይ ይዳሎ።",
     "unsupported": "እዚ መርበብ መፍለጢ ከርኢ ኣይክእልን። ኣብ ኣንድሮይድ Chrome ወይ ዝኣተወ ኣፕሊኬሽን ተጠቐሙ።",
     "denied": "ንዚ መርበብ መፍለጢታት ተኸልኪሉ ኣሎ። ኣብ ናይ መርበብኩም ቅጥዕታት ፍቐዱ፣ ድሕሪኡ ተመለሱ።",
-    "failed": "መፍለጢታት ምውላዕ ኣይተኻእለን። በጃኹም እንደገና ፈትኑ።"
+    "failed": "መፍለጢታት ምውላዕ ኣይተኻእለን። በጃኹም እንደገና ፈትኑ።",
+    "iosHint": "ኣብ iPhone መፍለጢታት ዝሰርሑ ኣብቲ ዝኣተወ ኣፕሊኬሽን ጥራይ እዩ። ኣብ Safari Share ጠውቑ፣ \"Add to Home Screen\" ምረጹ፣ ድሕሪኡ Eco Hub ካብ መበገሲ ስክሪንኩም ክፈቱ።"
   },
   "push": {
     "welcomeTitle": "መፍለጢታት ተወሊዖም",
     "welcomeBody": "ንመልእኽትታት፣ ሓሳባት፣ ክፍሊታትን ዝሰማምዑ ስራሓትን መፍለጢታት ኣብዚ ክትረኽቡ ኢኹም።"
   },
   "appPage": {
-    "badge": "ናይ ኣንድሮይድ ኣፕሊኬሽን",
+    "badge": "ናይ ኣንድሮይድን iPhoneን ኣፕሊኬሽን",
     "title": "Eco Digital Hub ኣብ ተሌፎንኩም",
     "lead": "ስራሕ ንምርካብ፣ ክኢላ ንምቝጻር፣ ንመልእኽትታት ንምምላስን ክፍሊት ንምቕባልን ኣፕሊኬሽን ኣእትዉ — ብቐጥታ ካብ መበገሲ ስክሪንኩም።",
     "perkIcon": "ምሉእ ስክሪን ዝኽፈት ምልክት ኣፕሊኬሽን ኣብ መበገሲ ስክሪንኩም",
@@ -2155,7 +2158,13 @@
     "step1": "ecodigitalhub.com ብChrome ክፈቱ።",
     "step2": "ኣብቲ መፍለጢ \"ኣእቱ\" ጠውቑ፣ ወይ ⋮ ዝርዝር → \"Install app\"።",
     "step3": "Eco Digital Hub ካብ መበገሲ ስክሪንኩም ክፈቱን እተዉን።",
-    "playSoon": "ቀልጢፉ ኣብ Google Play።"
+    "playSoon": "ቀልጢፉ ኣብ Google Play።",
+    "iosStepsTitle": "ኣብ iPhone ከመይ ከም እተእትዉ",
+    "iosStep1": "ecodigitalhub.com ብSafari ክፈቱ፤ ኣብ ውሽጢ Facebook ወይ Telegram ኣይኮነን።",
+    "iosStep2": "Share (ንላዕሊ ዘመልክት ምልክት ዘለዎ ትርብዒት) ጠውቑ። እንተዘይረኣኹምዎ መጀመርታ ••• ጠውቑ።",
+    "iosStep3": "\"Add to Home Screen\" ምረጹ፣ ድሕሪኡ \"Add\" ጠውቑ።",
+    "iosStep4": "Eco Hub ካብ መበገሲ ስክሪንኩም ክፈቱን እተዉን።",
+    "iosNote": "ንመፍለጢታት iOS 16.4 ወይ ልዕሊኡ የድሊ። ኣብቲ ዝኣተወ ኣፕሊኬሽን ካብ ገጽ መፍለጢታት ወልዕዎም።"
   },
   "views": {
     "jobTitle": "ርእይቶታት ናይዚ ስራሕ",

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** Web app manifest: makes the site installable as "Eco Digital Hub" on Android (and the basis of the Play Store app). */
+/** Web app manifest: makes the site installable as "Eco Digital Hub" on Android and iPhone (and the basis of the Play Store app). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",

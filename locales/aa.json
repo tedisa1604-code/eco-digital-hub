@@ -2129,7 +2129,9 @@
     "manualHint": "Android ‑il, ah garab Chrome ‑il fak, ⋮ meenu tuq, tohuk lakal \"Install app\" hinnay \"Add to Home screen\".",
     "offlineTitle": "Interneet mali",
     "offlineBody": "Ku interneet xiqsiyya ubul. Ku farmo kee taama nagayal tan, interneet gacek kaa tan.",
-    "retry": "Qusbah yaabbit"
+    "retry": "Qusbah yaabbit",
+    "iosHint": "iPhone ‑il, ah garab Safari ‑il fak, Share tuq, tohuk lakal \"Add to Home Screen\".",
+    "iosHow": "Mannal kinnim ubul"
   },
   "pushPrefs": {
     "title": "Ah silkil ixxima",
@@ -2137,14 +2139,15 @@
     "hint": "Ayyi wakti alissuk duddah. Silki hinnay brawzar inkih baxa-baxat gitimta.",
     "unsupported": "Ah brawzar ixxima uyduuruk maduddumta. Android ‑il Chrome hinnay inistoolime appi taamal hay.",
     "denied": "Ah weebsaytih ixxima kalimeh. Ku brawzarih weebsayti gital oggol, tohuk lakal gacit.",
-    "failed": "Ixxima faksuk madudduminno. Qusbah yaabbit."
+    "failed": "Ixxima faksuk madudduminno. Qusbah yaabbit.",
+    "iosHint": "iPhone ‑il ixxima inistoolime appi addal dibuk taamitta. Safari ‑il Share tuq, tohuk lakal \"Add to Home Screen\", Eco Hub ku silkih qarih garabak fak."
   },
   "push": {
     "welcomeTitle": "Ixxima fakimeh",
     "welcomeBody": "Farmo, poroppoozaal, kaffalti kee massoyta taamah ixxima kaa beyta."
   },
   "appPage": {
-    "badge": "Android appi",
+    "badge": "Android kee iPhone appi",
     "title": "Eco Digital Hub ku silkil",
     "lead": "Taama geyah, taamitta qacarah, farmo gacsah kee kaffalimah — ku silkih qarih garabak appi inistool.",
     "perkIcon": "Ku silkih qarih garabal inkih garab fakta appih astaa",
@@ -2155,7 +2158,13 @@
     "step1": "ecodigitalhub.com Chrome ‑il fak.",
     "step2": "Baanaril \"Install\" tuq, hinnay ⋮ meenu → \"Install app\".",
     "step3": "Ku silkih qarih garabak Eco Digital Hub fak kee cul.",
-    "playSoon": "Sissikat Google Play ‑il yamaatah."
+    "playSoon": "Sissikat Google Play ‑il yamaatah.",
+    "iosStepsTitle": "iPhone ‑il aaxigeh inistoolimta",
+    "iosStep1": "ecodigitalhub.com Safari ‑il fak, Facebook hinnay Telegram addal hinna.",
+    "iosStep2": "Share tuq (amol yascassee aroo le murabbaq). Ubule waytek, naharal ••• tuq.",
+    "iosStep3": "\"Add to Home Screen\" dooritay, tohuk lakal \"Add\" tuq.",
+    "iosStep4": "Eco Hub ku silkih qarih garabak fak kee cul.",
+    "iosNote": "Ixximah iOS 16.4 hinnay tohuk qusba faxximta. Inistoolime appi addal Ixxima garabak fak."
   },
   "views": {
     "jobTitle": "Ah taamah ubulla",

@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n/client";
 
@@ -29,7 +31,9 @@ export function PwaSetup() {
 function useInstall() {
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
-  const standalone = typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true);
+  // Read after the first render, so the page matches what the server sent.
+  const [standalone, setStandalone] = useState(false);
+  useEffect(() => { setStandalone(window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true); }, []);
   return {
     canInstall: !!deferred && !standalone,
     standalone,
@@ -43,13 +47,22 @@ function useInstall() {
   };
 }
 
+/** iPhone and iPad have no install prompt: people add the app themselves from Safari's Share menu. (iPads report themselves as a Mac.) */
+function useIos() {
+  const [ios, setIos] = useState(false);
+  useEffect(() => { setIos(/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)); }, []);
+  return ios;
+}
+
 /** Small bar at the bottom of phone screens offering to install the app. Hidden once installed or dismissed. */
 function InstallBanner() {
   const { t } = useT();
-  const { canInstall, install } = useInstall();
+  const { canInstall, standalone, install } = useInstall();
+  const iosHelp = useIos() && !standalone;
+  const path = usePathname();
   const [hidden, setHidden] = useState(true);
   useEffect(() => { setHidden(store(DISMISS_KEY) === "1"); }, []);
-  if (!canInstall || hidden) return null;
+  if (hidden || !(canInstall || (iosHelp && path !== "/app"))) return null;
   return (
     <div role="dialog" aria-label={t("pwa.bannerTitle")} className="edh-install fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl bg-navy p-3 text-white shadow-2xl md:inset-x-auto md:end-4 md:w-96">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,7 +71,9 @@ function InstallBanner() {
         <p className="text-sm font-semibold">{t("pwa.bannerTitle")}</p>
         <p className="text-xs text-slate-200">{t("pwa.bannerBody")}</p>
       </div>
-      <button type="button" className="btn-gold shrink-0 px-3 py-1.5 text-sm" onClick={() => install()}>{t("pwa.install")}</button>
+      {canInstall
+        ? <button type="button" className="btn-gold shrink-0 px-3 py-1.5 text-sm" onClick={() => install()}>{t("pwa.install")}</button>
+        : <Link href="/app" className="btn-gold shrink-0 px-3 py-1.5 text-sm">{t("pwa.iosHow")}</Link>}
       <button type="button" aria-label={t("pwa.notNow")} className="shrink-0 rounded-full p-1 text-slate-300 hover:text-white"
         onClick={() => { store(DISMISS_KEY, "1"); setHidden(true); }}>✕</button>
     </div>
@@ -69,10 +84,11 @@ function InstallBanner() {
 export function InstallButton() {
   const { t } = useT();
   const { canInstall, standalone, install } = useInstall();
+  const ios = useIos();
   const [done, setDone] = useState(false);
   if (standalone || done) return <p className="rounded-xl bg-brand-light p-4 font-medium text-brand-dark">✓ {t("pwa.installed")}</p>;
   if (canInstall) return <button type="button" className="btn-primary px-6 text-base" onClick={async () => setDone(await install())}>{t("pwa.installNow")}</button>;
-  return <p className="rounded-xl bg-canvas p-4 text-sm">{t("pwa.manualHint")}</p>;
+  return <p className="rounded-xl bg-canvas p-4 text-sm">{t(ios ? "pwa.iosHint" : "pwa.manualHint")}</p>;
 }
 
 function b64ToBytes(b64: string) {
@@ -83,6 +99,7 @@ function b64ToBytes(b64: string) {
 /** "Notifications on this phone" switch for the notifications page. */
 export function PushPrefs() {
   const { t } = useT();
+  const ios = useIos();
   const [state, setState] = useState<"loading" | "unsupported" | "denied" | "off" | "on">("loading");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -128,7 +145,7 @@ export function PushPrefs() {
   return (
     <section className="card mb-6 space-y-2 p-5" aria-labelledby="pp-h">
       <h2 id="pp-h" className="text-lg">{t("pushPrefs.title")}</h2>
-      {state === "unsupported" ? <p className="text-sm">{t("pushPrefs.unsupported")}</p>
+      {state === "unsupported" ? <p className="text-sm">{t(ios ? "pushPrefs.iosHint" : "pushPrefs.unsupported")}</p>
         : state === "denied" ? <p className="text-sm text-amber-800">{t("pushPrefs.denied")}</p>
         : <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={state === "on"} disabled={busy}

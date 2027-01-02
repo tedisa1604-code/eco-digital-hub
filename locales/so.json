@@ -2129,7 +2129,9 @@
     "manualHint": "Android-ka, boggan ka fur Chrome, taabo liiska ⋮, kadib \"Install app\" ama \"Add to Home screen\".",
     "offlineTitle": "Internet kuma xirnid",
     "offlineBody": "Hubi xiriirka internet-kaaga. Fariimahaaga iyo shaqadaadu way badbaadsan yihiin, halkanna way joogi doonaan marka aad dib u xirmato.",
-    "retry": "Mar kale isku day"
+    "retry": "Mar kale isku day",
+    "iosHint": "iPhone-ka, boggan ka fur Safari, taabo Share, kadib \"Add to Home Screen\".",
+    "iosHow": "Eeg sida"
   },
   "pushPrefs": {
     "title": "Ogeysiisyada telefoonkan",
@@ -2137,14 +2139,15 @@
     "hint": "Waad dami kartaa wakhti kasta. Telefoon kasta ama browser kasta si gaar ah ayaa loo dejiyaa.",
     "unsupported": "Browser-kani ma muujin karo ogeysiisyo. Android-ka, isticmaal Chrome ama app-ka la rakibay.",
     "denied": "Ogeysiisyada waa loo xannibay goobtan. Ka oggolow goobaha bogga ee browser-kaaga, kadib soo noqo.",
-    "failed": "Ogeysiisyada lama shidi karin. Fadlan mar kale isku day."
+    "failed": "Ogeysiisyada lama shidi karin. Fadlan mar kale isku day.",
+    "iosHint": "iPhone-ka, ogeysiisyadu waxay ka shaqeeyaan oo keliya app-ka la rakibay. Safari gudaheeda taabo Share, kadib \"Add to Home Screen\", kana fur Eco Hub shaashaddaada hore."
   },
   "push": {
     "welcomeTitle": "Ogeysiisyadu way shidan yihiin",
     "welcomeBody": "Halkan waxaad ku heli doontaa digniinaha fariimaha, soo-jeedinnada, lacag-bixinta iyo shaqooyinka ku habboon."
   },
   "appPage": {
-    "badge": "App-ka Android",
+    "badge": "App-ka Android iyo iPhone",
     "title": "Eco Digital Hub telefoonkaaga",
     "lead": "Ku rakib app-ka si aad shaqo u hesho, xirfadlayaal u shaqaaleysiiso, fariimo uga jawaabto, lacagna u hesho — si toos ah shaashaddaada hore.",
     "perkIcon": "Astaan app oo shaashadda hore ku taal oo shaashad buuxda ku furanta",
@@ -2155,7 +2158,13 @@
     "step1": "Ka fur ecodigitalhub.com Chrome.",
     "step2": "Taabo \"Install\" ee calanka, ama liiska ⋮ → \"Install app\".",
     "step3": "Ka fur Eco Digital Hub shaashaddaada hore oo gal.",
-    "playSoon": "Dhawaan Google Play."
+    "playSoon": "Dhawaan Google Play.",
+    "iosStepsTitle": "Sida loogu rakibo iPhone",
+    "iosStep1": "Ka fur ecodigitalhub.com Safari, ha ka furin gudaha Facebook ama Telegram.",
+    "iosStep2": "Taabo Share (labajibbaarane leh fallaar kor u jeedda). Haddii aadan arkin, marka hore taabo •••.",
+    "iosStep3": "Dooro \"Add to Home Screen\", kadib taabo \"Add\".",
+    "iosStep4": "Ka fur Eco Hub shaashaddaada hore oo gal.",
+    "iosNote": "Ogeysiisyada waxaad u baahan tahay iOS 16.4 ama ka cusub. Ka shid bogga Ogeysiisyada ee app-ka la rakibay."
   },
   "views": {
     "jobTitle": "Daawashada shaqadan",

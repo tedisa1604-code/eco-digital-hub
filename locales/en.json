@@ -2129,7 +2129,9 @@
     "manualHint": "On Android, open this page in Chrome, tap the ⋮ menu, then \"Install app\" or \"Add to Home screen\".",
     "offlineTitle": "You're offline",
     "offlineBody": "Check your internet connection. Your messages and work are safe and will be here when you're back online.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "iosHint": "On iPhone, open this page in Safari, tap Share, then \"Add to Home Screen\".",
+    "iosHow": "See how"
   },
   "pushPrefs": {
     "title": "Notifications on this phone",
@@ -2137,14 +2139,15 @@
     "hint": "You can turn this off at any time. Each phone or browser is set separately.",
     "unsupported": "This browser can't show notifications. On Android, use Chrome or the installed app.",
     "denied": "Notifications are blocked for this site. Allow them in your browser's site settings, then come back.",
-    "failed": "Couldn't turn on notifications. Please try again."
+    "failed": "Couldn't turn on notifications. Please try again.",
+    "iosHint": "On iPhone, notifications work only in the installed app. In Safari, tap Share, then \"Add to Home Screen\", and open Eco Hub from your home screen."
   },
   "push": {
     "welcomeTitle": "Notifications are on",
     "welcomeBody": "You'll get alerts for messages, proposals, payments and job matches here."
   },
   "appPage": {
-    "badge": "Android app",
+    "badge": "Android and iPhone app",
     "title": "Eco Digital Hub on your phone",
     "lead": "Install the app to find work, hire talent, reply to messages and get paid — right from your home screen.",
     "perkIcon": "An app icon on your home screen that opens full screen",
@@ -2155,7 +2158,13 @@
     "step1": "Open ecodigitalhub.com in Chrome.",
     "step2": "Tap \"Install\" on the banner, or the ⋮ menu → \"Install app\".",
     "step3": "Open Eco Digital Hub from your home screen and sign in.",
-    "playSoon": "Coming soon to Google Play."
+    "playSoon": "Coming soon to Google Play.",
+    "iosStepsTitle": "How to install on iPhone",
+    "iosStep1": "Open ecodigitalhub.com in Safari, not inside Facebook or Telegram.",
+    "iosStep2": "Tap Share (the square with an arrow pointing up). If you don't see it, tap ••• first.",
+    "iosStep3": "Choose \"Add to Home Screen\", then tap \"Add\".",
+    "iosStep4": "Open Eco Hub from your home screen and sign in.",
+    "iosNote": "For notifications you need iOS 16.4 or newer. Turn them on from the Notifications page in the installed app."
   },
   "views": {
     "jobTitle": "Views of this job",
