@@ -2130,8 +2130,13 @@
     "offlineTitle": "Interneetiin hin jiru",
     "offlineBody": "Walqunnamtii interneetaa kee ilaali. Ergaawwanii fi hojiin kee nagaadha, yeroo interneetiin deebi'u asitti argatta.",
     "retry": "Irra deebi'ii yaali",
-    "iosHint": "iPhone irratti, fuula kana Safari keessatti banii, Share tuqiitii \"Add to Home Screen\" filadhu.",
-    "iosHow": "Akkamitti akka ta'e ilaali"
+    "iosInstall": "iPhone irratti fe'i",
+    "iosTapShare": "Qabduu Share tuqi",
+    "iosTapMore": "••• tuqi, achiin booda \"Share\"",
+    "iosTapAdd": "Gadi siqsiitii \"Add to Home Screen\" tuqi",
+    "iosTapConfirm": "\"Add\" tuqi",
+    "iosOpenSafari": "Fe'uuf Safari keessatti bani",
+    "iosInApp": "Appii kana keessaa Eco Digital Hub fe'uun hin danda'amu. Liinkii garagalchi, Safari baniitii achitti maxxansi."
   },
   "pushPrefs": {
     "title": "Beeksisa bilbila kana irratti",

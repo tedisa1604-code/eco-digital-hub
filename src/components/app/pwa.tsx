@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n/client";
+import { IosInstall, useIosPlace } from "./ios-install";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 const DISMISS_KEY = "edh_install_dismissed";
@@ -47,22 +47,15 @@ function useInstall() {
   };
 }
 
-/** iPhone and iPad have no install prompt: people add the app themselves from Safari's Share menu. (iPads report themselves as a Mac.) */
-function useIos() {
-  const [ios, setIos] = useState(false);
-  useEffect(() => { setIos(/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)); }, []);
-  return ios;
-}
-
 /** Small bar at the bottom of phone screens offering to install the app. Hidden once installed or dismissed. */
 function InstallBanner() {
   const { t } = useT();
   const { canInstall, standalone, install } = useInstall();
-  const iosHelp = useIos() && !standalone;
+  const ios = useIosPlace();
   const path = usePathname();
   const [hidden, setHidden] = useState(true);
   useEffect(() => { setHidden(store(DISMISS_KEY) === "1"); }, []);
-  if (hidden || !(canInstall || (iosHelp && path !== "/app"))) return null;
+  if (hidden || !(canInstall || (ios && !standalone && path !== "/app"))) return null;
   return (
     <div role="dialog" aria-label={t("pwa.bannerTitle")} className="edh-install fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl bg-navy p-3 text-white shadow-2xl md:inset-x-auto md:end-4 md:w-96">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,7 +66,7 @@ function InstallBanner() {
       </div>
       {canInstall
         ? <button type="button" className="btn-gold shrink-0 px-3 py-1.5 text-sm" onClick={() => install()}>{t("pwa.install")}</button>
-        : <Link href="/app" className="btn-gold shrink-0 px-3 py-1.5 text-sm">{t("pwa.iosHow")}</Link>}
+        : ios && <IosInstall place={ios} label={t("pwa.install")} className="btn-gold shrink-0 px-3 py-1.5 text-sm" />}
       <button type="button" aria-label={t("pwa.notNow")} className="shrink-0 rounded-full p-1 text-slate-300 hover:text-white"
         onClick={() => { store(DISMISS_KEY, "1"); setHidden(true); }}>✕</button>
     </div>
@@ -84,11 +77,12 @@ function InstallBanner() {
 export function InstallButton() {
   const { t } = useT();
   const { canInstall, standalone, install } = useInstall();
-  const ios = useIos();
+  const ios = useIosPlace();
   const [done, setDone] = useState(false);
   if (standalone || done) return <p className="rounded-xl bg-brand-light p-4 font-medium text-brand-dark">✓ {t("pwa.installed")}</p>;
   if (canInstall) return <button type="button" className="btn-primary px-6 text-base" onClick={async () => setDone(await install())}>{t("pwa.installNow")}</button>;
-  return <p className="rounded-xl bg-canvas p-4 text-sm">{t(ios ? "pwa.iosHint" : "pwa.manualHint")}</p>;
+  if (ios) return <IosInstall place={ios} label={t("pwa.iosInstall")} className="btn-primary w-full px-6 text-base sm:w-auto" />;
+  return <p className="rounded-xl bg-canvas p-4 text-sm">{t("pwa.manualHint")}</p>;
 }
 
 function b64ToBytes(b64: string) {
@@ -99,7 +93,7 @@ function b64ToBytes(b64: string) {
 /** "Notifications on this phone" switch for the notifications page. */
 export function PushPrefs() {
   const { t } = useT();
-  const ios = useIos();
+  const ios = useIosPlace();
   const [state, setState] = useState<"loading" | "unsupported" | "denied" | "off" | "on">("loading");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);

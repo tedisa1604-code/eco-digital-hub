@@ -2130,8 +2130,13 @@
     "offlineTitle": "You're offline",
     "offlineBody": "Check your internet connection. Your messages and work are safe and will be here when you're back online.",
     "retry": "Try again",
-    "iosHint": "On iPhone, open this page in Safari, tap Share, then \"Add to Home Screen\".",
-    "iosHow": "See how"
+    "iosInstall": "Install on iPhone",
+    "iosTapShare": "Tap the Share button",
+    "iosTapMore": "Tap •••, then \"Share\"",
+    "iosTapAdd": "Scroll down and tap \"Add to Home Screen\"",
+    "iosTapConfirm": "Tap \"Add\"",
+    "iosOpenSafari": "Open in Safari to install",
+    "iosInApp": "This app can't install Eco Digital Hub. Copy the link, open Safari and paste it there."
   },
   "pushPrefs": {
     "title": "Notifications on this phone",

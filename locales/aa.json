@@ -2130,8 +2130,13 @@
     "offlineTitle": "Interneet mali",
     "offlineBody": "Ku interneet xiqsiyya ubul. Ku farmo kee taama nagayal tan, interneet gacek kaa tan.",
     "retry": "Qusbah yaabbit",
-    "iosHint": "iPhone ‑il, ah garab Safari ‑il fak, Share tuq, tohuk lakal \"Add to Home Screen\".",
-    "iosHow": "Mannal kinnim ubul"
+    "iosInstall": "iPhone ‑il inistool",
+    "iosTapShare": "Share tuq",
+    "iosTapMore": "••• tuq, tohuk lakal \"Share\"",
+    "iosTapAdd": "Gubal obis, tohuk lakal \"Add to Home Screen\" tuq",
+    "iosTapConfirm": "\"Add\" tuq",
+    "iosOpenSafari": "Inistoolih Safari ‑il fak",
+    "iosInApp": "Ah appi addal Eco Digital Hub inistoolaanam ma duddah. Link kooppi, Safari fak, tokkel lakis."
   },
   "pushPrefs": {
     "title": "Ah silkil ixxima",

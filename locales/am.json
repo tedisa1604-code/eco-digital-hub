@@ -2130,8 +2130,13 @@
     "offlineTitle": "ከመስመር ውጭ ነዎት",
     "offlineBody": "የኢንተርኔት ግንኙነትዎን ያረጋግጡ። መልእክቶችዎ እና ሥራዎ ደህና ናቸው፤ ሲመለሱ እዚህ ያገኟቸዋል።",
     "retry": "እንደገና ሞክር",
-    "iosHint": "በiPhone ይህን ገጽ በSafari ይክፈቱ፣ Share ይንኩ፣ ከዚያ \"Add to Home Screen\" ይምረጡ።",
-    "iosHow": "እንዴት እንደሆነ ይመልከቱ"
+    "iosInstall": "በiPhone ላይ ጫን",
+    "iosTapShare": "የShare ቁልፉን ይንኩ",
+    "iosTapMore": "••• ይንኩ፣ ከዚያ \"Share\"",
+    "iosTapAdd": "ወደ ታች ያሸብልሉና \"Add to Home Screen\" ይንኩ",
+    "iosTapConfirm": "\"Add\" ይንኩ",
+    "iosOpenSafari": "ለመጫን በSafari ይክፈቱ",
+    "iosInApp": "ከዚህ መተግበሪያ ውስጥ Eco Digital Hubን መጫን አይቻልም። ማስፈንጠሪያውን ይቅዱ፣ Safari ይክፈቱና እዚያ ይለጥፉ።"
   },
   "pushPrefs": {
     "title": "በዚህ ስልክ ላይ ማሳወቂያዎች",

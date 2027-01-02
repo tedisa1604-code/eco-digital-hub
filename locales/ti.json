@@ -2130,8 +2130,13 @@
     "offlineTitle": "ካብ መስመር ወጻኢ ኢኹም",
     "offlineBody": "ናይ ኢንተርነት ርክብኩም ኣረጋግጹ። መልእኽትታትኩምን ስራሕኩምን ውሑስ እዩ፤ ምስ ተመለስኩም ኣብዚ ክትረኽብዎ ኢኹም።",
     "retry": "እንደገና ፈትን",
-    "iosHint": "ኣብ iPhone ነዚ ገጽ ብSafari ክፈቱ፣ Share ጠውቑ፣ ድሕሪኡ \"Add to Home Screen\" ምረጹ።",
-    "iosHow": "ከመይ ከም ዝኾነ ርኣዩ"
+    "iosInstall": "ኣብ iPhone ኣእቱ",
+    "iosTapShare": "መልጎም Share ጠውቑ",
+    "iosTapMore": "••• ጠውቑ፣ ድሕሪኡ \"Share\"",
+    "iosTapAdd": "ንታሕቲ ውረዱ እሞ \"Add to Home Screen\" ጠውቑ",
+    "iosTapConfirm": "\"Add\" ጠውቑ",
+    "iosOpenSafari": "ንምእታው ብSafari ክፈቱ",
+    "iosInApp": "ካብ ውሽጢ እዚ ኣፕሊኬሽን Eco Digital Hub ምእታው ኣይከኣልን። ነቲ መላግቦ ቅድሑ፣ Safari ክፈቱ እሞ ኣብኡ ለጥፉ።"
   },
   "pushPrefs": {
     "title": "ኣብዚ ተሌፎን መፍለጢታት",

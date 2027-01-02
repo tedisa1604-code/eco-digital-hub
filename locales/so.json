@@ -2130,8 +2130,13 @@
     "offlineTitle": "Internet kuma xirnid",
     "offlineBody": "Hubi xiriirka internet-kaaga. Fariimahaaga iyo shaqadaadu way badbaadsan yihiin, halkanna way joogi doonaan marka aad dib u xirmato.",
     "retry": "Mar kale isku day",
-    "iosHint": "iPhone-ka, boggan ka fur Safari, taabo Share, kadib \"Add to Home Screen\".",
-    "iosHow": "Eeg sida"
+    "iosInstall": "Ku rakib iPhone",
+    "iosTapShare": "Taabo badhanka Share",
+    "iosTapMore": "Taabo •••, kadib \"Share\"",
+    "iosTapAdd": "Hoos u dhaadhac oo taabo \"Add to Home Screen\"",
+    "iosTapConfirm": "Taabo \"Add\"",
+    "iosOpenSafari": "Ka fur Safari si aad u rakibto",
+    "iosInApp": "App-kan gudihiisa lagama rakibi karo Eco Digital Hub. Koobiyee link-ga, fur Safari, kuna dheji halkaas."
   },
   "pushPrefs": {
     "title": "Ogeysiisyada telefoonkan",
